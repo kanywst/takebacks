@@ -1,6 +1,6 @@
 # Sources
 
-Quotes read on 2026-12-26, one block per command. They are raw material for the rules, not rules yet: undo commands and exact conditions still need to be checked.
+Quotes read on 2026-12-26, one block per command. They are raw material for the rules, not rules yet: the exact conditions still need to be checked.
 
 ## AWS
 
@@ -247,3 +247,39 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 <https://manpages.debian.org/bookworm/coreutils/rm.1.en.html>
 
 > Note that if you use rm to remove a file, it might be possible to recover some of its contents, given sufficient expertise and/or time.
+
+## Undo and check commands
+
+Each command was found on the linked page on 2026-12-26. None of them has been run against a real resource.
+
+| After | Command | Page |
+| --- | --- | --- |
+| `aws kms schedule-key-deletion` | `aws kms enable-key` | [docs](https://docs.aws.amazon.com/cli/latest/reference/kms/enable-key.html) |
+| `aws secretsmanager delete-secret` | `aws secretsmanager restore-secret` | [docs](https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/restore-secret.html) |
+| `aws s3 rm` | `aws s3api get-bucket-versioning` | [docs](https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-versioning.html) |
+| `aws s3 rm` | `aws s3api list-object-versions` | [docs](https://docs.aws.amazon.com/cli/latest/reference/s3api/list-object-versions.html) |
+| `aws s3 rm` | `aws s3api delete-object --version-id` | [docs](https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-object.html) |
+| `aws dynamodb delete-table` | `aws dynamodb describe-continuous-backups` | [docs](https://docs.aws.amazon.com/cli/latest/reference/dynamodb/describe-continuous-backups.html) |
+| `aws dynamodb delete-table` | `aws dynamodb list-backups --backup-type SYSTEM` | [docs](https://docs.aws.amazon.com/cli/latest/reference/dynamodb/list-backups.html) |
+| `aws dynamodb delete-table` | `aws dynamodb restore-table-from-backup` | [docs](https://docs.aws.amazon.com/cli/latest/reference/dynamodb/restore-table-from-backup.html) |
+| `aws rds delete-db-instance` | `aws rds describe-db-instance-automated-backups` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instance-automated-backups.html) |
+| `aws rds delete-db-instance` | `aws rds restore-db-instance-from-db-snapshot` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-from-db-snapshot.html) |
+| `aws rds delete-db-instance` | `aws rds restore-db-instance-to-point-in-time` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-to-point-in-time.html) |
+| `aws ec2 delete-volume` | `aws ec2 list-volumes-in-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/list-volumes-in-recycle-bin.html) |
+| `aws ec2 delete-volume` | `aws ec2 restore-volume-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-volume-from-recycle-bin.html) |
+| `aws ec2 delete-snapshot` | `aws ec2 restore-snapshot-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-snapshot-from-recycle-bin.html) |
+| `aws ec2 deregister-image` | `aws ec2 restore-image-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-image-from-recycle-bin.html) |
+| `gcloud projects delete` | `gcloud projects undelete` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/projects/undelete) |
+| `gcloud iam service-accounts delete` | `gcloud beta iam service-accounts undelete` | [docs](https://docs.cloud.google.com/iam/docs/service-accounts-delete-undelete) |
+| `gcloud storage rm` | `gcloud storage restore` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-deleted-objects) |
+| `gcloud storage rm` | `gcloud storage buckets describe` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-delete) |
+| `gcloud kms keys versions destroy` | `gcloud kms keys versions restore` | [docs](https://docs.cloud.google.com/kms/docs/destroy-restore) |
+| `bq rm` | `bq cp dataset.table@<ms> dataset.restored` | [docs](https://docs.cloud.google.com/bigquery/docs/restore-deleted-tables) |
+| `az keyvault delete` | `az keyvault recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault?view=azure-cli-latest) |
+| `az keyvault secret delete` | `az keyvault secret recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault/secret?view=azure-cli-latest) |
+| `kubectl delete pvc` | `kubectl get pv (RECLAIM POLICY)` | [docs](https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/) |
+| `helm uninstall --keep-history` | `helm rollback` | [docs](https://helm.sh/docs/helm/helm_uninstall/) |
+| `git reset --hard, git branch -D` | `git reflog` | [docs](https://git-scm.com/docs/git-reflog) |
+| `git stash drop` | `git fsck --unreachable` | [docs](https://git-scm.com/docs/git-stash) |
+| `gh repo delete` | Settings > Deleted repositories | [docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository) |
+| `terraform state rm` | `terraform state push <backup>` | [docs](https://developer.hashicorp.com/terraform/cli/commands/state/push) |

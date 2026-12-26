@@ -1,0 +1,182 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-quote-check",
+  "upstream_ids": [
+    "NFR4.7",
+    "NFR4.8",
+    "NFR4.9",
+    "NFR4.10",
+    "NFR4.11",
+    "NFR10.6",
+    "NFR10.7",
+    "NFR2.5",
+    "NFR2.6",
+    "NFR4.12",
+    "NFR4.13",
+    "NFR3.4",
+    "NFR10.4",
+    "NFR10.5",
+    "NFR2.1",
+    "NFR10.1",
+    "NFR10.2",
+    "NFR4.14",
+    "NFR6.4",
+    "NFR6.5",
+    "NFR7.3",
+    "NFR8.3",
+    "NFR9.6",
+    "NFR9.7",
+    "NFR9.8",
+    "NFR4.15",
+    "NFR4.16",
+    "NFR4.17",
+    "NFR9.9"
+  ],
+  "coverage": [
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "reliability-design.md: time limits"
+    },
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "performance-design.md: time that grows with the page"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "scalability-design.md: memory"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "reliability-design.md: not read until proven, how the exit codes are tried"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "security-design.md: asking a site"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "security-design.md: the workflow, broken samples"
+    },
+    {
+      "id": "NFR10.7",
+      "status": "OK",
+      "target": "security-design.md: the workflow, steps Check out and Name the commit"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "security-design.md: what our own code may use, arrows between the packages"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "security-design.md: what our own code may use"
+    },
+    {
+      "id": "NFR4.12",
+      "status": "OK",
+      "target": "security-design.md: reading what a site sent, random input"
+    },
+    {
+      "id": "NFR4.13",
+      "status": "OK",
+      "target": "security-design.md: reading what a site sent"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "security-design.md: asking a site"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "OK",
+      "target": "security-design.md: the workflow"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "security-design.md: the workflow"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "security-design.md: the list for takebacks stays as it is"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "OK",
+      "target": "security-design.md: the workflow, rules for every file"
+    },
+    {
+      "id": "NFR10.2",
+      "status": "OK",
+      "target": "security-design.md: the workflow, rules for every file"
+    },
+    {
+      "id": "NFR4.14",
+      "status": "OK",
+      "target": "reliability-design.md: time limits, which problem is reported"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "scalability-design.md: one line for each site"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "reliability-design.md: the same report each time"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "reliability-design.md: the same report each time, and the lines in observability-design.md"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "reliability-design.md: both systems and coverage"
+    },
+    {
+      "id": "NFR9.6",
+      "status": "OK",
+      "target": "reliability-design.md: both systems and coverage"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "reliability-design.md: tests without a network"
+    },
+    {
+      "id": "NFR9.8",
+      "status": "OK",
+      "target": "reliability-design.md: both systems and coverage"
+    },
+    {
+      "id": "NFR4.15",
+      "status": "OK",
+      "target": "observability-design.md: the lines"
+    },
+    {
+      "id": "NFR4.16",
+      "status": "OK",
+      "target": "observability-design.md: the lines"
+    },
+    {
+      "id": "NFR4.17",
+      "status": "OK",
+      "target": "security-design.md: the workflow, step Name the commit"
+    },
+    {
+      "id": "NFR9.9",
+      "status": "OK",
+      "target": "security-design.md: what our own code may use, and the jobs that are there"
+    }
+  ]
+}

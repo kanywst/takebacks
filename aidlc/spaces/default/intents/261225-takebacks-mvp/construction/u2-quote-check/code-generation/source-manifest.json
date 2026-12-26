@@ -1,0 +1,12 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-quote-check",
+  "version": 1,
+  "writes": [
+    { "path": ".github/workflows/checks.yml" },
+    { "path": ".github/workflows/quote-check.yml" },
+    { "path": "cmd/quotecheck/" },
+    { "path": "internal/checks/" },
+    { "path": "internal/quotecheck/" }
+  ]
+}

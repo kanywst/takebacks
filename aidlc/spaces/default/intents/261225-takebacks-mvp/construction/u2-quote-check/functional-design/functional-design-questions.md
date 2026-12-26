@@ -13,7 +13,7 @@ They rest on a trial of 2026-12-27 from the maintainer's machine. It fetched the
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. Follow it, with another address counting as not read for "pages read" (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q2. [Architect] How a page becomes plain text
 
@@ -24,7 +24,7 @@ The trial shows that it matters where a tag stands. In `<code>EnableKey</code>.`
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. Our own small reader (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q3. [Architect] When a page has no readable text
 
@@ -35,7 +35,7 @@ A site can answer with status 200 and a page that only says "Enable JavaScript" 
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. Fewer than 500 characters count as not read (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q4. [Architect] How it treats the sites
 
@@ -44,7 +44,7 @@ A site can answer with status 200 and a page that only says "Enable JavaScript" 
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. One page at a time for each site, waits of 5 and 20 seconds, at most 10 MB (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q5. [Product] How it introduces itself to the sites
 
@@ -55,7 +55,7 @@ Each request carries the name of the program that sends it.
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. By name, with the address of the repository (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Consolidated Summary Confirmation
 
@@ -70,4 +70,4 @@ Does this all look correct before I generate the artifact?
 - Looks correct
 - Request changes
 
-[Answer]:
+[Answer]: Looks correct

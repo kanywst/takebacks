@@ -65,7 +65,7 @@ From `stories.md`, this unit implements US6.1 completely. It also checks whether
 | A page under "pages read" was not read | `not read: docker volume rm: https://... (status 404)` |
 | The same, because it moved | `not read: docker volume rm: https://... (moved to https://...)` |
 | A quote was found, but at another address | `moved: https://... to https://...` |
-| Totals | `quotes: 29 found, 0 missing, 0 not read; pages without a quote: 2 read, 0 not read` |
+| Totals | `quotes: 29 found, 0 missing, 0 not read; pages read: 2 there, 0 not read` |
 
 Several rules that need the same quote stand in one line, A to Z, with commas between them. The report goes to standard output. Wrong usage, an empty list and failures inside go to standard error.
 
@@ -118,7 +118,7 @@ erDiagram
     Report ||--o{ PageResult : contains
 ```
 
-In words: each page is read once and gives a text. The quotes of that page are looked up in it. A page without a quote only has to be there. The report holds all results, with the rules that need them.
+In words: each page is read once and gives a text. The quotes of that page are looked up in it. A page under "pages read" also has to be at its own address, whether it has quotes or not. The report holds all results, with the rules that need them.
 
 ## Rules at a Glance
 
@@ -129,7 +129,7 @@ Derived from `rules.md`.
 | BR1.1 to BR1.4 | The list comes from the rules that ship. Each page is fetched once |
 | BR2.1 to BR2.8 | Three tries of 30 seconds, `https` only, at most 10 MB, at least 500 characters, 20 minutes in all |
 | BR3.1 to BR3.6 | Tags, white space and typographic quote marks do not count. Letter case does. Only whole quotes are found |
-| BR4.1 to BR4.3 | Not read is never found. A page without a quote has to be at its own address |
+| BR4.1 to BR4.3 | Not read is never found. A page under "pages read" has to be at its own address |
 | BR5.1 to BR5.4 | Exit code 0 only when everything was found and read. Nothing is changed |
 | BR6.1 to BR6.4 | Weekly, by hand or by call, for an exact commit, with read-only rights |
 
@@ -146,18 +146,23 @@ The quote is `To enable the KMS key, use EnableKey.` unless the row says otherwi
 | `enable-key --key-id &lt;value&gt;`, for the quote `enable-key --key-id <value>` | found | 0 |
 | `you can&#8217;t retrieve`, for the quote `you can't retrieve` | found | 0 |
 | `within 130 days`, for the quote `30 days` | missing | 1 |
+| `restore-db-instance`, for the quote `restore-db` | missing | 1 |
+| `1<!-- > -->30 days`, for the quote `30 days` | missing, because nothing stands between `1` and `30` | 1 |
+| `<svg/>` and then the sentence | found | 0 |
+| `<template>a<template>b</template>`, the sentence, `</template>` | missing, because it is inside the outer one | 1 |
 | Status 503 twice, then the page | found | 0 |
 | Status 503 three times | not read | 1 |
 | Status 200 and only `Checking your browser` | not read | 1 |
-| The page is gone, and the site sends its start page with status 200 | missing for a quote, not read for a page without one | 1 |
+| The page is gone, and the site sends its start page with status 200 | missing for a quote, not read for a page under "pages read" | 1 |
 | The page has a new address and still has the quote | found, with a `moved` line | 0 |
+| The same, and the page also stands under "pages read", such as the reference page of `docker volume rm` | the quote is found, the page is not read | 1 |
 
 ## What This Changes in Approved Documents
 
 | Document | Change |
 | --- | --- |
 | `contract-summary.md`, C6 | The output also has a line for each page that moved. It is not a problem. The run ends within 20 minutes. An argument gives exit code 2 |
-| `components.md`, QuoteResult | It also has the rules that need the quote. A page without a quote has a result of its own, PageResult |
+| `components.md`, QuoteResult | It also has the rules that need the quote. A page under "pages read" has a result of its own, PageResult |
 
 Nothing changes for U5: the workflow, its inputs and the exit codes are those of C6.
 
@@ -166,6 +171,7 @@ Nothing changes for U5: the workflow, its inputs and the exit codes are those of
 | Point | Why |
 | --- | --- |
 | A page under "pages read" that mentions a way back since it was read | No program can tell. The maintainer reads these pages again when a date is renewed (FR8.6) |
+| A page under "pages read" whose site answers with status 200 at the same address and shows something else | No program can tell that either. On 2026-12-27, all 13 sites were asked for a page that does not exist. `docs.aws.amazon.com` moved to a start page, and all others answered with an error status |
 | A quote that is still there, while the text around it now says something else | Same reason |
 | Pages that show their text only after a script has run | All 13 sites of `docs/sources.md` have it in the page itself. Such a page gives "missing" or "not read", never "found" |
 | Text that a style hides | BR3.1. It would take a browser to know |

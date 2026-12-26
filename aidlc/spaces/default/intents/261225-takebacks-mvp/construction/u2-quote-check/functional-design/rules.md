@@ -69,7 +69,8 @@ rules:
     trigger: the site names another address
     logic: >
       Follow up to 10 moves, also to another site. Remember the last address.
-      IF an address does not start with https THEN the try has failed, and that address is not asked.
+      A new address without a site, such as /new/page, belongs to the site that sent it.
+      IF the full new address does not start with https THEN the try has failed, and that address is not asked.
     violation: the try has failed
     source: [Q1]
   - id: BR2.4
@@ -129,6 +130,11 @@ rules:
     trigger: the text is made
     logic: >
       Leave out comments, and these elements with all they contain: script, style, template, noscript, svg, title.
+      Letter case of their names does not matter. What is left out leaves nothing behind, not even a space.
+      A comment ends only at -->.
+      script, style, title and noscript end at their first closing tag, whatever stands before it.
+      template and svg end at the closing tag that belongs to them, so inner ones of the same name are counted.
+      An svg that closes itself, <svg/>, contains nothing.
       IF one of them is not closed THEN the rest of the page does not count.
       Text that is hidden by a style or an attribute cannot be told apart and does count.
     violation: none
@@ -181,8 +187,11 @@ rules:
     trigger: a quote is looked up
     logic: >
       The quote stands in the text without a gap.
-      IF it starts with a letter or digit THEN no letter or digit stands right before it. The same holds for its end.
-      IF only some of the places fit THEN one is enough. So "30 days" is not found in "130 days".
+      IF it starts with a letter or digit THEN no letter, digit, - or _ stands right before it.
+      IF it ends with a letter or digit THEN none of these stands right after it.
+      IF only some of the places fit THEN one is enough.
+      So "30 days" is not found in "130 days", and "restore-db" is not found in "restore-db-instance".
+      IF nothing is left of a quote in its plain form THEN it is missing.
     violation: missing
     source: [FR8.1]
 
@@ -204,10 +213,12 @@ rules:
     applies_to: PageResult
     trigger: the page is done
     logic: >
+      This holds for every page under "pages read", also when it has quotes. Its quotes get their own results by BR4.1.
       IF the page was not read THEN not read, with the problem.
       IF its last address differs THEN not read, with the new address. One slash more or less at the end does not count.
       OTHERWISE read.
-      A site can send a page that is gone to its start page, and there is no quote that would show it.
+      A site can send a page that is gone to its start page. What the rule says about this page is that it
+      mentions no way back, and no quote can show that.
     violation: not read
     source: [Q1, C5]
   - id: BR4.3
@@ -239,7 +250,8 @@ rules:
     logic: >
       One line for each quote that is missing or not read and for each page that is not read, with the result,
       every rule that needs it, the quote if there is one, the page and the detail. Then the lines of BR4.3.
-      The last line has the number of quotes that are found, missing and not read, and of pages that are read and not read.
+      The last line has the number of quotes that are found, missing and not read, and of pages under "pages read"
+      that are read and not read.
       Quotes that are found are only counted. The order is by page, then by quote, and never depends on which site was faster.
     violation: none
     source: [FR8.4, C6]
@@ -287,9 +299,11 @@ rules:
     category: authorization
     applies_to: Report
     trigger: always
-    logic: No secret, no right to write, and no login that stays behind after the checkout
+    logic: >
+      No secret, no right to write, and no login that stays behind after the checkout.
+      Every action it uses is pinned to a full commit hash.
     violation: none
-    source: [FR8.4, C6]
+    source: [FR8.4, NFR10, C6]
   - id: BR6.4
     statement: The quote check is not part of takebacks
     category: constraint

@@ -1,0 +1,34 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Iteration:** 2
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/entities.md > entity PageResult and Summary table; functional-spec.md > Lines of the Report (Totals), Rules at a Glance (BR4.1 to BR4.3), Entities at a Glance; rules.md > BR4.2 and BR5.2 | A page under "pages read" can also have quotes. The shipped `docker volume rm` rule does this: its reference page is quoted and is also listed under "pages read". BR4.2 and the PageResult description give every listed page a PageResult that fails when the page moved. The entities summary, the spec ("A page without a quote has to be at its own address") and the totals line ("pages without a quote: 2 read") say this is only for pages without a quote. Following the second reading, a moved reference page whose quote is still at the new address ends with exit code 0 instead of 1. With today's rules the totals example is also wrong under its own label, because only one of the two listed pages could be without a quote. | Say in BR4.2 and entities.md that every page under "pages read" gets a PageResult and must be at its own address, also when it has quotes. Replace "pages without a quote" in the totals line, the spec and the entities summary with "pages read". Add an example row: a listed page that also has a quote moves, the quote is found, the page is not read, exit code 1. | Resolved (reviewer) |
+| R-02 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/rules.md > BR3.1 and BR3.3 | How left-out parts end is not stated, and some choices count text no reader sees. BR3.3 counts `<!` as the start of a tag but nothing says a comment ends only at `-->` (ending at the first `>` leaks the rest of the comment). Nesting of `template` and `svg` is not covered. A self-closed `<svg />` can be read as "not closed", which drops the rest of a good page. Letter case of element names is stated only for BR3.2. It is also not said whether a left-out part leaves nothing or a space: a space would turn `1<!-- -->30 days` into a text in which "30 days" is found. | In BR3.1 state: a comment ends at `-->`; a left-out part leaves nothing; element names match in any letter case; `script`, `style`, `title` and `noscript` end at their first closing tag, without reading tags or comments inside; `template` and `svg` count nested ones; a self-closed `<svg />` contains nothing. Add a test example for each. | Resolved (reviewer) |
+| R-03 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/rules.md > BR3.6 | Only letters and digits block a match. A command quote ending in `restore-db` is still found when the page now only shows `restore-db-instance`, so a renamed command can pass. A quote that is empty after BR3.5 (for example only spaces, which the form check accepts) has no defined result and would be found by a plain search. | Treat `-` and `_` next to a letter or digit as part of the word at both ends of a quote. State that a quote that is empty in plain form is "missing". | Resolved (reviewer) |
+| R-04 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/rules.md > BR2.3 | "IF an address does not start with https THEN the try has failed" read literally also fails a relative new address such as `/path/page`, which sites often send. | Say that the new address is first resolved against the current one, and that the resolved address must use https. | Resolved (reviewer) |
+| R-05 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/functional-spec.md > Not Covered on Purpose; rules.md > BR4.2 | BR4.2 notices a removed page only when the last address changes. A site that answers status 200 at the same address with other content of 500 characters or more passes as "read". This limit is not listed. How `docs.aws.amazon.com` does it could not be checked here (no network access to that host). | Add the limit to "Not Covered on Purpose". Confirm with one request for a page that does not exist that the AWS case in Q1 does change the address. | Resolved (reviewer) |
+| R-06 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/rules.md > BR6.3 | No rule says that the actions in the quote check workflow are pinned to a full commit hash, although the story map gives this to U2 for its workflow (AC6.2.5). | Add the pinning to BR6.3. | Resolved (reviewer) |
+| R-07 | Minor | aidlc/spaces/default/intents/261225-takebacks-mvp/construction/u2-quote-check/functional-design/rules.md > BR3.1 | It is not said whether comments and `script` or `style` elements inside a `template` or `svg` are skipped while looking for its closing tag. A reader that only counts tags would end the outer element at a `</template>` or `</svg>` written inside a comment or a script string, and the hidden text after it would count and could be reported as found. | State that inside `template` and `svg`, comments, `script` and `style` are left out by the same rules before closing tags are counted, and add one test example. | New |
+
+> R-01 Reviewer note: BR4.2, entities.md, the totals line, the text under both tables of the spec and the new `docker volume rm` example now say that every page under "pages read" has a result and must be at its own address. One old wording is left in traceability.json (the reverse row of BR4.2 says "pages without a quote"). It changes no behaviour and can be corrected in passing.
+
+> R-02 Reviewer note: BR3.1 now states how comments and left-out elements end, letter case, nesting, the self-closed svg, and that nothing is left behind. There are examples for the comment, the self-closed svg and the nested template.
+
+> R-03 Reviewer note: BR3.6 treats `-` and `_` as part of a word at both ends, and a quote that is empty in plain form is missing. The `restore-db` example matches.
+
+> R-04 Reviewer note: BR2.3 applies the `https` rule to the full new address, after an address without a site is given the site that sent it.
+
+> R-05 Reviewer note: The limit is listed under "Not Covered on Purpose", with the result of the requests of 2026-12-27.
+
+> R-06 Reviewer note: BR6.3 requires every action to be pinned to a full commit hash and names NFR10.
+
+### Summary
+
+All six findings of the first review are resolved, and no Critical or Major fault is open. One Minor gap came with the new nesting rule, and one old wording remains in traceability.json. This review read the documents only and ran no code or network request.

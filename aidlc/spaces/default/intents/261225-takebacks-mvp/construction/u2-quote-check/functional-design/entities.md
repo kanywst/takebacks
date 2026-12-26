@@ -47,7 +47,7 @@ entities:
 
   - name: PageResult
     owner: QuoteChecker
-    description: Whether a page listed under "pages read" is still there
+    description: Whether a page listed under "pages read" is still at its address. Every listed page has one, also when it has quotes
     attributes:
       - {name: page, type: address, required: true, unique: within the run}
       - {name: result, type: choice, required: true, allowed: [not-read, read], default: not-read}
@@ -79,7 +79,7 @@ relationships:
 | QuoteUse, PageUse | What the rules rest on, as RuleCatalogue lists it |
 | PageText | The readable text of one page, or why there is none |
 | QuoteResult | Found, missing or not read, with every rule that needs the quote |
-| PageResult | Read or not read, for a page without a quote |
+| PageResult | Read or not read, for every page under "pages read", also when it has quotes too |
 | Report | All results. It decides the exit code |
 
 The first value a result has is "not read". A mistake that leaves out a step can so never show a quote as found.

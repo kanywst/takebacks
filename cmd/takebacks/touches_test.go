@@ -26,12 +26,17 @@ var (
 	callPattern = regexp.MustCompile(`^(\d+ +)?([a-z0-9_]+)\((.*)$`)
 	pathPattern = regexp.MustCompile(`^(?:AT_FDCWD, )?"([^"]*)"`)
 	writing     = regexp.MustCompile(`O_(WRONLY|RDWR|CREAT|TRUNC|APPEND|TMPFILE)`)
+
+	// When the program ends, the kernel stops the other threads. If one of them is
+	// about to make a call, strace can no longer read which one, and the call is
+	// never made.
+	stoppedThread = regexp.MustCompile(`^\d+ +\?\?\?\( <unfinished \.\.\.>$`)
 )
 
 // touched gives every line of a trace that is not allowed.
 func touched(trace string) []string {
 	var found []string
-	started := false
+	started, ending := false, false
 	for line := range strings.Lines(trace) {
 		line = strings.TrimSpace(line)
 		call := callPattern.FindStringSubmatch(line)
@@ -40,10 +45,14 @@ func touched(trace string) []string {
 			if strings.Contains(line, " resumed>") || strings.HasSuffix(line, "+++") || strings.HasSuffix(line, "---") {
 				continue
 			}
+			if ending && stoppedThread.MatchString(line) {
+				continue
+			}
 			found = append(found, line)
 			continue
 		}
 		name, rest := call[2], call[3]
+		ending = ending || name == "exit_group"
 		if name == "execve" && !started {
 			started = true
 			continue
@@ -172,6 +181,15 @@ func TestWhatATraceMayHave(t *testing.T) {
 	} {
 		if found := touched(start + line + "\n"); (len(found) == 0) != want {
 			t.Errorf("%s: found %q", line, found)
+		}
+	}
+	const unreadable, exit = "11 ???( <unfinished ...>\n", "10 exit_group(0 <unfinished ...>\n"
+	if found := touched(start + exit + unreadable + "10 <... exit_group resumed>) = ?\n"); len(found) > 0 {
+		t.Errorf("a thread that is stopped at the end: found %q", found)
+	}
+	for _, text := range []string{unreadable + exit, exit + `11 ???("/etc/passwd" <unfinished ...>` + "\n"} {
+		if len(touched(start+text)) == 0 {
+			t.Errorf("nothing was found in\n%s", text)
 		}
 	}
 	if len(touched("")) == 0 {

@@ -1,0 +1,194 @@
+# Checks each change. It publishes nothing.
+# A test in internal/checks reads this file line by line. So keep one entry per
+# line, and name each new job in the last one.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["aidlc/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the older run. No other run is stopped.
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('run-{0}', github.run_number) }}
+  cancel-in-progress: true
+
+# With bash named here, a failed command in front of a pipe is not hidden.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: All tests, and at least 80% of the statements on Linux
+        run: |
+          go test -count=1 -coverpkg=./... -coverprofile=coverage.out ./...
+          share=$(go tool cover -func=coverage.out | tail -n 1 | grep -Eo '[0-9]+\.[0-9]+')
+          echo "$share% of the statements are covered"
+          if [ "$RUNNER_OS" = Linux ]; then
+            awk -v share="$share" 'BEGIN { exit !(share + 0 >= 80) }'
+          fi
+
+  linters:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: gofmt
+        run: |
+          files=$(gofmt -l .)
+          echo "$files"
+          test -z "$files"
+      - name: go vet
+        run: go vet ./...
+      - name: Go linters
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+          skip-cache: true
+      - name: Known weaknesses
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Markdown
+        env:
+          npm_config_ignore_scripts: "true"
+        run: npx --yes markdownlint-cli2@0.25.0
+
+  touches-nothing:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install strace
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes strace=6.19+ds-0ubuntu5
+      - name: Watch the built program
+        env:
+          TAKEBACKS_RUNNER_TESTS: 1
+          NAMES: TestTouchesNothing
+        run: |
+          go test -v -count=1 -p 1 -run "^(${NAMES// /|})\$" ./... | tee result.txt
+          for name in $NAMES; do
+            grep -q "^--- PASS: $name " result.txt || { echo "$name did not run"; exit 1; }
+          done
+
+  random-input:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: 15 seconds of random input for each test
+        env:
+          FUZZ_TESTS: |-
+            ./internal/cli FuzzCommandText
+            ./internal/cli FuzzRefusedText
+            ./internal/cli FuzzRan
+            ./internal/cli FuzzArguments
+        # Without -fuzzminimizetime, Go uses most of the 15 seconds to shorten
+        # inputs that it has tried already.
+        run: |
+          while read -r package name; do
+            go test -run '^$' -fuzz "^$name\$" -fuzztime 15s -fuzzminimizetime 10x "$package" | tee result.txt
+            grep -Eq '^fuzz: elapsed: .* execs: [1-9]' result.txt || { echo "$name did not run"; exit 1; }
+          done <<< "$FUZZ_TESTS"
+      - name: Print the input that failed
+        if: failure()
+        run: |
+          git ls-files --others --exclude-standard -- '*/testdata/fuzz/*' | while read -r file; do
+            echo "$file"
+            cat "$file"
+          done
+
+  timing:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Measure the time
+        env:
+          TAKEBACKS_RUNNER_TESTS: 1
+          NAMES: TestSpeedOfAnswers TestSpeedOfLongText TestTimeGrowsWithLength TestSpeedOfManyRules
+        run: |
+          go test -v -count=1 -p 1 -run "^(${NAMES// /|})\$" ./... | tee result.txt
+          for name in $NAMES; do
+            grep -q "^--- PASS: $name " result.txt || { echo "$name did not run"; exit 1; }
+          done
+
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build for the four targets
+        env:
+          CGO_ENABLED: 0
+        run: |
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            echo "$target"
+            GOOS=${target%/*} GOARCH=${target#*/} go build -o /dev/null ./cmd/takebacks
+          done
+
+  # The only check that a merge has to wait for.
+  all-checks:
+    needs: [tests, linters, touches-nothing, random-input, timing, build]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Every other job was a success
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = "success success success success success success"

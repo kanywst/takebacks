@@ -11,7 +11,7 @@ A required check on `main` also stops direct pushes, because a commit has to pas
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. Repository admins may bypass the required check (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q2. [Cost] When only the record changes
 
@@ -20,7 +20,7 @@ A required check on `main` also stops direct pushes, because a commit has to pas
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. No checks for a direct push of the record (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Q3. [Maintenance] How fixed versions are raised
 
@@ -29,7 +29,7 @@ A required check on `main` also stops direct pushes, because a commit has to pas
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A. By hand (**Mode:** chat; the proposal shown was accepted with "全部やれ。")
 
 ## Consolidated Summary Confirmation
 
@@ -47,4 +47,4 @@ Does this all look correct before I generate the artifact?
 - Looks correct
 - Request changes
 
-[Answer]:
+[Answer]: Looks correct

@@ -28,3 +28,6 @@ aidlc/diagnostics/
 .aidlc/base-source-listing.tsv
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# The audit log file name holds the name of the computer. Keep it out of this public repository.
+aidlc/spaces/*/intents/*/audit/

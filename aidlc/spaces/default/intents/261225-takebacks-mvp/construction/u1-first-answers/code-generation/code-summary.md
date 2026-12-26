@@ -82,3 +82,9 @@ In `traceability.json`, `OK` for AC2.5.6, BR10.6, NFR9.2 and BR10.5 means the pa
 - The maintainer approves the slice (AC2.5.6, BR10.6).
 - Two GitHub rulesets make `all-checks` block a merge and protect the history of `main` (NFR9.2, BR10.5).
 - The `--json` part of AC4.1.1 comes with U3. Until then `--json` is an unknown option.
+
+## After the Merge
+
+- The workflow passed on GitHub at its first run, in pull request 1. All limits were met there too: one answer took 1.5 ms in the middle and 2.6 ms at most.
+- Both rulesets are on. Pull request 2 had a test that failed on purpose, and GitHub showed its merge as blocked. It was closed.
+- `TestTouchesNothing` failed there without a reason in the program. When the program ends, the kernel stops its other threads, and `strace` sometimes cannot read the call that such a thread was about to make. It then writes `???( <unfinished ...>`. In 34,072 runs this happened in 77, always after `exit_group`. The test now accepts exactly this line, and only after `exit_group`. The old version failed in 10 of 900 repeats, the new one in none.

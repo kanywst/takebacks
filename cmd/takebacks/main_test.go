@@ -208,11 +208,18 @@ func TestSettingsOfTheSystemChangeNothing(t *testing.T) {
 	if err := os.Chmod(closed, 0o500); err != nil {
 		t.Fatal(err)
 	}
+	// The end of the time moves on with the clock, but the time that is left does
+	// not. So this one is not compared with another run.
+	c := command(demo[1].command, "--ran", "2h")
+	c.Dir = closed
+	if r := run(t, c); r.code != 0 || !strings.HasPrefix(r.stdout, "UNTIL ") || !strings.HasSuffix(firstLine(r.stdout), " +09:00 (6 days 22 hours left)") {
+		t.Errorf("with --ran in a folder that cannot be written to: got %+v", r)
+	}
 	for _, test := range demo {
-		want := run(t, command(test.command, "--ran", "2h"))
-		c := command(test.command, "--ran", "2h")
+		want := run(t, command(test.command))
+		c := command(test.command)
 		c.Dir = closed
-		if got := run(t, c); got.code != want.code || firstLine(got.stdout) != firstLine(want.stdout) {
+		if got := run(t, c); got != want {
 			t.Errorf("%s in a folder that cannot be written to: got %+v", test.command, got)
 		}
 		for _, setting := range []string{
@@ -220,7 +227,7 @@ func TestSettingsOfTheSystemChangeNothing(t *testing.T) {
 		} {
 			c := command(test.command)
 			c.Env = append(c.Env, setting)
-			if got := run(t, c); got != run(t, command(test.command)) {
+			if got := run(t, c); got != want {
 				t.Errorf("%s with %s: got %+v", test.command, setting, got)
 			}
 		}

@@ -58,11 +58,23 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER credit an AI tool as author or generator in a commit, a pull request, an issue or a comment; files that only describe AI-DLC are fine. (affirmed 2026-12-25)
+
+- NEVER put personal information in the repository: local absolute paths, real names, login names, host names or personal email addresses. (affirmed 2026-12-25)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS write commit messages in English and in conventional-commit style. (affirmed 2026-12-25)
+
+- ALWAYS keep one commit to one logical change. (affirmed 2026-12-25)
+
+- ALWAYS make Markdown files pass `markdownlint-cli2`, except the files that AI-DLC generates. (affirmed 2026-12-25)
+
+- ALWAYS get the maintainer's explicit go before a push, a pull request, a release or any other outward action. (affirmed 2026-12-25)
 
 ## Corrections
 

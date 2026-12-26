@@ -47,7 +47,7 @@ Run with the built program.
 | 16 times the length, limit 32 times the time | About 11 and 16 times |
 | 500 rules, limit 20 ms | Middle 2.2 ms, slowest 6.6 ms |
 
-Tests were written first. Each Red step failed before its code existed. Three things differ: the tests of Step 21 passed at their first run, and samples of forbidden code prove that they find something; `TestPartsOfManyWordsAreNotMixedUp` was added after the code it guards.
+Tests were written first. Each Red step failed before its code existed. Two things differ: the tests of Step 21 passed at their first run, and samples of forbidden code prove that they find something; `TestPartsOfManyWordsAreNotMixedUp` was added after the code it guards.
 
 ## Tests Not Executed
 
@@ -62,6 +62,7 @@ Tests were written first. Each Red step failed before its code existed. Three th
 - **Joined lines come first.** A backslash at the end of a line is taken out before anything else is read.
 - **An assignment alone** (`A=b`) is refused, like one in front of a command.
 - **`docker "$X"`** gives `DON'T KNOW`. A named part that starts with `-`, such as `s3://b/-a`, does too.
+- **Names that the AWS CLI would load:** a value that starts with `file://`, `fileb://`, `http://` or `https://` is never copied into an `aws` command. The CLI would put the content of that file or page in its place. The answer is `DON'T KNOW`. The design did not name this case, and the first review found it.
 - **Several arguments:** `'cmd' --rna` counts as two arguments and is refused.
 - **Names over 40 columns** are cut in text, never in commands.
 - **The last outcome of a rule must have no conditions**, because contract C3 has no field to say that a rule leaves cases open.
@@ -75,6 +76,8 @@ Tests were written first. Each Red step failed before its code existed. Three th
 - **The strace test allows a few more calls** that Go's runtime makes: `tgkill` with SIGURG, `fstat`, `arch_prctl`, `exit`.
 
 ## Still Open
+
+In `traceability.json`, `OK` for AC2.5.6, BR10.6, NFR9.2 and BR10.5 means the part that code can meet: the demo test and the job `all-checks`. The first two points below are the rest, and they wait for the maintainer.
 
 - The maintainer approves the slice (AC2.5.6, BR10.6).
 - Two GitHub rulesets make `all-checks` block a merge and protect the history of `main` (NFR9.2, BR10.5).

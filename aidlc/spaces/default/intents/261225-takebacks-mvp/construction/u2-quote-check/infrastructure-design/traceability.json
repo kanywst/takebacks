@@ -1,0 +1,164 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-quote-check",
+  "upstream_ids": [
+    "NFR4.8",
+    "NFR4.7",
+    "NFR2.5",
+    "NFR2.6",
+    "NFR3.4",
+    "NFR4.11",
+    "NFR4.12",
+    "NFR4.13",
+    "NFR10.4",
+    "NFR10.7",
+    "NFR10.6",
+    "NFR6.4",
+    "NFR4.9",
+    "NFR4.10",
+    "NFR4.14",
+    "NFR6.5",
+    "NFR7.3",
+    "NFR9.7",
+    "NFR8.3",
+    "NFR9.6",
+    "NFR9.8",
+    "NFR10.5",
+    "NFR4.15",
+    "NFR4.16",
+    "NFR4.17",
+    "NFR9.9"
+  ],
+  "coverage": [
+    {
+      "id": "NFR4.8",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR4.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR2.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR3.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job random-input"
+    },
+    {
+      "id": "NFR4.13",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR10.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: the test of the workflows and quote-check.yml"
+    },
+    {
+      "id": "NFR10.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: the test of the workflows and quote-check.yml"
+    },
+    {
+      "id": "NFR10.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: the test of the workflows and quote-check.yml"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR4.10",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.14",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR9.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR8.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS, job build"
+    },
+    {
+      "id": "NFR9.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: coverage in the job tests on Linux"
+    },
+    {
+      "id": "NFR9.8",
+      "status": "OK",
+      "target": "cicd-pipeline.md: timeout-minutes of quote-check.yml"
+    },
+    {
+      "id": "NFR10.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: the test of the workflows and quote-check.yml"
+    },
+    {
+      "id": "NFR4.15",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.16",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR4.17",
+      "status": "OK",
+      "target": "cicd-pipeline.md: step The commit that is checked"
+    },
+    {
+      "id": "NFR9.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job linters"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ var (
 	exactStrace  = regexp.MustCompile(`apt-get install --yes strace=\d[\w.+-]*-\w+$`)
 	condition    = regexp.MustCompile(`^(- )?["']?if["']?\s*:`)
 	usesGo       = regexp.MustCompile(`\bgo (build|install|run|test|tool|vet)\b|\bgofmt\b|/golangci-lint-action@`)
+	timeLimit    = regexp.MustCompile(`^    timeout-minutes: [1-9]\d?$`)
 	ruleOff      = regexp.MustCompile(`<!--\s*markdownlint-(disable|configure)`)
 )
 
@@ -79,23 +80,66 @@ func jobs(workflow string) []string {
 	return names
 }
 
-func (c checkFiles) problems() []string {
+// problemsOfEveryWorkflow has the rules that hold for each file in the folder.
+func problemsOfEveryWorkflow(workflow string) []string {
 	var found []string
 	report := func(format string, values ...any) { found = append(found, fmt.Sprintf(format, values...)) }
 
-	for _, word := range []string{"latest", "stable", "secrets", "continue-on-error", "GOTOOLCHAIN"} {
-		if strings.Contains(strings.ToLower(c.workflow), strings.ToLower(word)) {
+	for _, word := range []string{"latest", "stable", "secrets", "continue-on-error", "GOTOOLCHAIN", "actions/cache"} {
+		if strings.Contains(strings.ToLower(workflow), strings.ToLower(word)) {
 			report("the word %s", word)
 		}
 	}
-	if got := strings.Join(block(c.workflow, "on:"), "\n"); got != triggers {
-		report("other triggers: %q", got)
-	}
-	if got := block(c.workflow, "permissions:"); strings.Count(c.workflow, "permissions") != 1 || !slices.Equal(got, []string{"  contents: read"}) {
+	if got := block(workflow, "permissions:"); strings.Count(workflow, "permissions") != 1 || !slices.Equal(got, []string{"  contents: read"}) {
 		report("other permissions: %q", got)
 	}
-	if !slices.Equal(block(c.workflow, "defaults:"), []string{"  run:", "    shell: bash"}) {
+	if !slices.Equal(block(workflow, "defaults:"), []string{"  run:", "    shell: bash"}) {
 		report("the shell is not bash")
+	}
+	for _, job := range jobs(workflow) {
+		if !slices.ContainsFunc(block(workflow, "  "+job+":"), timeLimit.MatchString) {
+			report("%s has no time limit", job)
+		}
+	}
+
+	lines := map[string]int{}
+	for line := range strings.SplitSeq(workflow, "\n") {
+		line = strings.TrimSpace(line)
+		lines[line]++
+		if strings.Contains(line, "uses:") && !pinnedAction.MatchString(line) {
+			report("an action without a full hash: %s", line)
+		}
+		if strings.Contains(line, "go-version") && line != "go-version-file: go.mod" {
+			report("a Go version that is not from go.mod: %s", line)
+		}
+	}
+	if actions := countActions(workflow); actions["actions/checkout"] != lines["persist-credentials: false"] {
+		report("a checkout that keeps its login")
+	} else if goCount := actions["actions/setup-go"]; goCount == 0 || goCount != lines["go-version-file: go.mod"] {
+		report("actions/setup-go without an exact version")
+	} else if goCount != lines["cache: false"] {
+		report("a cache")
+	}
+	return found
+}
+
+func countActions(workflow string) map[string]int {
+	count := map[string]int{}
+	for line := range strings.SplitSeq(workflow, "\n") {
+		if _, action, ok := strings.Cut(line, "uses: "); ok {
+			action, _, _ = strings.Cut(action, "@")
+			count[action]++
+		}
+	}
+	return count
+}
+
+func (c checkFiles) problems() []string {
+	found := problemsOfEveryWorkflow(c.workflow)
+	report := func(format string, values ...any) { found = append(found, fmt.Sprintf(format, values...)) }
+
+	if got := strings.Join(block(c.workflow, "on:"), "\n"); got != triggers {
+		report("other triggers: %q", got)
 	}
 
 	c.versions(report)
@@ -117,27 +161,15 @@ func (c checkFiles) problems() []string {
 	return found
 }
 
-// versions looks at everything that the workflow installs.
+// versions looks at what only this workflow installs.
 func (c checkFiles) versions(report func(string, ...any)) {
-	uses := map[string]int{}
+	uses := countActions(c.workflow)
 	fixed := map[string]int{}
 	straceAt := 0
 	for line := range strings.SplitSeq(c.workflow, "\n") {
 		line = strings.TrimSpace(line)
-		if strings.Contains(line, "uses:") {
-			if !pinnedAction.MatchString(line) {
-				report("an action without a full hash: %s", line)
-			}
-			_, action, _ := strings.Cut(line, "uses: ")
-			action, _, _ = strings.Cut(action, "@")
-			uses[action]++
-		}
 		key, value, _ := strings.Cut(line, ": ")
 		switch {
-		case key == "go-version-file" && value == "go.mod":
-			fixed["actions/setup-go"]++
-		case strings.Contains(line, "go-version"):
-			report("a Go version that is not from go.mod: %s", line)
 		case strings.Contains(line, "node-version"):
 			if key == "node-version" && isExact(value) {
 				fixed["actions/setup-node"]++
@@ -153,7 +185,7 @@ func (c checkFiles) versions(report func(string, ...any)) {
 			straceAt++
 		}
 	}
-	for _, action := range []string{"actions/setup-go", "actions/setup-node", "golangci/golangci-lint-action"} {
+	for _, action := range []string{"actions/setup-node", "golangci/golangci-lint-action"} {
 		if uses[action] == 0 || uses[action] != fixed[action] {
 			report("%s without an exact version", action)
 		}
@@ -372,6 +404,10 @@ func TestBrokenChecksAreFound(t *testing.T) {
 		{"a failure that does not count", workflow, "    timeout-minutes: 10\n", "    timeout-minutes: 10\n    continue-on-error: true\n", "the word continue-on-error"},
 		{"a job with a condition", workflow, "  linters:\n", "  linters:\n    if: github.actor == 'octo'\n", "a condition in linters"},
 		{"a step with a condition", workflow, "      - name: gofmt\n", "      - name: gofmt\n        if: runner.os == 'Linux'\n", "a condition in linters"},
+		{"a job without a time limit", workflow, "    timeout-minutes: 10\n", "", "tests has no time limit"},
+		{"a login that stays", workflow, "          persist-credentials: false\n", "", "a checkout that keeps its login"},
+		{"a cache", workflow, "          cache: false\n", "", "a cache"},
+		{"another cache", workflow, "actions/checkout@", "actions/cache@", "the word actions/cache"},
 		{"another shell", workflow, "    shell: bash\n", "    shell: sh\n", "the shell is not bash"},
 		{"nolintlint is off", linter, "    - nolintlint\n", "", "nolintlint is off"},
 		{"a reason is not needed", linter, "require-explanation: true", "require-explanation: false", "nolintlint asks for something else"},

@@ -20,7 +20,7 @@ From `stories.md`, this unit implements US1.1, US1.2, US1.3, US2.1, US2.4, US2.5
 6. Presenter builds the whole text (W8).
 7. CommandLine writes it to standard output and ends with the exit code of the answer (BR1.8).
 
-A failure or crash in steps 5 to 7 is an internal failure: a message on standard error, exit code 1. Standard output stays empty, unless writing to it is what failed.
+A failure or crash in any step is an internal failure, unless it is wrong usage: a message on standard error, exit code 1. Standard output stays empty, unless writing to it is what failed.
 
 ### W2. Reading the Call
 
@@ -80,7 +80,7 @@ The first problem ends the matching, so the first line names the one furthest le
 2. Write the rows `check`, `undo`, `lost`, `note`, `tried` and `source`, without the empty ones (BR9.2).
 3. For a `DON'T KNOW`, write the safety line and, where BR9.8 says so, the link.
 4. Write the lines at the end (BR9.7).
-5. Make every part of the input safe and cut it (BR9.4), break the lines (BR9.3), and colour the answer word if allowed (BR9.9).
+5. Make every part of the input safe (BR9.4). Cut it in the first line and under `lost`, but never in a command. Then break the lines (BR9.3), and colour the answer word if allowed (BR9.9).
 
 In `check`, without `--ran`, the text for before the run starts with `before you run it:` and the one for after it with `already ran it:`. With `--ran`, only the second is there, without these words.
 
@@ -91,7 +91,8 @@ This runs in the tests, never in front of a user.
 1. Check every shipped rule for completeness (BR8.1) and list all problems, not only the first.
 2. Check that the list of quotes has every quote of a rule that fills every place of the form (BR8.2).
 3. For every rule, run the tests of BR8.4, with a fixed clock.
-4. Run the built program once for each command in the demo table, and compare the answer and the exit code (BR10.6).
+4. Compare the reader with a real `sh` on a fixed list of harmless texts (BR3.5).
+5. Run the built program once for each command in the demo table, and compare the answer and the exit code (BR10.6).
 
 ## First Lines
 
@@ -139,6 +140,8 @@ All quotes were found on their pages on 2026-12-27, letter for letter. That is t
 
 For all five: joined short options are not accepted, and `--` is not known to be supported. For the three AWS commands, `--region` and `--profile` take a value, select the place and are carried over. `--endpoint-url` takes a value, selects the place and is not carried over. `--output`, `--color` (both with a value), `--debug` and `--no-cli-pager` change nothing. Every option that is not named here is unknown.
 
+`--key-id` and `--queue-url` take a value, name the thing and do not select the place. Several claims of one outcome may have the kind `way-back`. A claim always applies unless its row says otherwise.
+
 ### `gh repo archive`
 
 | Field | Content |
@@ -152,12 +155,12 @@ For all five: joined short options are not accepted, and `--` is not known to be
 | Note | `until then, the repository is read-only for everyone` |
 | Tried | `no, not on a real account` |
 
-| Claim | Quote | Page |
-| --- | --- | --- |
-| `it can be undone` | "You can also unarchive repositories that have been archived." | [GitHub: archiving repositories](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories) |
-| The same | "To make changes in an archived repository, you must unarchive the repository first." | The same page |
-| `the repository without a name`, only in outcome 2 | "With no argument, unarchives the current repository." | [gh repo unarchive](https://cli.github.com/manual/gh_repo_unarchive) |
-| Command quote | `gh repo unarchive [<repository>] [flags]` | The same page |
+| Claim | Kind | Quote | Page |
+| --- | --- | --- | --- |
+| `it can be undone` | `way-back` | "You can also unarchive repositories that have been archived." | [GitHub: archiving repositories](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories) |
+| The same | `way-back` | "To make changes in an archived repository, you must unarchive the repository first." | The same page |
+| `the repository without a name`, only in outcome 2 | `way-back` | "With no argument, unarchives the current repository." | [gh repo unarchive](https://cli.github.com/manual/gh_repo_unarchive) |
+| Command quote | | `gh repo unarchive [<repository>] [flags]` | The same page |
 
 ### `aws kms schedule-key-deletion`
 
@@ -174,12 +177,12 @@ For all five: joined short options are not accepted, and `--` is not known to be
 | Note when the time is over | `an asymmetric or HMAC key is an exception if you imported its key material and still have it: its data may still be usable` (Q4) |
 | Tried | `no, not on a real account` |
 
-| Claim | Shown | Quote | Page |
+| Claim | Kind and when it is shown | Quote | Page |
 | --- | --- | --- | --- |
-| `it can be undone` | Always | "Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key." | [ScheduleKeyDeletion](https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html) |
-| `the period` | Always | "you can specify a waiting period of 7-30 days." and "If you do not include a value, it defaults to 30." | The same page |
-| `the key has to be enabled again` | Until the time is over | "When this operation succeeds, the key state of the KMS key is Disabled." and "To enable the KMS key, use EnableKey." | [CancelKeyDeletion](https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html) |
-| `what is lost when the time is over` | When the time is over | "After the waiting period ends, AWS KMS deletes the KMS key.", "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable." and "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material." | ScheduleKeyDeletion |
+| `it can be undone` | `way-back`, always | "Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key." | [ScheduleKeyDeletion](https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html) |
+| `the period` | `period`, always | "you can specify a waiting period of 7-30 days." and "If you do not include a value, it defaults to 30." | The same page |
+| `the key has to be enabled again` | `way-back`, `until-over` | "When this operation succeeds, the key state of the KMS key is Disabled." and "To enable the KMS key, use EnableKey." | [CancelKeyDeletion](https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html) |
+| `what is lost when the time is over` | `loss`, `when-over` | "After the waiting period ends, AWS KMS deletes the KMS key.", "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable." and "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material." | ScheduleKeyDeletion |
 | Command quotes | Never | `cancel-key-deletion --key-id <value>` and `enable-key --key-id <value>` | [cancel-key-deletion](https://docs.aws.amazon.com/cli/latest/reference/kms/cancel-key-deletion.html), [enable-key](https://docs.aws.amazon.com/cli/latest/reference/kms/enable-key.html) |
 
 A name such as `alias/my-key` fits no pattern, because AWS asks for "the key ID or key ARN" here. It gives `value-not-accepted`.
@@ -200,13 +203,14 @@ A name such as `alias/my-key` fits no pattern, because AWS asks for "the key ID 
 | Note | `a lifecycle rule can delete old versions for good. This shows the rules. The error "NoSuchLifecycleConfiguration" means there are none:` with `aws s3api get-bucket-lifecycle-configuration --bucket <bucket>` |
 | Tried | `no, not on a real account` |
 
-| Claim | Quote | Page |
-| --- | --- | --- |
-| `it can be undone if versioning was on` | "When versioning is enabled, a simple DELETE cannot permanently delete an object." | [DeletingObjectVersions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html) |
-| `the undo` | "To undelete the object, you must delete this delete marker." | [ManagingDelMarkers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html) |
-| `lost if versioning was off` | "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object." | [DeletingObjects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html) |
-| `lost if versioning was suspended` | "you'll lose the content for the null version when a delete marker replaces it." | [DeletingObjectsfromVersioningSuspendedBuckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectsfromVersioningSuspendedBuckets.html) |
-| `a lifecycle rule can end it early` | "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects." | [intro-lifecycle-rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html) |
+| Claim | Kind and when it is shown | Quote | Page |
+| --- | --- | --- | --- |
+| `it can be undone if versioning was on` | `setup-condition`, always | "When versioning is enabled, a simple DELETE cannot permanently delete an object." | [DeletingObjectVersions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html) |
+| `the undo` | `way-back`, always | "To undelete the object, you must delete this delete marker." | [ManagingDelMarkers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html) |
+| `lost if versioning was off` | `loss`, `if-condition-fails` | "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object." | [DeletingObjects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html) |
+| `lost if versioning was suspended` | `loss`, `if-condition-fails` | "you'll lose the content for the null version when a delete marker replaces it." | [DeletingObjectsfromVersioningSuspendedBuckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectsfromVersioningSuspendedBuckets.html) |
+| `a lifecycle rule can end it early` | `early-end-condition`, always | "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects." | [intro-lifecycle-rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html) |
+| The same, for the error in the note | `early-end-condition`, always | "The lifecycle configuration does not exist." It is the description of `NoSuchLifecycleConfiguration` | [GetBucketLifecycleConfiguration](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLifecycleConfiguration.html) |
 
 | Command | Command quote | Quote about its output |
 | --- | --- | --- |
@@ -226,9 +230,9 @@ A name such as `alias/my-key` fits no pattern, because AWS asks for "the key ID 
 | Outcome | `NO the documentation says it cannot be undone` |
 | Lost | `every message in the queue` |
 
-| Claim | Quote | Page |
-| --- | --- | --- |
-| `it cannot be undone`, also for the loss | "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue." | [PurgeQueue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html) |
+| Claim | Kind | Quote | Page |
+| --- | --- | --- | --- |
+| `it cannot be undone`, also for the loss | `way-back` and `loss` | "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue." | [PurgeQueue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html) |
 
 ### `docker volume rm`
 
@@ -242,9 +246,9 @@ A name such as `alias/my-key` fits no pattern, because AWS asks for "the key ID 
 | Lost | `everything in the volume <name>`. For several `everything in the volumes <names>`. Without a name `everything in the volumes` |
 | Pages read | The [reference page](https://docs.docker.com/reference/cli/docker/volume/rm/) and the page about [volumes](https://docs.docker.com/engine/storage/volumes/), both read on 2026-12-27 |
 
-| Claim | Quote | Page |
-| --- | --- | --- |
-| `what the command does`, also for the loss | "Remove one or more volumes" | The reference page |
+| Claim | Kind | Quote | Page |
+| --- | --- | --- | --- |
+| `what the command does`, also for the loss | `way-back` and `loss` | "Remove one or more volumes" | The reference page |
 
 The second page describes how to restore a volume from a backup that was made before. It does not describe how to get back a volume that was removed. So the line above the pages says `pages read, none mentions a way back without a backup:`.
 
@@ -328,7 +332,7 @@ Derived from `rules.md`, which is the source.
 | Step | Rules | What must never happen |
 | --- | --- | --- |
 | W2, W3 | BR1.1 to BR1.7, BR2.1 to BR2.4 | A guess about what the person meant |
-| W4 | BR3.1 to BR3.4 | A command that is more than it seems |
+| W4 | BR3.1 to BR3.5 | A command that is more than it seems |
 | W5 | BR4.1 to BR4.12 | An unknown part that is passed over |
 | W6 | BR5.1 to BR5.3, BR6.1, BR6.2 | A better answer than the quotes support |
 | W7 | BR5.4 to BR5.6, BR6.4, BR7.1 to BR7.4 | A command that does something else when it is pasted |
@@ -362,6 +366,7 @@ The approved files stay as they are. Where they differ from this one, this one h
 | `contract-summary.md`, C3 | Several patterns, `<x...>`, the test for a named thing, and `*` as the source of a placeholder. Details in `entities.md` | C3 left this to this step |
 | Mockup 1a | The period and the enabling have a second quote each | FR5.6: the default of 30 days and the second undo step rest on them |
 | Mockup 2 | `tried` is `no, not on a real account`, and there is a second quote | GitHub is an online service, and the note rests on the quote |
+| Mockup 3a | A quote for the error in the note | The note rests on it |
 | Mockup 4b | No full stop in the quote, a second page read, and "without a backup" | The page has no full stop, and open question 2 of the mockups asked for the page |
 | Mockup 4d | A note and a quote about imported key material | Q4 |
 
@@ -378,5 +383,6 @@ The approved files stay as they are. Where they differ from this one, this one h
 ## Not Covered on Purpose
 
 - S3 access points and bucket ARNs do not fit the pattern of `aws s3 rm` and give `DON'T KNOW`.
+- A name with a sign such as `%`, `+`, `,` or `=` is not a plain name in `requirements.md`. It gives `DON'T KNOW` until U3 shows a placeholder.
 - A repository written as `git@github.com:octo/demo` gives `DON'T KNOW`.
 - Settings that takebacks cannot see, such as the default region, the logged-in account or the Docker context, are not guessed. The commands under `undo` use the same settings when the person runs them in the same place.

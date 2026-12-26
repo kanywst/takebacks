@@ -67,7 +67,7 @@ entities:
     owner: RuleCatalogue
     description: Where the names of the things stand and what they look like
     attributes:
-      - {name: kind, type: text, required: true, constraints: 'one word such as volume, used in messages'}
+      - {name: kind, type: text, required: true, constraints: 'one or two words such as volume or S3 object, used in messages'}
       - {name: takenFrom, type: choice, required: true, allowed: [words, option-value, nowhere]}
       - {name: optionName, type: text, required: only for option-value, references: Option.name}
       - {name: min, type: number, required: true, min: 0}

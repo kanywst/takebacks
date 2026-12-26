@@ -32,7 +32,7 @@
     { "id": "AC1.2.4", "status": "OK", "target": "BR2.4" },
     { "id": "AC1.2.5", "status": "OK", "target": "BR2.4" },
     { "id": "AC1.2.6", "status": "OK", "target": "BR6.3" },
-    { "id": "AC1.3.1", "status": "OK", "target": "BR3.1" },
+    { "id": "AC1.3.1", "status": "OK", "target": "BR3.1, BR3.5" },
     { "id": "AC1.3.2", "status": "OK", "target": "BR4.7" },
     { "id": "AC1.3.3", "status": "OK", "target": "BR4.1" },
     { "id": "AC1.3.4", "status": "OK", "target": "BR3.3" },

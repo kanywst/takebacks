@@ -103,8 +103,10 @@ rules:
     statement: An internal failure is never shown as an answer
     category: policy
     applies_to: Invocation
-    trigger: any unexpected failure, also a crash while deciding
-    logic: IF something fails that is not wrong usage THEN say what failed, that this is not an answer, and where to report it
+    trigger: any unexpected failure in any step, also a crash, and standard input that cannot be read
+    logic: >
+      IF something fails that is not wrong usage THEN say what failed, that this is not an answer, and where to
+      report it, with exit code 1. A crash must not end with a code that means something else
     violation: none
     source: [FR5.11, FR6.1]
 
@@ -191,7 +193,8 @@ rules:
       The first word is another reserved word (if, case, function, time, coproc, !, {, [[), or there is
       ( ) $(( $' $" ;; or a # at the start of a word, a ${ that is not closed, a backslash
       as the very last character, or no word at all: other-shell-syntax.
-      A ; or line break with only white space after it is ignored.
+      A ; or line break with only white space after it is ignored, and so are line breaks before the first word.
+      When two signs start at the same place, the longer one counts, so $(( is other-shell-syntax and not $(.
     violation: DON'T KNOW with that reason, exit code 5
     source: [FR1.3, FR1.5]
   - id: BR3.4
@@ -202,6 +205,17 @@ rules:
     logic: IF several apply THEN the one that starts furthest left is taken. An unclosed quote starts at its quote
     violation: none
     source: [NFR6, Q6]
+  - id: BR3.5
+    statement: The reader splits words as a real sh does
+    category: policy
+    applies_to: ParsedCommand
+    trigger: the tests
+    logic: >
+      A fixed list of harmless texts with every kind of quoting, joined lines and empty words is split by the reader
+      and by sh, which only prints its arguments. The words have to be the same.
+      Only this test starts sh. The program itself never does.
+    violation: the tests fail
+    source: [FR1.3, Q2]
 
   # 4. Matching the words to a rule
   - id: BR4.1
@@ -234,8 +248,10 @@ rules:
     logic: >
       IF the tool has no rule THEN no-rule.
       IF the word after the tool starts with - and the tool has rules THEN not-yet, naming that word.
-      IF a word that belongs to the name is not literal THEN not-yet, naming that word.
-      Take the rule with the longest name that the words start with. IF there is none THEN no-rule.
+      Take the rule with the longest name that the words start with, comparing word by word.
+      IF the comparison reaches a word that is not literal, while the words before it still fit the start of a
+      longer rule name, THEN not-yet, naming that word. So docker "$X" is not-yet and docker ps "$X" is no-rule.
+      IF there is no such rule THEN no-rule.
     violation: DON'T KNOW with that reason, exit code 5
     source: [FR2.7]
   - id: BR4.4
@@ -448,8 +464,8 @@ rules:
     applies_to: Placeholder
     trigger: a command is filled in
     logic: >
-      A plain name is literal and not empty, has only the letters A to Z and a to z, digits and . _ - / : @ % + , =
-      and starts with neither - nor =.
+      A plain name is literal and not empty, has only the letters A to Z and a to z, digits and . _ - / : @
+      and does not start with -.
       IF anything else would be copied THEN there is no command. In U1, BR4.10 has already stopped the answer.
     violation: internal failure, exit code 1
     source: [FR5.5]
@@ -567,8 +583,11 @@ rules:
     logic: >
       Control characters, U+007F to U+009F, characters that change the direction of text, that cannot be seen or that
       break lines become \x1b or \u202e and the like. Bytes that are not UTF-8 become \xff and the like.
-      Then it is cut after 40 columns, with ... at the end, never inside such a sign.
-    violation: none
+      Then a part that is repeated in the first line, under lost or in an error message is cut after 40 columns,
+      with ... at the end, never inside such a sign.
+      A command under check, undo or note is never cut. It has the whole name, however long.
+      Tests use the ARN of a KMS key and a long S3 key and expect the full name in every command.
+    violation: the tests fail
     source: [FR5.12]
   - id: BR9.5
     statement: source shows each claim with its quote, page and date
@@ -627,7 +646,10 @@ rules:
     category: constraint
     applies_to: the program
     trigger: every run
-    logic: It starts no program, opens no connection, reads no file and no credentials, writes no file and logs nothing
+    logic: >
+      It starts no program, opens no connection, reads no credentials, writes no file and logs nothing.
+      Besides standard input, it reads only the time zone data of the system. What the system itself reads
+      to start a program does not count
     violation: the tests fail
     source: [FR1.8, NFR2, NFR3]
   - id: BR10.2
@@ -732,7 +754,7 @@ rules:
 | --- | --- | --- |
 | 1 | BR1.1 to BR1.10 | How the tool is called, exit codes, failures |
 | 2 | BR2.1 to BR2.4 | Reading `--ran` |
-| 3 | BR3.1 to BR3.4 | Splitting the text and refusing what is not one plain command |
+| 3 | BR3.1 to BR3.5 | Splitting the text and refusing what is not one plain command |
 | 4 | BR4.1 to BR4.12 | Matching words to a rule, its options and its things |
 | 5 | BR5.1 to BR5.6 | Which answer, and that it never gets better |
 | 6 | BR6.1 to BR6.4 | Periods, ends, rounding, old quotes |

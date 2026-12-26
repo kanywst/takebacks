@@ -1,0 +1,68 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u2-quote-check",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "N/A",
+      "target": "It is about the answers of takebacks. The time limits of this unit are NFR4.7 and NFR4.8"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.5, NFR2.6"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "NFR3.4"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.7, NFR4.8, NFR4.9, NFR4.10, NFR4.11, NFR4.12, NFR4.13, NFR4.14, NFR4.15, NFR4.16, NFR4.17"
+    },
+    {
+      "id": "NFR5",
+      "status": "N/A",
+      "target": "This unit judges no command. Its own result is covered by NFR4.10"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.4, NFR6.5"
+    },
+    {
+      "id": "NFR7",
+      "status": "OK",
+      "target": "NFR7.3"
+    },
+    {
+      "id": "NFR8",
+      "status": "OK",
+      "target": "NFR8.3"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.6, NFR9.7, NFR9.8, NFR9.9"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "NFR10.4, NFR10.5, NFR10.6, NFR10.7"
+    }
+  ]
+}

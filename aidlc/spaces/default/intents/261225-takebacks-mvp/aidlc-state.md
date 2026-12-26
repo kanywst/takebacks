@@ -44,6 +44,13 @@
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
 
+- **Unit Ownership**: solo
+
+- **Skeleton Stance**: on
+
+
+
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -104,7 +111,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-26T16:03:17Z
+- **Last Updated**: 2026-12-26T16:25:23Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

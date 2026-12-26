@@ -161,6 +161,45 @@ func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
 	}
 }
 
+// The AWS CLI puts the content of a file or a page in the place of such a value.
+func TestValuesThatAWSReplacesNeverGetIntoACommand(t *testing.T) {
+	const kms = "aws kms schedule-key-deletion --key-id"
+	for _, value := range []string{"file:///etc/hosts", "fileb:///etc/hosts", "http://example.com/x", "https://example.com/x"} {
+		for _, command := range []string{
+			"aws s3 rm s3://my-bucket/" + value,
+			kms + " " + value, kms + "=" + value,
+			s3Object + " --region " + value, s3Object + " --region=" + value,
+			s3Object + " --profile " + value, s3Object + " --profile=" + value,
+			kms + " 1234 --region " + value, kms + " 1234 --region=" + value,
+			kms + " 1234 --profile " + value, kms + " 1234 --profile=" + value,
+		} {
+			got := onlyResult(t, askShipped(command, nil))
+			if got.Verdict != DontKnow || got.Reason != "not-yet" || got.Part != value && !strings.HasSuffix(got.Part, "/"+value) || len(commandsOf(got)) > 0 {
+				t.Errorf("%s: got %v %q %q with %q", command, got.Verdict, got.Reason, got.Part, commandsOf(got))
+			}
+		}
+	}
+}
+
+func TestValuesThatAWSTakesAsTheyAre(t *testing.T) {
+	for _, key := range []string{"a/file://x", "a/https://x", "file.txt", "files/x", "file:/x", "http"} {
+		got := onlyResult(t, askShipped("aws s3 rm s3://b/"+key, nil))
+		want := "aws s3api delete-object --bucket b --key " + key + " --version-id <delete-marker-version>"
+		if got.Verdict != If || !slices.Contains(commandsOf(got), want) {
+			t.Errorf("%s: got %v %q with %q", key, got.Verdict, got.Reason, commandsOf(got))
+		}
+	}
+	// This address fills no command.
+	if got := onlyResult(t, askShipped("aws sqs purge-queue --queue-url https://sqs.example/orders", nil)); got.Verdict != No {
+		t.Errorf("the address of a queue: got %v %q", got.Verdict, got.Reason)
+	}
+	// Other tools do not replace anything.
+	got := onlyResult(t, askDemo("demo delete a/b --site file:///x", nil))
+	if want := "demo restore a b --as slow --site file:///x"; !slices.Contains(commandsOf(got), want) {
+		t.Errorf("another tool: got %v %q with %q", got.Verdict, got.Reason, commandsOf(got))
+	}
+}
+
 func TestValuesOfOptionsAndStepsByHand(t *testing.T) {
 	got := onlyResult(t, askDemo("demo delete a/b --site north", nil)).UndoSteps
 	want := []Shown{{Command: "demo restore a b --as slow --site north"}, {Text: "confirm it on the settings page"}}

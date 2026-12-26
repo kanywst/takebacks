@@ -265,8 +265,12 @@ func (m *matcher) useValue(option rules.Option, value string) *refusal {
 	if option.Effect == rules.NamesThing {
 		return m.thing(value)
 	}
+	isCopiedInto := func(t *rules.CommandTemplate) bool {
+		return option.SelectsPlace == rules.Yes || hasPlaceFor(t, rules.FilledFromOptionValue, option.Name)
+	}
 	name, isPlain := plain.New(value)
-	if !isPlain && (option.SelectsPlace == rules.Yes || fillsACommand(m.rule, option.Name)) {
+	if !isPlain && (option.SelectsPlace == rules.Yes || slices.ContainsFunc(allTemplates(m.rule), isCopiedInto)) ||
+		awsWouldReplace(value, m.rule, isCopiedInto) {
 		return &refusal{reason: NotYet, part: value}
 	}
 	m.names[option.Name] = name
@@ -276,26 +280,37 @@ func (m *matcher) useValue(option rules.Option, value string) *refusal {
 	return nil
 }
 
-func fillsACommand(rule rules.Rule, option string) bool {
-	return slices.ContainsFunc(rule.Outcomes, func(o rules.Outcome) bool {
-		return slices.ContainsFunc(templates(o), func(t *rules.CommandTemplate) bool {
-			return slices.ContainsFunc(t.Placeholders, func(p rules.Placeholder) bool {
-				return p.FilledFrom == rules.FilledFromOptionValue && p.Source == option
-			})
-		})
+// awsWouldReplace is true when a value would be copied into an aws command and
+// the AWS CLI would not take it as it is. It puts in the content of the file or
+// the page that such a value names, so a command that is pasted would send a
+// local file.
+func awsWouldReplace(value string, rule rules.Rule, isCopiedInto func(*rules.CommandTemplate) bool) bool {
+	namesContent := slices.ContainsFunc([]string{"file://", "fileb://", "http://", "https://"}, func(prefix string) bool {
+		return strings.HasPrefix(value, prefix)
+	})
+	return namesContent && slices.ContainsFunc(allTemplates(rule), func(t *rules.CommandTemplate) bool {
+		return strings.HasPrefix(t.Text, "aws ") && isCopiedInto(t)
 	})
 }
 
-func templates(o rules.Outcome) []*rules.CommandTemplate {
+func hasPlaceFor(t *rules.CommandTemplate, from rules.FilledFrom, source string) bool {
+	return slices.ContainsFunc(t.Placeholders, func(p rules.Placeholder) bool {
+		return p.FilledFrom == from && p.Source == source
+	})
+}
+
+func allTemplates(rule rules.Rule) []*rules.CommandTemplate {
 	var all []*rules.CommandTemplate
-	for _, step := range o.UndoSteps {
-		all = append(all, step.Command)
-	}
-	for _, check := range o.Checks {
-		all = append(all, check.Command)
-	}
-	for _, note := range o.Notes {
-		all = append(all, note.Command)
+	for _, o := range rule.Outcomes {
+		for _, step := range o.UndoSteps {
+			all = append(all, step.Command)
+		}
+		for _, check := range o.Checks {
+			all = append(all, check.Command)
+		}
+		for _, note := range o.Notes {
+			all = append(all, note.Command)
+		}
 	}
 	return slices.DeleteFunc(all, func(t *rules.CommandTemplate) bool { return t == nil })
 }
@@ -309,6 +324,14 @@ func (m *matcher) thingFromWords(value string) *refusal {
 }
 
 func (m *matcher) thing(value string) *refusal {
+	replaced := func(p part) bool {
+		return awsWouldReplace(p.text, m.rule, func(t *rules.CommandTemplate) bool { return hasPlaceFor(t, rules.ThingPart, p.name) })
+	}
+	whole := part{name: rules.WholeThing, text: value}
+	if replaced(whole) {
+		// This comes before the patterns, because the AWS CLI does accept it.
+		return &refusal{reason: NotYet, part: value}
+	}
 	parts, fits := fitsOneOf(m.rule.Things.Patterns, value)
 	if !fits {
 		return &refusal{reason: ValueNotAccepted, part: value}
@@ -316,10 +339,10 @@ func (m *matcher) thing(value string) *refusal {
 	if len(m.things) > 0 {
 		return &refusal{reason: NotYet, part: value}
 	}
-	parts = append(parts, part{name: rules.WholeThing, text: value})
+	parts = append(parts, whole)
 	for _, p := range parts {
 		name, isPlain := plain.New(p.text)
-		if !isPlain {
+		if !isPlain || replaced(p) {
 			return &refusal{reason: NotYet, part: value}
 		}
 		m.names[p.name] = name

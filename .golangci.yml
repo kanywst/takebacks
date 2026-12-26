@@ -1,0 +1,10 @@
+version: "2"
+
+linters:
+  enable:
+    # An exception for a single line has to name the linter and give a reason.
+    - nolintlint
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true

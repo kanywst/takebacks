@@ -1,0 +1,12 @@
+{
+  "globs": ["**/*.md"],
+  // AI-DLC generates these files.
+  "ignores": ["aidlc/**", ".claude/**"],
+  "config": {
+    "MD013": false, // one paragraph is one line
+    "MD024": false, // the same heading may come again in another part
+    "MD036": false, // a line in bold is not always a heading
+    "MD041": false, // a file may start with something other than a heading
+    "MD060": false // tables are not lined up by hand
+  }
+}

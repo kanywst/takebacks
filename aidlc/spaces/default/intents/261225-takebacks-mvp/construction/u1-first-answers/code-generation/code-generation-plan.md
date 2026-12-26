@@ -38,53 +38,53 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Preparation
 
-- [ ] **Step 1. Project structure.** `go.mod`, the folders, and a start that ends with exit code 1 and says that it is not an answer. Stories: all.
-- [ ] **Step 2. Test runner.** The command in `unit-test-instructions.md` runs with one small test. Stories: all.
+- [x] **Step 1. Project structure.** `go.mod`, the folders, and a start that ends with exit code 1 and says that it is not an answer. Stories: all.
+- [x] **Step 2. Test runner.** The command in `unit-test-instructions.md` runs with one small test. Stories: all.
 
 ### Data Model: the Form of a Rule
 
-- [ ] **Step 3. Red.** Tests for `internal/rules`: every kind of missing or contradictory field gives a problem (BR8.1), a rule that fills every place has every quote and page in the lists (BR8.2), and the order of `All` and `ForTool` is fixed. Stories: US2.4.
-- [ ] **Step 4. Green.** The types of contract C3 with the changes in `entities.md`, `New`, `All`, `ForTool`, `Problems`, `Quotes` and `PagesRead`. No type or field beyond `entities.md`. Stories: US2.4.
-- [ ] **Step 5. Refactor** while the tests stay green.
+- [x] **Step 3. Red.** Tests for `internal/rules`: every kind of missing or contradictory field gives a problem (BR8.1), a rule that fills every place has every quote and page in the lists (BR8.2), and the order of `All` and `ForTool` is fixed. Stories: US2.4.
+- [x] **Step 4. Green.** The types of contract C3 with the changes in `entities.md`, `New`, `All`, `ForTool`, `Problems`, `Quotes` and `PagesRead`. No type or field beyond `entities.md`. Stories: US2.4.
+- [x] **Step 5. Refactor** while the tests stay green.
 
 ### Data Access: the Five Shipped Rules
 
-- [ ] **Step 6. Red.** Tests for `Shipped`: exactly the five commands (BR8.3), no problems, each quote, page and date as in "The Five Rules" of `functional-spec.md`, and the new quotes also in `docs/sources.md` (BR8.5). Stories: US2.4, US2.5.
-- [ ] **Step 7. Green.** One file for each rule (BR11.1 to BR11.5), and the two entries in `docs/sources.md`. Every quote is looked up on its page once more before it is written down. Stories: US2.5.
-- [ ] **Step 8. Refactor** while the tests stay green.
+- [x] **Step 6. Red.** Tests for `Shipped`: exactly the five commands (BR8.3), no problems, each quote, page and date as in "The Five Rules" of `functional-spec.md`, and the new quotes also in `docs/sources.md` (BR8.5). Stories: US2.4, US2.5.
+- [x] **Step 7. Green.** One file for each rule (BR11.1 to BR11.5), and the two entries in `docs/sources.md`. Every quote is looked up on its page once more before it is written down. Stories: US2.5.
+- [x] **Step 8. Refactor** while the tests stay green.
 
 ### Business Logic: Reading, Matching, Deciding
 
-- [ ] **Step 9. Red.** Tests for `internal/shell`: every line of BR3.1 to BR3.4, and the comparison with a real `sh` (BR3.5). Stories: US1.3, US2.1.
-- [ ] **Step 10. Green.** The reader: one pass, a counter for nested signs, no calls of itself. Stories: US1.3, US2.1, US4.3.
-- [ ] **Step 11. Red.** Tests for `internal/plain` and `internal/engine`: matching (BR4.1 to BR4.12), deciding (BR5.1 to BR5.6), time one minute before, at and after the end (BR6.1, BR6.2, BR6.4), and finished commands with hostile names in a closed-in `sh` (BR7.1 to BR7.4). Test rules show what no shipped rule shows. Stories: US1.1, US1.2, US2.1, US3.1 to US3.4.
-- [ ] **Step 12. Red.** One test over the whole catalogue: an unknown option, a variable and a variable without quotes at every position never give a better answer or a longer limit (BR5.3, BR8.4). A rule without a good call for each of its outcomes fails. Stories: US2.1, US2.5.
-- [ ] **Step 13. Green.** `Name`, `Ask` and everything behind it. Stories: as in Steps 11 and 12.
-- [ ] **Step 14. Refactor** while the tests stay green.
+- [x] **Step 9. Red.** Tests for `internal/shell`: every line of BR3.1 to BR3.4, and the comparison with a real `sh` (BR3.5). Stories: US1.3, US2.1.
+- [x] **Step 10. Green.** The reader: one pass, a counter for nested signs, no calls of itself. Stories: US1.3, US2.1, US4.3.
+- [x] **Step 11. Red.** Tests for `internal/plain` and `internal/engine`: matching (BR4.1 to BR4.12), deciding (BR5.1 to BR5.6), time one minute before, at and after the end (BR6.1, BR6.2, BR6.4), and finished commands with hostile names in a closed-in `sh` (BR7.1 to BR7.4). Test rules show what no shipped rule shows. Stories: US1.1, US1.2, US2.1, US3.1 to US3.4.
+- [x] **Step 12. Red.** One test over the whole catalogue: an unknown option, a variable and a variable without quotes at every position never give a better answer or a longer limit (BR5.3, BR8.4). A rule without a good call for each of its outcomes fails. Stories: US2.1, US2.5.
+- [x] **Step 13. Green.** `Name`, `Ask` and everything behind it. Stories: as in Steps 11 and 12.
+- [x] **Step 14. Refactor** while the tests stay green.
 
 ### Frontend: the Text Output
 
-- [ ] **Step 15. Red.** Tests for `internal/safe` and `internal/present`: every first line, the full output of the mockups that U1 covers with the changes of `functional-spec.md`, rounding (BR6.3), 80 columns, safe text and cutting (BR9.3, BR9.4), lines at the end, colour. One check looks at every output for forbidden characters. Stories: US1.1, US2.4, US3.2, US3.4, US5.2, US5.3.
-- [ ] **Step 16. Green.** `Text` and the output. Stories: as in Step 15.
-- [ ] **Step 17. Refactor** while the tests stay green.
+- [x] **Step 15. Red.** Tests for `internal/safe` and `internal/present`: every first line, the full output of the mockups that U1 covers with the changes of `functional-spec.md`, rounding (BR6.3), 80 columns, safe text and cutting (BR9.3, BR9.4), lines at the end, colour. One check looks at every output for forbidden characters. Stories: US1.1, US2.4, US3.2, US3.4, US5.2, US5.3.
+- [x] **Step 16. Green.** `Text` and the output. Stories: as in Step 15.
+- [x] **Step 17. Refactor** while the tests stay green.
 
 ### Endpoint: the Call
 
-- [ ] **Step 18. Red.** Tests for `internal/cli` and the built program: arguments, standard input, every wrong usage and their order (BR1.1 to BR1.7), `--ran` (BR2.1 to BR2.4), exit codes (BR1.8), a crash on purpose, an output that fails, a closed pipe, the limit of the input measured with a file and with an endless pipe, a folder that cannot be written to, 20 runs at once, help and version, and the demo table of `bolt-plan.md`. Stories: US1.1, US1.2, US1.3, US4.1, US4.3, US5.2, US5.3.
-- [ ] **Step 19. Green.** The call and the start. Stories: as in Step 18.
-- [ ] **Step 20. Refactor** while the tests stay green.
+- [x] **Step 18. Red.** Tests for `internal/cli` and the built program: arguments, standard input, every wrong usage and their order (BR1.1 to BR1.7), `--ran` (BR2.1 to BR2.4), exit codes (BR1.8), a crash on purpose, an output that fails, a closed pipe, the limit of the input measured with a file and with an endless pipe, a folder that cannot be written to, 20 runs at once, help and version, and the demo table of `bolt-plan.md`. Stories: US1.1, US1.2, US1.3, US4.1, US4.3, US5.2, US5.3.
+- [x] **Step 19. Green.** The call and the start. Stories: as in Step 18.
+- [x] **Step 20. Refactor** while the tests stay green.
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 21. What the code may use.** Tests in `internal/checks`: the list of allowed packages and functions for all four targets, the packages of the built program, which part uses which, the use of the clock, no dependency in `go.mod`. Each one also has to find a small sample that breaks it. Stories: US4.3.
-- [ ] **Step 22. Random input.** `FuzzCommandText`, `FuzzRefusedText`, `FuzzRan` and `FuzzArguments` in `internal/cli`, each with a watchdog of 1 second. Each runs for 15 seconds here as well. Stories: US4.1.
-- [ ] **Step 23. Watching and speed.** `TestTouchesNothing` with `strace`, and `TestSpeedOfAnswers`, `TestSpeedOfLongText`, `TestTimeGrowsWithLength` and `TestSpeedOfManyRules`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US4.3.
+- [x] **Step 21. What the code may use.** Tests in `internal/checks`: the list of allowed packages and functions for all four targets, the packages of the built program, which part uses which, the use of the clock, no dependency in `go.mod`. Each one also has to find a small sample that breaks it. Stories: US4.3.
+- [x] **Step 22. Random input.** `FuzzCommandText`, `FuzzRefusedText`, `FuzzRan` and `FuzzArguments` in `internal/cli`, each with a watchdog of 1 second. Each runs for 15 seconds here as well. Stories: US4.1.
+- [x] **Step 23. Watching and speed.** `TestTouchesNothing` with `strace`, and `TestSpeedOfAnswers`, `TestSpeedOfLongText`, `TestTimeGrowsWithLength` and `TestSpeedOfManyRules`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US4.3.
 
 ### Environment and Documentation
 
-- [ ] **Step 24. The workflow.** First the test that reads `checks.yml`, `go.mod`, `.golangci.yml` and the Markdown files, with a sample for each row of its table that has to fail. Then the workflow with its seven jobs and fixed versions, and the settings of the two linters. Stories: US5.1 (AC5.1.4).
-- [ ] **Step 25. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the four builds, and the demo table with the built program. A target that is missed is reported and never lowered. Stories: all.
-- [ ] **Step 26. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: all.
+- [x] **Step 24. The workflow.** First the test that reads `checks.yml`, `go.mod`, `.golangci.yml` and the Markdown files, with a sample for each row of its table that has to fail. Then the workflow with its seven jobs and fixed versions, and the settings of the two linters. Stories: US5.1 (AC5.1.4).
+- [x] **Step 25. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the four builds, and the demo table with the built program. A target that is missed is reported and never lowered. Stories: all.
+- [x] **Step 26. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: all.
 
 ## Story Coverage
 

@@ -218,6 +218,24 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 
 > A deleted repository can be restored within 90 days, unless the repository was part of a fork network that is not currently empty.
 
+### gh repo archive
+
+<https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories>
+
+> You can also unarchive repositories that have been archived.
+>
+> To make changes in an archived repository, you must unarchive the repository first.
+
+Read on 2026-12-27.
+
+### gh repo unarchive (the undo)
+
+<https://cli.github.com/manual/gh_repo_unarchive>
+
+> With no argument, unarchives the current repository.
+
+The usage line is `gh repo unarchive [<repository>] [flags]`. Read on 2026-12-27.
+
 ### npm unpublish
 
 <https://docs.npmjs.com/policies/unpublish>

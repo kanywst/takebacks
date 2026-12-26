@@ -1,0 +1,149 @@
+package rules
+
+import (
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+const (
+	awsKMS = "https://docs.aws.amazon.com/kms/latest/APIReference/"
+	awsS3  = "https://docs.aws.amazon.com/AmazonS3/latest/"
+	awsCLI = "https://docs.aws.amazon.com/cli/latest/reference/"
+
+	archiving = "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories"
+	unarchive = "https://cli.github.com/manual/gh_repo_unarchive"
+	volumeRm  = "https://docs.docker.com/reference/cli/docker/volume/rm/"
+)
+
+var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
+
+func TestShippedHasExactlyTheFiveCommands(t *testing.T) {
+	want := []string{
+		"aws kms schedule-key-deletion",
+		"aws s3 rm",
+		"aws sqs purge-queue",
+		"docker volume rm",
+		"gh repo archive",
+	}
+	if got := names(Shipped().All()); !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestShippedRulesAreComplete(t *testing.T) {
+	for _, problem := range Shipped().Problems() {
+		t.Error(problem)
+	}
+}
+
+func TestNoShippedDateIsInTheFuture(t *testing.T) {
+	today := time.Now().UTC().AddDate(0, 0, 1).Format(time.DateOnly) // it may already be tomorrow elsewhere
+	for _, use := range Shipped().Quotes() {
+		if use.CheckedOn.String() > today {
+			t.Errorf("%s: the quote %q was checked in the future, on %v", use.CommandName, use.Quote, use.CheckedOn)
+		}
+	}
+	for _, use := range Shipped().PagesRead() {
+		if use.ReadOn.String() > today {
+			t.Errorf("%s: the page %s was read in the future, on %v", use.CommandName, use.Page, use.ReadOn)
+		}
+	}
+}
+
+// The quotes stand here once more, copied from the pages of the vendors on
+// 2026-12-27, so that a slip in a rule is noticed.
+func TestShippedQuotes(t *testing.T) {
+	want := map[string][][3]string{ // the claim, or the start of the command, then the quote and its page
+		"gh repo archive": {
+			{"it can be undone", "You can also unarchive repositories that have been archived.", archiving},
+			{"it can be undone", "To make changes in an archived repository, you must unarchive the repository first.", archiving},
+			{"the repository without a name", "With no argument, unarchives the current repository.", unarchive},
+			{"gh repo unarchive", "gh repo unarchive [<repository>] [flags]", unarchive},
+		},
+		"aws kms schedule-key-deletion": {
+			{"it can be undone", "Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"the period", "you can specify a waiting period of 7-30 days.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"the period", "If you do not include a value, it defaults to 30.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"the key has to be enabled again", "When this operation succeeds, the key state of the KMS key is Disabled.", awsKMS + "API_CancelKeyDeletion.html"},
+			{"the key has to be enabled again", "To enable the KMS key, use EnableKey.", awsKMS + "API_CancelKeyDeletion.html"},
+			{"what is lost when the time is over", "After the waiting period ends, AWS KMS deletes the KMS key.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"what is lost when the time is over", "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"what is lost when the time is over", "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material.", awsKMS + "API_ScheduleKeyDeletion.html"},
+			{"aws kms cancel-key-deletion", "cancel-key-deletion --key-id <value>", awsCLI + "kms/cancel-key-deletion.html"},
+			{"aws kms enable-key", "enable-key --key-id <value>", awsCLI + "kms/enable-key.html"},
+		},
+		"aws s3 rm": {
+			{"it can be undone if versioning was on", "When versioning is enabled, a simple DELETE cannot permanently delete an object.", awsS3 + "userguide/DeletingObjectVersions.html"},
+			{"the undo", "To undelete the object, you must delete this delete marker.", awsS3 + "userguide/ManagingDelMarkers.html"},
+			{"lost if versioning was off", "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object.", awsS3 + "userguide/DeletingObjects.html"},
+			{"lost if versioning was suspended", "you'll lose the content for the null version when a delete marker replaces it.", awsS3 + "userguide/DeletingObjectsfromVersioningSuspendedBuckets.html"},
+			{"a lifecycle rule can end it early", "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects.", awsS3 + "userguide/intro-lifecycle-rules.html"},
+			{"a lifecycle rule can end it early", "The lifecycle configuration does not exist.", awsS3 + "API/API_GetBucketLifecycleConfiguration.html"},
+			{"aws s3api get-bucket-versioning", "get-bucket-versioning --bucket <value>", awsCLI + "s3api/get-bucket-versioning.html"},
+			{"the output of aws s3api get-bucket-versioning", "Returns the versioning state of a bucket.", awsCLI + "s3api/get-bucket-versioning.html"},
+			{"aws s3api list-object-versions", "list-object-versions --bucket <value>", awsCLI + "s3api/list-object-versions.html"},
+			{"the output of aws s3api list-object-versions", "Returns metadata about all versions of the objects in a bucket.", awsCLI + "s3api/list-object-versions.html"},
+			{"aws s3api get-bucket-lifecycle-configuration", "get-bucket-lifecycle-configuration --bucket <value>", awsCLI + "s3api/get-bucket-lifecycle-configuration.html"},
+			{"the output of aws s3api get-bucket-lifecycle-configuration", "Returns the lifecycle configuration information set on the bucket.", awsCLI + "s3api/get-bucket-lifecycle-configuration.html"},
+			{"aws s3api delete-object", "delete-object --bucket <value> --key <value>", awsCLI + "s3api/delete-object.html"},
+		},
+		"aws sqs purge-queue": {
+			{"it cannot be undone", "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.", "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
+		},
+		"docker volume rm": {
+			{"what the command does", "Remove one or more volumes", volumeRm},
+		},
+	}
+	got := Shipped().Quotes()
+	for command, quotes := range want {
+		for _, quote := range quotes {
+			if !slices.ContainsFunc(got, func(use QuoteUse) bool {
+				return use.CommandName == command && strings.HasPrefix(use.Supports, quote[0]) &&
+					use.Evidence == Evidence{Quote: quote[1], Page: quote[2], CheckedOn: checkDate}
+			}) {
+				t.Errorf("%s: the quote %q on %s is missing for %q", command, quote[1], quote[2], quote[0])
+			}
+		}
+	}
+	for _, use := range got {
+		if !slices.ContainsFunc(want[use.CommandName], func(quote [3]string) bool { return quote[1] == use.Quote }) {
+			t.Errorf("%s: the quote %q is not one that was looked up", use.CommandName, use.Quote)
+		}
+	}
+}
+
+func TestShippedPagesRead(t *testing.T) {
+	want := []PageUse{
+		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker volume rm"},
+		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker volume rm"},
+	}
+	if got := Shipped().PagesRead(); !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestSourcesDocumentHasTheNewQuotes(t *testing.T) {
+	document, err := os.ReadFile("../../docs/sources.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, block := range []struct{ heading, page, quote string }{
+		{"### gh repo archive", archiving, "You can also unarchive repositories that have been archived."},
+		{"### gh repo archive", archiving, "To make changes in an archived repository, you must unarchive the repository first."},
+		{"### gh repo unarchive (the undo)", unarchive, "With no argument, unarchives the current repository."},
+		{"### gh repo unarchive (the undo)", unarchive, "gh repo unarchive [<repository>] [flags]"},
+	} {
+		_, entry, found := strings.Cut(string(document), "\n"+block.heading+"\n")
+		if !found {
+			t.Errorf("there is no entry %q", block.heading)
+			continue
+		}
+		entry, _, _ = strings.Cut(entry, "\n### ")
+		if !strings.Contains(entry, "<"+block.page+">") || !strings.Contains(entry, block.quote) {
+			t.Errorf("the entry %q misses the page %s or the quote %q", block.heading, block.page, block.quote)
+		}
+	}
+}

@@ -53,32 +53,32 @@ There is no data model and no database here. The other layers of the Testing Con
 
 ### Preparation
 
-- [ ] **Step 1. Test runner.** The command in `unit-test-instructions.md` runs on the code as it is. Stories: US5.2, US6.2.
+- [x] **Step 1. Test runner.** The command in `unit-test-instructions.md` runs on the code as it is. Stories: US5.2, US6.2.
 
 ### Business Logic: the Scripts
 
-- [ ] **Step 2. Red.** The step in `checks.yml` that builds twice, compares and tries the program, and the changed test of `checks.yml` that asks for it. The step is run in a throwaway Linux container and fails, because the scripts are missing. Stories: US5.1 (AC5.1.1, AC5.1.3), US6.2.
-- [ ] **Step 3. Green.** Both scripts. In the container: the same bytes twice, and all five answers. A program with a wrong version and one with a wrong answer are refused. Stories: US5.1, US6.2.
-- [ ] **Step 4. Refactor** while the tests stay green. `shellcheck` has nothing to say.
+- [x] **Step 2. Red.** The step in `checks.yml` that builds twice, compares and tries the program, and the changed test of `checks.yml` that asks for it. The step is run in a throwaway Linux container and fails, because the scripts are missing. Stories: US5.1 (AC5.1.1, AC5.1.3), US6.2.
+- [x] **Step 3. Green.** Both scripts. In the container: the same bytes twice, and all five answers. A program with a wrong version and one with a wrong answer are refused. Stories: US5.1, US6.2.
+- [x] **Step 4. Refactor** while the tests stay green. `shellcheck` has nothing to say.
 
 ### Endpoint: the Workflows
 
-- [ ] **Step 5. Red.** Tests for the rules of every workflow with the three exceptions, for the text of both new files, and a broken sample for each requirement that names this test (NFR10.8 to NFR10.10, NFR10.13 to NFR10.15, NFR10.17). Stories: US6.2.
-- [ ] **Step 6. Red.** Tests that take the shell steps of `version`, `find`, `publish` and `after` out of the files and run them with a stand-in for `gh`: every sample of NFR10.9, NFR10.11, NFR10.12, NFR10.14 and NFR10.17, and those of the reviews. Stories: US6.2.
-- [ ] **Step 7. Green.** Both workflows. Stories: US6.2.
-- [ ] **Step 8. Refactor** while the tests stay green. `actionlint` has nothing to say, except about the names of the newest runners.
+- [x] **Step 5. Red.** Tests for the rules of every workflow with the three exceptions, for the text of both new files, and a broken sample for each requirement that names this test (NFR10.8 to NFR10.10, NFR10.13 to NFR10.15, NFR10.17). Stories: US6.2.
+- [x] **Step 6. Red.** Tests that take the shell steps of `version`, `find`, `publish` and `after` out of the files and run them with a stand-in for `gh`: every sample of NFR10.9, NFR10.11, NFR10.12, NFR10.14 and NFR10.17, and those of the reviews. Stories: US6.2.
+- [x] **Step 7. Green.** Both workflows. Stories: US6.2.
+- [x] **Step 8. Refactor** while the tests stay green. `actionlint` has nothing to say, except about the names of the newest runners.
 
 ### Frontend: README and Form
 
-- [ ] **Step 9. Red.** Tests for the README: every example is what the program prints, with a fixed clock, one example for each of the five answers, and each part that NFR5.13 names. One broken sample for each part. Stories: US5.1, US5.2 (AC5.2.1), US5.3 (AC5.3.2).
-- [ ] **Step 10. Red.** Tests for the form: three fields, only the link may be empty, and the request to replace names, account numbers and secrets. The link that the program prints leads to the place where the form is offered (NFR3.7). Stories: US5.3.
-- [ ] **Step 11. Green.** README and form. Stories: US5.1, US5.2, US5.3.
-- [ ] **Step 12. Refactor** while the tests stay green. The README is read once more as somebody who has never seen takebacks (NFR7.6).
+- [x] **Step 9. Red.** Tests for the README: every example is what the program prints, with a fixed clock, one example for each of the five answers, and each part that NFR5.13 names. One broken sample for each part. Stories: US5.1, US5.2 (AC5.2.1), US5.3 (AC5.3.2).
+- [x] **Step 10. Red.** Tests for the form: three fields, only the link may be empty, and the request to replace names, account numbers and secrets. The link that the program prints leads to the place where the form is offered (NFR3.7). Stories: US5.3.
+- [x] **Step 11. Green.** README and form. Stories: US5.1, US5.2, US5.3.
+- [x] **Step 12. Refactor** while the tests stay green. The README is read once more as somebody who has never seen takebacks (NFR7.6).
 
 ### Documentation and All Checks
 
-- [ ] **Step 13. By hand.** `docs/releasing.md`: the setting that is switched on once, dates of the quotes, notes, draft, reading it, publishing, what to do when a run stops, and replacing a bad release (NFR9.19, NFR10.16). The notes for `v0.1.0-rc.1`. Stories: US6.2 (AC6.2.7).
-- [ ] **Step 14. All checks.** `gofmt`, `go vet`, all tests, the share of covered statements, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and a look for private data. Stories: US5.1, US6.2.
+- [x] **Step 13. By hand.** `docs/releasing.md`: the setting that is switched on once, dates of the quotes, notes, draft, reading it, publishing, what to do when a run stops, and replacing a bad release (NFR9.19, NFR10.16). The notes for `v0.1.0-rc.1`. Stories: US6.2 (AC6.2.7).
+- [x] **Step 14. All checks.** `gofmt`, `go vet`, all tests, the share of covered statements, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and a look for private data. Stories: US5.1, US6.2.
 
 ## Traceability
 

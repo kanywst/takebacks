@@ -1,0 +1,55 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-release",
+  "version": 1,
+  "writes": [
+    {
+      "path": ".github/workflows/checks.yml"
+    },
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "internal/checks/quote_workflow_test.go"
+    },
+    {
+      "path": "internal/checks/workflow_test.go"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/rule.yml"
+    },
+    {
+      "path": ".github/scripts/build-release.sh"
+    },
+    {
+      "path": ".github/scripts/try-release.sh"
+    },
+    {
+      "path": ".github/workflows/publish.yml"
+    },
+    {
+      "path": ".github/workflows/release.yml"
+    },
+    {
+      "path": "docs/releases/v0.1.0-rc.1.md"
+    },
+    {
+      "path": "docs/releasing.md"
+    },
+    {
+      "path": "internal/checks/release_script_test.go"
+    },
+    {
+      "path": "internal/checks/release_workflow_test.go"
+    },
+    {
+      "path": "internal/checks/testdata/gh/gh"
+    },
+    {
+      "path": "internal/cli/readme_test.go"
+    },
+    {
+      "path": "internal/rules/shipped.go"
+    }
+  ]
+}

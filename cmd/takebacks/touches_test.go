@@ -128,6 +128,8 @@ func TestTouchesNothing(t *testing.T) {
 		{arguments: nil}, {arguments: []string{"--rna"}},
 		{input: demo[4].command},
 		{arguments: []string{demo[1].command, "--ran", "2026-12-26T03:10"}},
+		{arguments: []string{demo[2].command, "--json"}},
+		{arguments: []string{"docker volume rm pgdata cache logs"}},
 	}
 	for _, r := range runs {
 		text, left := trace(t, r.input, append([]string{program}, r.arguments...)...)

@@ -19,6 +19,12 @@ func awsEC2DeleteSnapshot() Rule {
 				Evidence: []Evidence{binFastRestoreStaysOff(), onDecember28(binConsiderPage, binNoLongerOurs)},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "a policy can delete it again", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(binConsiderPage, "If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached."),
+				},
+			},
+			{
 				Kind: WayBackClaim, SourceHeading: "an archived snapshot", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
 					onDecember28(binConsiderPage, "To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier."),
@@ -42,6 +48,7 @@ func awsEC2DeleteSnapshot() Rule {
 			binFastNote,
 			// Data Lifecycle Manager can still manage it, so this is not certain.
 			"a snapshot that another AWS service made may no longer be managed by it after the undo",
+			"a snapshot that Data Lifecycle Manager made can be deleted by its policy again after the undo",
 			"an archived snapshot has to be restored from the archive tier as well",
 			binSharedNote,
 		),

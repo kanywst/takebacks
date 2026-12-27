@@ -236,13 +236,14 @@ const (
 	deregister     = "aws ec2 deregister-image --image-id ami-1"
 	withSnapshots  = deregister + " --delete-associated-snapshots"
 
-	aRuleWorks = `note: a rule works only if "Status" is "available" in this. With "ResourceTags", it covers only what has one of these tags. It never covers what has one of the "ExcludeResourceTags": | aws rbin get-rule --identifier <rule-id>`
-	noRight    = "note: by default, users have no right to see or restore what is in the Recycle Bin"
-	stillToGo  = `with a "RecycleBinExitTime" that is still to come? | aws ec2 list-`
-	exactEnd   = `note: "RecycleBinExitTime" in this is the exact end`
-	fromEBS    = "note: only an image that is made of EBS snapshots can be restored"
-	ofService  = "that another AWS service made may no longer be managed by it after the undo"
-	sharedOne  = "note: if it is shared with other accounts, they cannot use it until it is restored"
+	aRuleWorks  = `note: a rule works only if "Status" is "available" in this. With "ResourceTags", it covers only what has one of these tags. It never covers what has one of the "ExcludeResourceTags": | aws rbin get-rule --identifier <rule-id>`
+	noRight     = "note: by default, users have no right to see or restore what is in the Recycle Bin"
+	stillToGo   = `with a "RecycleBinExitTime" that is still to come? | aws ec2 list-`
+	exactEnd    = `note: "RecycleBinExitTime" in this is the exact end`
+	fromEBS     = "note: only an image that is made of EBS snapshots can be restored"
+	ofService   = "that another AWS service made may no longer be managed by it after the undo"
+	archivedToo = "note: if its snapshots are archived, they have to be restored from the archive tier as well, and the image may have to be enabled again"
+	sharedOne   = "note: if it is shared with other accounts, they cannot use it until it is restored"
 )
 
 // recycled is a thing that a rule of the Recycle Bin can keep.
@@ -282,10 +283,10 @@ func recycledVolume() recycled {
 		command: deleteVolume, first: "IF a Recycle Bin rule covered the volume, until at least ",
 		before: []string{"before: is there a rule that covers this volume? | aws rbin list-rules --resource-type EBS_VOLUME"},
 		lost:   "the volume and its data", notCovered: ", if no Recycle Bin rule covered it",
-		after: []string{"after: is the volume in the list, " + stillToGo + "volumes-in-recycle-bin"},
+		after: []string{"after: is the volume in the list, " + stillToGo + "volumes-in-recycle-bin --volume-ids vol-1"},
 		undo:  []string{"undo: | aws ec2 restore-volume-from-recycle-bin --volume-id vol-1"},
 		notes: []string{
-			exactEnd + ": | aws ec2 list-volumes-in-recycle-bin",
+			exactEnd + ": | aws ec2 list-volumes-in-recycle-bin --volume-ids vol-1",
 			noRight,
 			"note: a volume of a managed instance is never kept in the Recycle Bin",
 		},
@@ -304,6 +305,7 @@ func recycledSnapshot() recycled {
 			noRight,
 			"note: fast snapshot restore can stay off after the undo",
 			"note: a snapshot " + ofService,
+			"note: a snapshot that Data Lifecycle Manager made can be deleted by its policy again after the undo",
 			"note: an archived snapshot has to be restored from the archive tier as well",
 			sharedOne,
 		},
@@ -321,6 +323,7 @@ func recycledImage() recycled {
 			exactEnd + ", unless a snapshot of the image goes earlier: | aws ec2 list-images-in-recycle-bin",
 			noRight, fromEBS,
 			"note: the command does not delete the snapshots of the image. If one of them is deleted, restore it before the image. If it is gone for good, the image cannot be restored",
+			archivedToo,
 			"note: an image " + ofService,
 			sharedOne,
 		},
@@ -335,7 +338,7 @@ func recycledWithSnapshots() recycled {
 	image.after = append(image.after, "after: are the snapshots that went with it in the list, "+stillToGo+"snapshots-in-recycle-bin")
 	image.undo = []string{"undo: | aws ec2 restore-snapshot-from-recycle-bin --snapshot-id <snapshot-id>", image.undo[0]}
 	image.notes = slices.Concat(image.notes[:3], []string{
-		`note: restore every snapshot that went with the image, and only then the image. "DeleteSnapshotResults" in the output of the run has their IDs`,
+		`note: restore every snapshot that went with the image, wait until they are available, and only then restore the image. "DeleteSnapshotResults" in the output of the run has their IDs, those with the "ReturnCode" "success"`,
 		"note: a snapshot that another image uses too is not deleted",
 		"note: once a snapshot is gone for good, the image cannot be restored. That can happen early, when the rule for snapshots keeps them for a shorter time",
 	}, image.notes[4:], snapshot.notes[2:3])

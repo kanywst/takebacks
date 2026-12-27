@@ -5,8 +5,9 @@ import "slices"
 const (
 	deregisterReference = awsCommandReference + "ec2/deregister-image.html"
 
-	imageMadeOfEBS = "only an image that is made of EBS snapshots can be restored"
-	imageOfService = "an image that another AWS service made may no longer be managed by it after the undo"
+	imageMadeOfEBS    = "only an image that is made of EBS snapshots can be restored"
+	imageArchivedNote = "if its snapshots are archived, they have to be restored from the archive tier as well, and the image may have to be enabled again"
+	imageOfService    = "an image that another AWS service made may no longer be managed by it after the undo"
 )
 
 func awsEC2DeregisterImage() Rule {
@@ -41,6 +42,7 @@ func imageAlone() Outcome {
 				Kind: WayBackClaim, SourceHeading: "what does not come back", AppliesWhen: UntilOver,
 				Evidence: []Evidence{onDecember28(binConsiderPage, binNoLongerOurs)},
 			},
+			imageArchived(),
 			imageSharing(),
 		}),
 		Period:    binPeriod(365),
@@ -53,6 +55,7 @@ func imageAlone() Outcome {
 			", unless a snapshot of the image goes earlier", imageList(),
 			imageMadeOfEBS,
 			"the command does not delete the snapshots of the image. If one of them is deleted, restore it before the image. If it is gone for good, the image cannot be restored",
+			imageArchivedNote,
 			imageOfService,
 			binSharedNote,
 		),
@@ -81,6 +84,7 @@ func imageWithSnapshots() Outcome {
 				Kind: WayBackClaim, SourceHeading: "what does not come back", AppliesWhen: UntilOver,
 				Evidence: []Evidence{onDecember28(binConsiderPage, binNoLongerOurs), binFastRestoreStaysOff()},
 			},
+			imageArchived(),
 			imageSharing(),
 		}),
 		Period: binPeriod(365),
@@ -97,9 +101,10 @@ func imageWithSnapshots() Outcome {
 		Notes: binNotes(
 			", unless a snapshot of the image goes earlier", imageList(),
 			imageMadeOfEBS,
-			`restore every snapshot that went with the image, and only then the image. "DeleteSnapshotResults" in the output of the run has their IDs`,
+			`restore every snapshot that went with the image, wait until they are available, and only then restore the image. "DeleteSnapshotResults" in the output of the run has their IDs, those with the "ReturnCode" "success"`,
 			"a snapshot that another image uses too is not deleted",
 			"once a snapshot is gone for good, the image cannot be restored. That can happen early, when the rule for snapshots keeps them for a shorter time",
+			imageArchivedNote,
 			imageOfService,
 			binSharedNote,
 			binFastNote,
@@ -134,6 +139,15 @@ func imageNeedsSnapshots(more ...Evidence) Claim {
 			onDecember28(binConsiderPage, "Before you can restore an AMI from the Recycle Bin, you must first restore all of its associated snapshots from the Recycle Bin and make sure that they are in the available state."),
 			onDecember28(binConsiderPage, "If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable."),
 		}, more...),
+	}
+}
+
+func imageArchived() Claim {
+	return Claim{
+		Kind: WayBackClaim, SourceHeading: "archived snapshots", AppliesWhen: UntilOver,
+		Evidence: []Evidence{
+			onDecember28(binGuidePages+"restore-archived-snapshot.html", "If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it."),
+		},
 	}
 }
 

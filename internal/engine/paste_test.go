@@ -125,9 +125,9 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 		{
 			"aws ec2 delete-volume --volume-id vol-0123" + placeOptions,
 			[]string{
-				"aws rbin list-rules --resource-type EBS_VOLUME" + placeOptions, "aws ec2 list-volumes-in-recycle-bin" + placeOptions,
+				"aws rbin list-rules --resource-type EBS_VOLUME" + placeOptions, "aws ec2 list-volumes-in-recycle-bin --volume-ids vol-0123" + placeOptions,
 				"aws ec2 restore-volume-from-recycle-bin --volume-id vol-0123" + placeOptions,
-				"aws rbin get-rule --identifier <rule-id>" + placeOptions, "aws ec2 list-volumes-in-recycle-bin" + placeOptions,
+				"aws rbin get-rule --identifier <rule-id>" + placeOptions, "aws ec2 list-volumes-in-recycle-bin --volume-ids vol-0123" + placeOptions,
 			},
 		},
 		{

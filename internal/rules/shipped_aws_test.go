@@ -85,7 +85,7 @@ var awsLater = []string{
 	"Volumes of managed instances are not protected by Recycle Bin on deletion.",
 	"restore-volume-from-recycle-bin --volume-id <value>",
 
-	snapshotFast, notManaged, snapshotArchived, snapshotShared, snapshotExit, snapshotRight,
+	policyDeletes, imageDisabled, snapshotFast, notManaged, snapshotArchived, snapshotShared, snapshotExit, snapshotRight,
 	"restore-snapshot-from-recycle-bin --snapshot-id <value>",
 	"list-snapshots-in-recycle-bin", "Lists one or more snapshots that are currently in the Recycle Bin.",
 
@@ -122,6 +122,8 @@ const (
 	otherDays        = "EBS snapshots and EBS-backed AMIs: 1 - 365 days"
 
 	snapshotFast     = "If you restore the snapshot, after fast snapshot restore has been disabled, it remains disabled."
+	policyDeletes    = "If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached."
+	imageDisabled    = "If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it."
 	notManaged       = "it is no longer managed by the AWS service that created it"
 	snapshotArchived = "To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier."
 	snapshotShared   = "If a snapshot is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the snapshot, all of the previous sharing permissions are automatically restored."
@@ -286,6 +288,7 @@ var awsQuotes = map[string][][3]string{
 		[3]string{"who can undo it", snapshotRight, binGuide + "recycle-bin-working-with-snaps.html"},
 		[3]string{"what does not come back", snapshotFast, binFactors},
 		[3]string{"what does not come back", notManaged, binFactors},
+		[3]string{"a policy can delete it again", policyDeletes, binFactors},
 		[3]string{"an archived snapshot", snapshotArchived, binFactors},
 		[3]string{"other accounts", snapshotShared, binFactors},
 		[3]string{"aws ec2 restore-snapshot-from-recycle-bin", "restore-snapshot-from-recycle-bin --snapshot-id <value>", awsCLI + "ec2/restore-snapshot-from-recycle-bin.html"},
@@ -309,6 +312,7 @@ var awsQuotes = map[string][][3]string{
 		[3]string{"the snapshots of the image", imageResults, unregister},
 		[3]string{"what does not come back", notManaged, binFactors},
 		[3]string{"what does not come back", snapshotFast, binFactors},
+		[3]string{"archived snapshots", imageDisabled, binGuide + "restore-archived-snapshot.html"},
 		[3]string{"other accounts", imageShared, binFactors},
 		[3]string{"aws ec2 restore-image-from-recycle-bin", "restore-image-from-recycle-bin --image-id <value>", awsCLI + "ec2/restore-image-from-recycle-bin.html"},
 		[3]string{"aws ec2 restore-snapshot-from-recycle-bin", "restore-snapshot-from-recycle-bin --snapshot-id <value>", awsCLI + "ec2/restore-snapshot-from-recycle-bin.html"},

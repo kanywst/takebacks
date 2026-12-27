@@ -37,7 +37,7 @@ var readers = []struct {
 	{"aws rds describe-db-instances --db-instance-identifier", []string{""}},
 	{"aws rds describe-db-instance-automated-backups", []string{""}},
 	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual", "--snapshot-type awsbackup"}},
-	{"aws ec2 list-volumes-in-recycle-bin", []string{""}},
+	{"aws ec2 list-volumes-in-recycle-bin", []string{"", "--volume-ids"}},
 	{"aws ec2 list-snapshots-in-recycle-bin", []string{""}},
 	{"aws ec2 list-images-in-recycle-bin", []string{""}},
 	{"aws rbin list-rules --resource-type", []string{"EBS_VOLUME", "EBS_SNAPSHOT", "EC2_IMAGE"}},

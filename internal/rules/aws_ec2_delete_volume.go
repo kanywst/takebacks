@@ -4,9 +4,10 @@ import "slices"
 
 func awsEC2DeleteVolume() Rule {
 	const lost = "the volume and its data"
+	// Without the ID, a long list may come in parts.
 	list := readingAWS(
-		"aws ec2 list-volumes-in-recycle-bin", "list-volumes-in-recycle-bin [--volume-ids <value>]",
-		"Lists one or more volumes that are currently in the Recycle Bin.",
+		"aws ec2 list-volumes-in-recycle-bin --volume-ids <volume-id>", "list-volumes-in-recycle-bin [--volume-ids <value>]",
+		"Lists one or more volumes that are currently in the Recycle Bin.", wholeName("<volume-id>"),
 	)
 
 	rule := awsRule("aws ec2 delete-volume", "volume", "--volume-id", "<volume-id>")

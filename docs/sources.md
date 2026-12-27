@@ -442,6 +442,8 @@ The page about the Recycle Bin is more exact about the volumes than the first on
 >
 > it is no longer managed by the AWS service that created it
 >
+> If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached.
+>
 > To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier.
 >
 > Only Amazon EBS-backed AMIs are supported.
@@ -454,7 +456,11 @@ The page about the Recycle Bin is more exact about the volumes than the first on
 >
 > If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable.
 
-"These volumes" are those whose time in the Recycle Bin is over. The page says of an AMI too that it is no longer managed by the service that created it. A snapshot of Amazon Data Lifecycle Manager can still be deleted by it after the undo.
+"These volumes" are those whose time in the Recycle Bin is over. The page says of an AMI too that it is no longer managed by the service that created it.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/restore-archived-snapshot.html>
+
+> If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it.
 
 What happens to a rule later does not change the time of what is already in the Recycle Bin:
 

@@ -50,6 +50,25 @@ var allowed = map[string][]string{
 	"unicode": everything, "unicode/utf8": everything,
 }
 
+// allowedOnlyIn is what one package may use besides that.
+var allowedOnlyIn = map[string]map[string][]string{
+	// The only part of the program that writes JSON.
+	"internal/present": {
+		"encoding/json": {"NewEncoder", "Encoder.Encode", "Encoder.SetEscapeHTML", "Encoder.SetIndent"},
+	},
+	// Only tests use it, so it may read the schema file.
+	"internal/present/presenttest": {
+		"encoding/json": {"NewDecoder", "Decoder.Decode", "Decoder.DisallowUnknownFields", "Decoder.Token", "Decoder.UseNumber", "Number", "Number.Float64", "Number.String"},
+		"os":            {"Getenv", "Getwd", "MkdirAll", "ReadFile", "Stat", "WriteFile"},
+		"crypto/sha256": {"Sum256"},
+		"path/filepath": everything, "reflect": {"DeepEqual"}, "regexp": everything, "testing": everything,
+	},
+}
+
+// onlyForTests are the starts from which the packages for tests are looked at. No
+// program pulls them in.
+var onlyForTests = []string{"internal/demo", "internal/present/presenttest"}
+
 // clock is what gives another result each time or on each computer.
 var clock = []string{
 	"Now", "Since", "Until", "Local", "Time.Local", "LoadLocation", "Sleep", "After", "AfterFunc", "Tick", "NewTimer", "NewTicker",
@@ -65,6 +84,9 @@ var arrows = map[string][]string{
 	"internal/rules":   nil,
 	"internal/safe":    nil,
 	"internal/shell":   nil,
+
+	"internal/demo":                {"internal/rules"},
+	"internal/present/presenttest": {"internal/safe"},
 }
 
 // listed is what the go command says about a package.
@@ -193,8 +215,12 @@ func nameOf(object types.Object) (name string, isCode, counts bool) {
 	return object.Name(), false, true
 }
 
-// takebacksLimits is the same list for every package of takebacks.
-func takebacksLimits(string) map[string][]string { return allowed }
+// takebacksLimits gives the list for one package of takebacks.
+func takebacksLimits(ours string) map[string][]string {
+	limits := maps.Clone(allowed)
+	maps.Copy(limits, allowedOnlyIn[ours])
+	return limits
+}
 
 // forbiddenUses names everything in our packages that is not on the list of the
 // package.
@@ -246,6 +272,51 @@ func TestOurCodeUsesOnlyWhatIsAllowed(t *testing.T) {
 		if found := forbiddenPackages(slices.Collect(maps.Keys(list(t, target, mainPackage)))); len(found) > 0 {
 			t.Errorf("%s: the program has the packages %q", target, found)
 		}
+	}
+}
+
+func TestThePackagesForTestsUseOnlyWhatIsAllowed(t *testing.T) {
+	for _, start := range onlyForTests {
+		if found := forbiddenUses(t, "linux/amd64", module+start, takebacksLimits); len(found) > 0 {
+			t.Errorf("%s: %q", start, found)
+		}
+		if found := brokenArrows(t, module+start, arrows, onlyTheStartHasAClock); len(found) > 0 {
+			t.Errorf("%s: %q", start, found)
+		}
+	}
+}
+
+// inTheProgram names the packages for tests that are a part of a program.
+func inTheProgram(t *testing.T, target, path string) []string {
+	t.Helper()
+	packages := list(t, target, path)
+	return slices.DeleteFunc(slices.Clone(onlyForTests), func(ours string) bool {
+		_, found := packages[module+ours]
+		return !found
+	})
+}
+
+func TestNoProgramHasThePackagesForTests(t *testing.T) {
+	for _, path := range []string{mainPackage, quotePackage} {
+		for _, target := range targets {
+			if found := inTheProgram(t, target, path); len(found) > 0 {
+				t.Errorf("%s: %s has %q", target, path, found)
+			}
+		}
+	}
+	const sample = "internal/checks/testdata/onlyfortests"
+	if got := inTheProgram(t, "linux/amd64", module+sample); !slices.Equal(got, onlyForTests) {
+		t.Errorf("in the sample, got %q", got)
+	}
+	want := []string{"encoding/json", "encoding/json.Encoder.Encode", "encoding/json.NewEncoder"}
+	if got := forbiddenUses(t, "linux/amd64", module+sample, takebacksLimits); !slices.Equal(got, want) {
+		t.Errorf("in the sample, got %q, want %q", got, want)
+	}
+	withSample := maps.Clone(arrows)
+	withSample[sample] = arrows["cmd/takebacks"]
+	want = []string{sample + " uses internal/demo", sample + " uses internal/present/presenttest"}
+	if got := brokenArrows(t, module+sample, withSample, onlyTheStartHasAClock); !slices.Equal(got, want) {
+		t.Errorf("in the sample, got %q, want %q", got, want)
 	}
 }
 

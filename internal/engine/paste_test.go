@@ -4,9 +4,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/kanywst/takebacks/internal/demo"
+	"github.com/kanywst/takebacks/internal/rules"
 )
 
 // paster is a shell that can do no harm. It finds only stand-ins that print
@@ -19,7 +23,7 @@ func newPaster(t *testing.T) paster {
 	t.Helper()
 	p := paster{tools: t.TempDir(), folder: t.TempDir()}
 	const standIn = "#!/bin/sh\nprintf '%s\\0' \"${0##*/}\" \"$@\"\n"
-	for _, tool := range []string{"aws", "gh", "docker"} {
+	for _, tool := range []string{"aws", "gh", "docker", "demo"} {
 		if err := os.WriteFile(filepath.Join(p.tools, tool), []byte(standIn), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -118,6 +122,142 @@ func TestAPlaceholderLeftInStartsNothing(t *testing.T) {
 	}
 }
 
+// placeholderCalls have placeholders in the middle, at the end and side by side.
+// The names that can be copied start with INPUT.
+var placeholderCalls = []string{
+	`gh repo archive "$REPO"`,
+	kms + `--key-id "$KEY"`,
+	kms + `--key-id "$KEY" --region INPUT-region`,
+	kms + `--key-id INPUT-key --region "$R" --profile INPUT-profile`,
+	`aws s3 rm "s3://$B/a"`,
+	"aws s3 rm 's3://x;reboot/INPUT-key' --region INPUT-region",
+	`aws s3 rm "s3://INPUT-bucket/$KEY"`,
+	`aws --profile "$P" s3 rm s3://INPUT-bucket/INPUT-key`,
+	`demo -C "$DIR" delete week/INPUT-name --place INPUT-place`,
+	`demo drop "INPUT-$N"`,
+	"demo delete 'a;b/INPUT-name' --site INPUT-site",
+	"demo delete 'INPUT-kind/c;d' --site INPUT-site",
+}
+
+// commandsWithPlaceholders gives what is shown for the calls above.
+func commandsWithPlaceholders(t *testing.T) []string {
+	t.Helper()
+	var all []string
+	for _, call := range placeholderCalls {
+		ask := askShipped
+		if strings.HasPrefix(call, "demo") {
+			ask = askSecond
+		}
+		if strings.Contains(call, "--site") {
+			ask = askDemo
+		}
+		found := slices.DeleteFunc(commandsOf(onlyResult(t, ask(call, nil))), func(c string) bool { return !strings.Contains(c, "<") })
+		if len(found) == 0 {
+			t.Errorf("%s: no command with a placeholder", call)
+		}
+		all = append(all, found...)
+	}
+	return all
+}
+
+func TestACommandWithPlaceholdersForNamesStartsNothing(t *testing.T) {
+	p := newPaster(t)
+	for _, command := range commandsWithPlaceholders(t) {
+		if got := p.paste(t, command); got != nil {
+			t.Errorf("%q started a tool with %q", command, got)
+		}
+	}
+}
+
+// In a folder with a file that is called like the placeholder, a shell does run
+// the command. Even then, it must not write to a file that the input names.
+func TestAFileCalledLikeThePlaceholder(t *testing.T) {
+	p := newPaster(t)
+	started := false
+	for _, command := range commandsWithPlaceholders(t) {
+		folder := t.TempDir()
+		for rest := command; ; {
+			_, after, found := strings.Cut(rest, "<")
+			if !found {
+				break
+			}
+			var name string
+			name, rest, _ = strings.Cut(after, ">")
+			if err := os.WriteFile(filepath.Join(folder, name), []byte("untouched"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		shell := exec.Command("/bin/sh", "-c", command)
+		shell.Dir, shell.Env = folder, []string{"PATH=" + p.tools}
+		if err := shell.Run(); err == nil {
+			started = true
+		}
+		files, err := os.ReadDir(folder)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range files {
+			if strings.Contains(file.Name(), "INPUT") {
+				t.Errorf("%q wrote to %q", command, file.Name())
+			}
+		}
+	}
+	if !started {
+		t.Error("no command ran at all, so this shows nothing")
+	}
+}
+
+// TestEveryTemplateWithEveryMixOfNames fills all templates with names of which
+// some are plain and some are not.
+func TestEveryTemplateWithEveryMixOfNames(t *testing.T) {
+	catalogues := slices.Concat(rules.Shipped().All(), demo.First().All(), demo.Second().All())
+	filled := 0
+	for _, rule := range catalogues {
+		var placeOptions []rules.Option
+		for _, option := range rule.Options {
+			if option.SelectsPlace == rules.Yes && option.CarriedOver == rules.Yes {
+				placeOptions = append(placeOptions, option)
+			}
+		}
+		for _, template := range allTemplates(rule) {
+			count := len(template.Placeholders) + len(placeOptions)
+			for mix := range 1 << count {
+				name := func(i int) string {
+					if mix&(1<<i) != 0 {
+						return "INPUT-plain"
+					}
+					return "INPUT;hostile"
+				}
+				m := matched{rule: rule, values: map[string]text{}}
+				var x thing
+				for i, place := range template.Placeholders {
+					if place.FilledFrom == rules.ThingPart {
+						x.parts = append(x.parts, namePart{name: place.Source, text: name(i), isWhole: true})
+					} else {
+						m.values[place.Source] = text{typed: name(i)}
+					}
+				}
+				for i, option := range placeOptions {
+					m.places = append(m.places, place{option: option, value: text{typed: name(len(template.Placeholders) + i)}})
+				}
+				command := m.command(template, x)
+				filled++
+				if strings.Contains(command, ";") {
+					t.Errorf("%s: got %q", template.Text, command)
+				}
+				for _, after := range strings.Split(command, ">")[1:] {
+					if word, _, _ := strings.Cut(strings.TrimPrefix(after, " "), " "); strings.Contains(word, "INPUT") {
+						t.Errorf("%s: a name follows a placeholder in %q", template.Text, command)
+					}
+				}
+			}
+		}
+	}
+	if filled < 50 {
+		t.Errorf("only %d commands were filled", filled)
+	}
+}
+
 // inSingleQuotes writes a text so that a shell gives exactly this text.
 func inSingleQuotes(text string) string {
 	return "'" + strings.ReplaceAll(text, "'", `'\''`) + "'"
@@ -127,36 +267,65 @@ func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
 	hostile := []string{
 		"x;>proof", "x$(>proof)", "x`>proof`", "x y", "x'y", `x"y`, "x\ny", "x\\", "x|y", "x&", "x>proof", "x<y", "x*", "x\x1b[2J", "x\u202ey", "x\xff", "x#", "~x", "x=y", "é",
 	}
-	// NAME stands for every place that a name can come from.
-	places := []string{
-		"gh repo archive 'NAME'", "gh repo archive 'octo/NAME'", "gh repo archive 'NAME/demo'",
-		"aws kms schedule-key-deletion --key-id 'NAME'", "aws kms schedule-key-deletion --key-id='NAME'",
-		"aws s3 rm 's3://NAME/a'", "aws s3 rm 's3://b/NAME'", s3Object + " --region 'NAME'", s3Object + " --profile='NAME'",
-		"aws sqs purge-queue --queue-url 'https://NAME'", "docker volume rm 'NAME'",
-	}
-	for _, place := range places {
+	const kms, plainName = "aws kms schedule-key-deletion --key-id", "zz-plain-zz"
+	// NAME stands for every place that a name can come from. Its answer is that of
+	// a plain name, with a placeholder where the text would be copied.
+	for _, place := range []struct{ command, copied, placeholder string }{
+		{"gh repo archive 'NAME'", "NAME", "<repository>"},
+		{"gh repo archive 'octo/NAME'", "octo/NAME", "<repository>"},
+		{"gh repo archive 'NAME/demo'", "NAME/demo", "<repository>"},
+		{kms + " 'NAME'", "NAME", "<key>"}, {kms + "='NAME'", "NAME", "<key>"},
+		{"aws s3 rm 's3://NAME/a'", "NAME", "<bucket>"}, {"aws s3 rm 's3://b/NAME'", "NAME", "<key>"},
+		{s3Object + " --region 'NAME'", "NAME", "<region>"}, {s3Object + " --profile='NAME'", "NAME", "<profile>"},
+		{"aws sqs purge-queue --queue-url 'https://NAME'", "NAME", ""}, {"docker volume rm 'NAME'", "NAME", ""},
+	} {
+		sample := onlyResult(t, askShipped(strings.ReplaceAll(place.command, "NAME", plainName), nil))
+		var want []string
+		for _, command := range commandsOf(sample) {
+			want = append(want, strings.ReplaceAll(command, strings.ReplaceAll(place.copied, "NAME", plainName), place.placeholder))
+		}
 		for _, name := range hostile {
-			command := strings.ReplaceAll(place, "'NAME'", inSingleQuotes(name))
-			if command == place {
-				before, after, _ := strings.Cut(place, "NAME")
-				command = before + strings.Trim(inSingleQuotes(name), "'") + after
-			}
+			quoted := strings.TrimSuffix(strings.TrimPrefix(inSingleQuotes(name), "'"), "'")
+			command := strings.ReplaceAll(place.command, "NAME", quoted)
 			got := onlyResult(t, askShipped(command, nil))
-			if got.Verdict != DontKnow || len(commandsOf(got)) > 0 {
-				t.Errorf("%q: got %v %q with %q", command, got.Verdict, got.Reason, commandsOf(got))
+			if got.Verdict != sample.Verdict || got.Reason != sample.Reason || !slices.Equal(commandsOf(got), want) {
+				t.Errorf("%q: got %v %q with %q\nwant %v %q with %q",
+					command, got.Verdict, got.Reason, commandsOf(got), sample.Verdict, sample.Reason, want)
 			}
 		}
 	}
-	for _, command := range []string{
-		"aws s3 rm s3://b/--version-id", "aws s3 rm s3://b/a --region=-x", "aws kms schedule-key-deletion --key-id=-x",
-		"gh repo archive octo/-x", "demo delete a/--force",
+}
+
+func TestAHostileNameAmongOthersOrWithAVariable(t *testing.T) {
+	for command, want := range map[string][]string{
+		"demo delete week/a 'week/b;>proof' week/c": {"demo restore week/a", "demo restore <thing>", "demo restore week/c"},
+		`demo drop "a$X;touch proof"`:               {"demo restore <thing>"},
+		`demo -C "$X;touch proof" delete week/a`:    {"demo -C <folder> restore week/a"},
+		`demo delete week/a --place 'x;>proof'`:     {"demo restore week/a --place <place>"},
+	} {
+		got := onlyResult(t, askSecond(command, nil))
+		if got.Verdict != Until || !slices.Equal(commandsOf(got), want) {
+			t.Errorf("%s: got %v with %q, want %q", command, got.Verdict, commandsOf(got), want)
+		}
+	}
+}
+
+func TestANameNeverBecomesAnOption(t *testing.T) {
+	const deleteObject = "aws s3api delete-object --bucket b --key "
+	for command, want := range map[string]string{
+		"aws s3 rm s3://b/--version-id":             deleteObject + "<key> --version-id <delete-marker-version>",
+		"aws s3 rm s3://b/a --region=-x":            deleteObject + "a --version-id <delete-marker-version> --region <region>",
+		"aws kms schedule-key-deletion --key-id=-x": "aws kms cancel-key-deletion --key-id <key>",
+		"gh repo archive octo/-x":                   "gh repo unarchive octo/-x", // the word does not start with -
+		"demo delete a/--force":                     "demo restore a <name> --as slow",
+		"demo delete a/b --site=-x":                 "demo restore a b --as slow --site <site>",
 	} {
 		ask := askShipped
 		if strings.HasPrefix(command, "demo") {
 			ask = askDemo
 		}
-		if got := onlyResult(t, ask(command, nil)); got.Reason != "not-yet" {
-			t.Errorf("%q: got %v %q", command, got.Verdict, got.Reason)
+		if got := onlyResult(t, ask(command, nil)); got.UndoSteps[0].Command != want {
+			t.Errorf("%q: got %q, want %q", command, got.UndoSteps[0].Command, want)
 		}
 	}
 }
@@ -173,9 +342,18 @@ func TestValuesThatAWSReplacesNeverGetIntoACommand(t *testing.T) {
 			kms + " 1234 --region " + value, kms + " 1234 --region=" + value,
 			kms + " 1234 --profile " + value, kms + " 1234 --profile=" + value,
 		} {
+			want := Until
+			if strings.HasPrefix(command, "aws s3 ") {
+				want = If
+			}
 			got := onlyResult(t, askShipped(command, nil))
-			if got.Verdict != DontKnow || got.Reason != "not-yet" || got.Part != value && !strings.HasSuffix(got.Part, "/"+value) || len(commandsOf(got)) > 0 {
-				t.Errorf("%s: got %v %q %q with %q", command, got.Verdict, got.Reason, got.Part, commandsOf(got))
+			if got.Verdict != want || !regexp.MustCompile("<(key|region|profile)>").MatchString(got.UndoSteps[0].Command) {
+				t.Errorf("%s: got %v %q", command, got.Verdict, got.Reason)
+			}
+			for _, shown := range commandsOf(got) {
+				if strings.Contains(shown, "://") {
+					t.Errorf("%s: got %q", command, shown)
+				}
 			}
 		}
 	}

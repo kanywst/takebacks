@@ -54,60 +54,60 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Preparation
 
-- [ ] **Step 1. The points of U2.** First the tests, then the code, for the call of `quotecheck`, `</` and the three elements. Stories: US6.1.
-- [ ] **Step 2. Project structure and test runner.** `internal/demo` with `demo.First`, to which the two rules of the engine move. All tests of U1 pass with no expected answer changed. The command in `unit-test-instructions.md` runs. Stories: US2.3.
+- [x] **Step 1. The points of U2.** First the tests, then the code, for the call of `quotecheck`, `</` and the three elements. Stories: US6.1.
+- [x] **Step 2. Project structure and test runner.** `internal/demo` with `demo.First`, to which the two rules of the engine move. All tests of U1 pass with no expected answer changed. The command in `unit-test-instructions.md` runs. Stories: US2.3.
 
 ### Data Model: the Rule Form
 
-- [ ] **Step 3. Red.** One broken rule for each new constraint in `entities.md`, BR15.2, BR15.3 and BR18.1. The list of cases, and a rule with 101 cases that has to be refused (NFR1.8). The five shipped rules with their new fields and the new quote (BR15.10, BR18.4). Stories: US2.2, US3.2, US3.3.
-- [ ] **Step 4. Green.** The new fields `VendorName`, `ValueName`, `UsualPeriod`, `Shortest`, `Longest` and `MayStartLater`, and the new choices `shorter-period`, `before-usual-end` and `after-usual-end` of `entities.md`. Their checks, the list of cases, the changes to the shipped rules. Stories: US2.2, US3.2, US3.3.
-- [ ] **Step 5. The test rules.** `demo.Second` with the seven rules, each complete. Stories: US2.2, US2.3, US3.2, US3.3, US3.4.
-- [ ] **Step 6. Refactor** while the tests stay green.
+- [x] **Step 3. Red.** One broken rule for each new constraint in `entities.md`, BR15.2, BR15.3 and BR18.1. The list of cases, and a rule with 101 cases that has to be refused (NFR1.8). The five shipped rules with their new fields and the new quote (BR15.10, BR18.4). Stories: US2.2, US3.2, US3.3.
+- [x] **Step 4. Green.** The new fields `VendorName`, `ValueName`, `UsualPeriod`, `Shortest`, `Longest` and `MayStartLater`, and the new choices `shorter-period`, `before-usual-end` and `after-usual-end` of `entities.md`. Their checks, the list of cases, the changes to the shipped rules. Stories: US2.2, US3.2, US3.3.
+- [x] **Step 5. The test rules.** `demo.Second` with the seven rules, each complete. Stories: US2.2, US2.3, US3.2, US3.3, US3.4.
+- [x] **Step 6. Refactor** while the tests stay green.
 
 ### Data Access: Matching the Words
 
-- [ ] **Step 7. Red.** Tests for BR12.1 to BR12.6, BR13.1 and BR13.3: each kind of open word in each place, before and after `--`, as the value of an option, options before the subcommand, and the first problem from the left. The commands of AC2.2.3 to AC2.2.6. Stories: US2.2.
-- [ ] **Step 8. Green.** The type for an open word, the names with their parts, the matcher. `not-yet` is gone. Stories: US2.2.
-- [ ] **Step 9. Refactor** while the tests stay green.
+- [x] **Step 7. Red.** Tests for BR12.1 to BR12.6, BR13.1 and BR13.3: each kind of open word in each place, before and after `--`, as the value of an option, options before the subcommand, and the first problem from the left. The commands of AC2.2.3 to AC2.2.6. Stories: US2.2.
+- [x] **Step 8. Green.** The type for an open word, the names with their parts, the matcher. `not-yet` is gone. Stories: US2.2.
+- [x] **Step 9. Refactor** while the tests stay green.
 
 ### Business Logic: Deciding and Filling
 
-- [ ] **Step 10. Red.** Tests for the possible outcomes and their answer (BR14.1 to BR14.3), the limit and its end (BR14.4, BR14.5, BR14.7, BR15.5), with a fixed clock just before, at and just after both ends. AC2.2.1, AC2.2.2, AC3.3.3 to AC3.3.7. Stories: US2.2, US3.3.
-- [ ] **Step 11. Green.** One function for the answer, one for the limit, one for the time. Stories: US2.2, US3.3.
-- [ ] **Step 12. Red.** Tests for placeholders (BR13.2, BR13.4 and the rule for two places side by side), checks, notes and conditions (BR15.1, BR15.4, BR15.6 to BR15.9), and several things (BR16.1 to BR16.4), also in turned order. Stories: US2.3, US3.1, US3.2, US3.4.
-- [ ] **Step 13. Green.** Grouping before filling, filling, and the order of the results. Stories: US2.3, US3.1, US3.2, US3.4.
-- [ ] **Step 14. Red and Green: nothing promises too much.** The test over all rules that no replacement helps (BR14.6), and the one with real values for each open word (NFR5.6). Each first has to refuse the wrong answers made by hand. Stories: US2.2 (AC2.2.7).
-- [ ] **Step 15. Red and Green: safe to paste.** Commands with placeholders in a real `sh` with a stand-in for `demo`, and a folder with a file called like the placeholder (BR13.5, NFR2.7). Every template with each mix of plain and other names. Stories: US3.1.
-- [ ] **Step 16. Refactor** while the tests stay green.
+- [x] **Step 10. Red.** Tests for the possible outcomes and their answer (BR14.1 to BR14.3), the limit and its end (BR14.4, BR14.5, BR14.7, BR15.5), with a fixed clock just before, at and just after both ends. AC2.2.1, AC2.2.2, AC3.3.3 to AC3.3.7. Stories: US2.2, US3.3.
+- [x] **Step 11. Green.** One function for the answer, one for the limit, one for the time. Stories: US2.2, US3.3.
+- [x] **Step 12. Red.** Tests for placeholders (BR13.2, BR13.4 and the rule for two places side by side), checks, notes and conditions (BR15.1, BR15.4, BR15.6 to BR15.9), and several things (BR16.1 to BR16.4), also in turned order. Stories: US2.3, US3.1, US3.2, US3.4.
+- [x] **Step 13. Green.** Grouping before filling, filling, and the order of the results. Stories: US2.3, US3.1, US3.2, US3.4.
+- [x] **Step 14. Red and Green: nothing promises too much.** The test over all rules that no replacement helps (BR14.6), and the one with real values for each open word (NFR5.6). Each first has to refuse the wrong answers made by hand. Stories: US2.2 (AC2.2.7).
+- [x] **Step 15. Red and Green: safe to paste.** Commands with placeholders in a real `sh` with a stand-in for `demo`, and a folder with a file called like the placeholder (BR13.5, NFR2.7). Every template with each mix of plain and other names. Stories: US3.1.
+- [x] **Step 16. Refactor** while the tests stay green.
 
 ### Frontend: Text and JSON
 
-- [ ] **Step 17. Red.** Every line of "First Lines", the headings, brackets and widths of several results, and both examples of `functional-spec.md` word by word (BR16.5, BR16.6). Stories: US2.3, US3.2, US3.3, US3.4.
-- [ ] **Step 18. Green.** The text output. Stories: US2.3, US3.2, US3.3, US3.4.
-- [ ] **Step 19. Red.** The schema file, written from C2. The check of the schema with the nine objects that must not fit, an unknown word and a `$ref` that leads nowhere. The check that text and JSON agree, with a line that has no field. Then the JSON of every answer, with its nulls and `unknown` for each state of a limit, moments with an offset, hidden signs, and a command for each `reason` (BR17.2 to BR17.7). Stories: US4.2.
-- [ ] **Step 20. Green.** The JSON, and the second function of `internal/safe`. Stories: US4.2.
-- [ ] **Step 21. Refactor** while the tests stay green.
+- [x] **Step 17. Red.** Every line of "First Lines", the headings, brackets and widths of several results, and both examples of `functional-spec.md` word by word (BR16.5, BR16.6). Stories: US2.3, US3.2, US3.3, US3.4.
+- [x] **Step 18. Green.** The text output. Stories: US2.3, US3.2, US3.3, US3.4.
+- [x] **Step 19. Red.** The schema file, written from C2. The check of the schema with the nine objects that must not fit, an unknown word and a `$ref` that leads nowhere. The check that text and JSON agree, with a line that has no field. Then the JSON of every answer, with its nulls and `unknown` for each state of a limit, moments with an offset, hidden signs, and a command for each `reason` (BR17.2 to BR17.7). Stories: US4.2.
+- [x] **Step 20. Green.** The JSON, and the second function of `internal/safe`. Stories: US4.2.
+- [x] **Step 21. Refactor** while the tests stay green.
 
 ### Endpoint: the Call
 
-- [ ] **Step 22. Red.** `--json` before and after the command, given twice, with a value. Every call of the exit code tests a second time with `--json`: same code, same streams (NFR4.18). A crash while the JSON is written leaves standard output empty. The help and usage texts of mockups 7 and 8. Stories: US4.1 (AC4.1.1), US4.2.
-- [ ] **Step 23. Green.** `--json` in the call, and the choice between the two forms in one place. Stories: US4.1, US4.2.
-- [ ] **Step 24. Refactor** while the tests stay green.
+- [x] **Step 22. Red.** `--json` before and after the command, given twice, with a value. Every call of the exit code tests a second time with `--json`: same code, same streams (NFR4.18). A crash while the JSON is written leaves standard output empty. The help and usage texts of mockups 7 and 8. Stories: US4.1 (AC4.1.1), US4.2.
+- [x] **Step 23. Green.** `--json` in the call, and the choice between the two forms in one place. Stories: US4.1, US4.2.
+- [x] **Step 24. Refactor** while the tests stay green.
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
-- [ ] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
-- [ ] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
-- [ ] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.
-- [ ] **Step 29. Time.** `TestSpeedOfManyThings`, `TestSpeedOfLongRows`, `TestTimeGrowsWithThings`, and `TestSpeedOfAnswers` with `--json`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US2.3, US4.2.
+- [x] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
+- [x] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
+- [x] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
+- [x] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.
+- [x] **Step 29. Time.** `TestSpeedOfManyThings`, `TestSpeedOfLongRows`, `TestTimeGrowsWithThings`, and `TestSpeedOfAnswers` with `--json`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US2.3, US4.2.
 
 ### Environment and Documentation
 
-- [ ] **Step 30. The workflow.** The four new names in `checks.yml`. The test of U1 that compares names fails first. Stories: US4.2.
-- [ ] **Step 31. The schema with another program.** Every JSON of the tests and the nine objects that must not fit are checked once with Python's `jsonschema` 4.26.0, as T11 in `tech-stack-decisions.md` says. It is fetched for this one run and never becomes a part of the project. Result and version go into `code-summary.md`. Stories: US4.2.
-- [ ] **Step 32. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs for all four targets. Then one real run of `quotecheck`, which looks up the new quote as well. A target that is missed is reported and never lowered. Stories: all of this unit.
-- [ ] **Step 33. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it, with the four of U2. Stories: all of this unit.
+- [x] **Step 30. The workflow.** The four new names in `checks.yml`. The test of U1 that compares names fails first. Stories: US4.2.
+- [x] **Step 31. The schema with another program.** Every JSON of the tests and the nine objects that must not fit are checked once with Python's `jsonschema` 4.26.0, as T11 in `tech-stack-decisions.md` says. It is fetched for this one run and never becomes a part of the project. Result and version go into `code-summary.md`. Stories: US4.2.
+- [x] **Step 32. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs for all four targets. Then one real run of `quotecheck`, which looks up the new quote as well. A target that is missed is reported and never lowered. Stories: all of this unit.
+- [x] **Step 33. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it, with the four of U2. Stories: all of this unit.
 
 ## Story Coverage
 

@@ -6,21 +6,61 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kanywst/takebacks/internal/demo"
 	"github.com/kanywst/takebacks/internal/rules"
 )
 
-// goodCalls has calls for every shipped rule that together reach each of its
-// outcomes. A rule without them fails.
-var goodCalls = map[string][]string{
-	"aws kms schedule-key-deletion": {
-		"aws kms schedule-key-deletion --key-id 1234 --pending-window-in-days 7 --region eu-west-1",
-		"aws kms schedule-key-deletion --key-id=1234",
-		"aws kms schedule-key-deletion --key-id mrk-1234 --pending-window-in-days=30",
-	},
-	"aws s3 rm":           {"aws s3 rm s3://my-bucket/report.csv", "aws s3 rm --quiet s3://my-bucket/a/b --profile prod --output json"},
-	"aws sqs purge-queue": {"aws sqs purge-queue --queue-url https://sqs.example/orders --region=eu-west-1"},
-	"docker volume rm":    {"docker volume rm pgdata", "docker volume rm --force pgdata"},
-	"gh repo archive":     {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
+// called is a catalogue with good calls for every rule in it. They are complete,
+// the vendor accepts them, and together they reach each outcome.
+type called struct {
+	name  string
+	rules rules.Catalogue
+	calls map[string][]string
+}
+
+func (c called) ask(command string, ranAt *time.Time) Answer {
+	return Ask(Question{CommandText: command, RanAt: ranAt, Now: now, Zone: zone}, c.rules)
+}
+
+func everyCatalogue() []called {
+	return []called{
+		{"shipped", rules.Shipped(), map[string][]string{
+			"aws kms schedule-key-deletion": {
+				"aws kms schedule-key-deletion --key-id 1234 --pending-window-in-days 7 --region eu-west-1",
+				"aws kms schedule-key-deletion --key-id=1234",
+				"aws kms schedule-key-deletion --key-id mrk-1234 --pending-window-in-days=30",
+			},
+			"aws s3 rm": {
+				"aws s3 rm s3://my-bucket/report.csv", "aws s3 rm --quiet s3://my-bucket/a/b --profile prod --output json",
+				"aws --profile prod s3 rm s3://my-bucket/a/b",
+			},
+			"aws sqs purge-queue": {"aws sqs purge-queue --queue-url https://sqs.example/orders --region=eu-west-1"},
+			"docker volume rm":    {"docker volume rm pgdata", "docker volume rm --force pgdata cache"},
+			"gh repo archive":     {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
+		}},
+		{"demo.First", demo.First(), map[string][]string{
+			"demo delete": {
+				"demo delete a/b", "demo delete -f a/b --site north", "demo delete a/b --final", "demo delete a/b --mode fast",
+				"demo delete a/b --mode slow", "demo delete setup/b", "demo delete support/b", "demo delete job/b",
+				"demo delete part/b", "demo delete unsure/b",
+			},
+			"demo delete every thing": {"demo delete every thing"},
+		}},
+		{"demo.Second", demo.Second(), map[string][]string{
+			"demo delete": {
+				"demo delete never/a", "demo delete gone/a", "demo delete chance/a", "demo delete fine/a", "demo delete week/a",
+				"demo delete month/a", "demo delete some/a", "demo delete range/a", "demo delete later/a", "demo delete setup/a",
+				"demo delete blind/a", "demo delete today/a", "demo delete support/a", "demo delete cleanup/a", "demo delete part/a",
+				"demo delete usual/a", "demo delete unknown/a", "demo -C ../site delete --force month/a --place north",
+			},
+			"demo drop":   {"demo drop a", "demo drop a --purge"},
+			"demo wipe":   {"demo wipe a", "demo wipe"},
+			"demo close":  {"demo close a", "demo close a --mode soft", "demo close a --mode=slow", "demo close a --mode hard"},
+			"demo seal":   {"demo seal a", "demo seal a --mode soft", "demo seal a --mode slow"},
+			"demo keep":   {"demo keep a", "demo keep a --mode usual", "demo keep a --mode timed"},
+			"demo expire": {"demo expire --name a", "demo expire --name=a --days 7", "demo expire --days=30 --name a"},
+		}},
+	}
 }
 
 // missingCalls names each outcome of each rule that no good call reaches. To see
@@ -32,8 +72,13 @@ func missingCalls(all []rules.Rule, calls map[string][]string) []string {
 			marked := rule
 			marked.Outcomes = slices.Clone(rule.Outcomes)
 			marked.Outcomes[i] = rules.Outcome{CaseName: outcome.CaseName, AppliesWhen: outcome.AppliesWhen, WayBack: rules.OnlyAChance}
+			for j := range marked.Outcomes {
+				if j != i {
+					marked.Outcomes[j].WayBack = rules.NotCertain
+				}
+			}
 			reached := slices.ContainsFunc(calls[rule.CommandName], func(call string) bool {
-				return Ask(Question{CommandText: call, Now: now, Zone: zone}, rules.New(marked)).Results[0].Reason == "only-a-chance"
+				return Ask(Question{CommandText: call, Now: now, Zone: zone}, rules.New(marked)).Results[0].Reason == OnlyAChance
 			})
 			if !reached {
 				missing = append(missing, rule.CommandName+": "+outcome.CaseName)
@@ -44,15 +89,17 @@ func missingCalls(all []rules.Rule, calls map[string][]string) []string {
 }
 
 func TestEveryOutcomeHasAGoodCall(t *testing.T) {
-	shipped := rules.Shipped().All()
-	if len(shipped) == 0 {
-		t.Fatal("no rule is shipped")
-	}
-	if missing := missingCalls(shipped, goodCalls); len(missing) > 0 {
-		t.Errorf("no good call for %q", missing)
+	for _, c := range everyCatalogue() {
+		all := c.rules.All()
+		if len(all) == 0 {
+			t.Fatalf("%s has no rule", c.name)
+		}
+		if missing := missingCalls(all, c.calls); len(missing) > 0 {
+			t.Errorf("%s: no good call for %q", c.name, missing)
+		}
 	}
 	// The check itself notices a rule that nobody thought of.
-	if missing := missingCalls([]rules.Rule{demoDeleteAll()}, goodCalls); len(missing) != 1 {
+	if missing := missingCalls([]rules.Rule{demoDeleteAll()}, nil); len(missing) != 1 {
 		t.Errorf("got %q", missing)
 	}
 }
@@ -62,61 +109,95 @@ func rank(v Verdict) int {
 	return slices.Index([]Verdict{Yes, Until, If, No, DontKnow}, v)
 }
 
-// helped says whether the second answer promises more than the first one.
+// helped says whether the second answer promises more than the first one. The
+// limit of a NO is no promise: it only says when the time was over.
 func helped(before, after ThingResult) bool {
 	if rank(after.Verdict) < rank(before.Verdict) {
 		return true
 	}
-	return before.Limit != nil && after.Limit != nil && after.Limit.Period > before.Limit.Period
+	return after.Verdict != No && before.Limit != nil && after.Limit != nil && after.Limit.Period > before.Limit.Period
 }
 
-func insertAt(words []string, position int, more ...string) string {
-	return strings.Join(slices.Insert(slices.Clone(words), position, more...), " ")
+// momentsFor gives the times at which an answer is looked at: without --ran, one
+// second before the end, at the end and long after it.
+func momentsFor(periods ...time.Duration) []*time.Time {
+	moments := []*time.Time{nil, ago(400 * day)}
+	for _, period := range periods {
+		moments = append(moments, ago(period-time.Second), ago(period))
+	}
+	return moments
 }
 
-// variants are the call with something in it that is not certain.
-func variants(call string) (unknownOption, variable []string) {
+func periodOf(r ThingResult) time.Duration {
+	if r.Limit == nil {
+		return day // any moment will do
+	}
+	return r.Limit.Period
+}
+
+func insertAt(words []string, position int, more string) string {
+	return strings.Join(slices.Insert(slices.Clone(words), position, more), " ")
+}
+
+var openWords = []string{"$X", `"$X"`, "${X}", `"${X:-7}"`, `"$@"`, "$@", "*", "{a,b}"}
+
+// variants are the call with something in it that is not certain. The first ones
+// have an option that no rule knows.
+func variants(call string) (unknownOption, open []string) {
 	words := strings.Fields(call)
 	for position := 1; position <= len(words); position++ {
 		for _, option := range []string{"--not-in-the-rule", "--not-in-the-rule=1", "-Z"} {
 			unknownOption = append(unknownOption, insertAt(words, position, option))
 		}
-		for _, more := range []string{"$X", `"$X"`, "--$X", `"$@"`, "*"} {
-			variable = append(variable, insertAt(words, position, more))
+		for _, more := range append([]string{"--$X", `"--$X"`, `--not-in-the-rule="$X"`}, openWords...) {
+			open = append(open, insertAt(words, position, more))
 		}
 	}
 	for i, word := range words {
-		for _, value := range []string{"$X", `"$X"`, "${X}", `"${X:-7}"`} {
+		change := func(to string) {
 			changed := slices.Clone(words)
-			changed[i] = value
-			variable = append(variable, strings.Join(changed, " "))
-			if name, _, ok := strings.Cut(word, "="); ok {
-				changed[i] = name + "=" + value
-				variable = append(variable, strings.Join(changed, " "))
+			changed[i] = to
+			open = append(open, strings.Join(changed, " "))
+		}
+		name, _, hasValue := strings.Cut(word, "=")
+		for _, value := range openWords {
+			change(value)
+			change(word[:len(word)/2] + value)
+			change(word + value)
+			if hasValue {
+				change(name + "=" + value)
 			}
 		}
 	}
-	return unknownOption, variable
+	return unknownOption, open
 }
 
 func TestNothingMakesAnAnswerBetter(t *testing.T) {
-	for _, rule := range rules.Shipped().All() {
-		for _, call := range goodCalls[rule.CommandName] {
-			for _, ran := range []*time.Time{nil, ago(2 * time.Hour), ago(8 * day), ago(40 * day)} {
-				before := onlyResult(t, askShipped(call, ran))
-				unknownOptions, variables := variants(call)
-				for _, changed := range slices.Concat(unknownOptions, variables) {
-					after := onlyResult(t, askShipped(changed, ran))
-					if helped(before, after) {
-						t.Errorf("%q: %v\n%q: %v %+v", call, before.Verdict, changed, after.Verdict, after.Limit)
+	compared := 0
+	for _, c := range everyCatalogue() {
+		for _, rule := range c.rules.All() {
+			for _, call := range c.calls[rule.CommandName] {
+				unknownOptions, open := variants(call)
+				for _, ran := range momentsFor(periodOf(onlyResult(t, c.ask(call, nil)))) {
+					before := onlyResult(t, c.ask(call, ran))
+					for _, changed := range slices.Concat(unknownOptions, open) {
+						after := c.ask(changed, ran).Results[0]
+						compared++
+						if helped(before, after) {
+							t.Error(betterAnswer(rule.CommandName, call, changed, ran, before, after))
+						}
 					}
-					// U1 cannot judge any of them.
-					if after.Verdict != DontKnow {
-						t.Errorf("%q: got %v, want DontKnow", changed, after.Verdict)
+					for _, changed := range unknownOptions {
+						if after := c.ask(changed, ran).Results[0]; after.Verdict != DontKnow {
+							t.Errorf("%q: got %v, want DontKnow", changed, after.Verdict)
+						}
 					}
 				}
 			}
 		}
+	}
+	if compared < 10_000 {
+		t.Errorf("only %d commands were compared", compared)
 	}
 }
 
@@ -128,9 +209,15 @@ func TestWhatCountsAsBetter(t *testing.T) {
 	}{
 		{ThingResult{Verdict: No}, ThingResult{Verdict: DontKnow}, false},
 		{ThingResult{Verdict: DontKnow}, ThingResult{Verdict: No}, true},
+		{ThingResult{Verdict: No}, ThingResult{Verdict: If}, true},
+		{ThingResult{Verdict: If}, ThingResult{Verdict: Until}, true},
 		{ThingResult{Verdict: If}, ThingResult{Verdict: Yes}, true},
+		{ThingResult{Verdict: Until, Limit: week}, ThingResult{Verdict: Yes}, true},
 		{ThingResult{Verdict: Until, Limit: week}, ThingResult{Verdict: Until, Limit: month}, true},
 		{ThingResult{Verdict: Until, Limit: month}, ThingResult{Verdict: Until, Limit: week}, false},
+		{ThingResult{Verdict: Until, Limit: week}, ThingResult{Verdict: DontKnow, Limit: month}, true},
+		// Both are over. The later end is the one that is certain.
+		{ThingResult{Verdict: No, Limit: week}, ThingResult{Verdict: No, Limit: month}, false},
 	} {
 		if got := helped(test.before, test.after); got != test.want {
 			t.Errorf("%v to %v: got %v", test.before.Verdict, test.after.Verdict, got)

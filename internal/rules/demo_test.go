@@ -24,6 +24,7 @@ func fullRule() Rule {
 	return Rule{
 		CommandName: "demo delete",
 		VendorTool:  "demo",
+		VendorName:  "Demo",
 		ActsOnline:  Yes,
 		Options: []Option{
 			{

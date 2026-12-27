@@ -36,12 +36,13 @@ type Invocation struct {
 // fail on purpose.
 type steps struct {
 	ask   func(engine.Question, rules.Catalogue) engine.Answer
-	show  func(answer engine.Answer, colour bool) string
+	text  func(answer engine.Answer, colour bool) string
+	json  func(answer engine.Answer) string
 	rules func() rules.Catalogue
 }
 
 func shippedSteps() steps {
-	return steps{ask: engine.Ask, show: present.Answer, rules: rules.Shipped}
+	return steps{ask: engine.Ask, text: present.Answer, json: present.JSON, rules: rules.Shipped}
 }
 
 // Run answers one call and gives the exit code. An answer goes to stdout and a
@@ -77,7 +78,13 @@ func (s steps) run(inv Invocation, stdout, stderr io.Writer) (code int) {
 		doing = "deciding"
 		answer := s.ask(c.question, s.rules())
 		doing = "writing"
-		output = s.show(answer, inv.OutputIsTerminal && inv.NoColor == "" && inv.TerminalKind != "dumb")
+		// This is the only place that looks at the form, so nothing else can depend
+		// on it.
+		if c.asJSON {
+			output = s.json(answer)
+		} else {
+			output = s.text(answer, inv.OutputIsTerminal && inv.NoColor == "" && inv.TerminalKind != "dumb")
+		}
 		var known bool
 		if code, known = exitCode(answer.Results[0].Verdict); !known {
 			panic("there is no exit code for this answer")

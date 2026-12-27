@@ -11,7 +11,12 @@ var insideALine = setOf("a abbr b bdi bdo cite code data dfn em font i kbd mark 
 
 // Nobody sees what these contain, and nothing in them is a tag. The first closing
 // tag ends them.
-var withoutTags = setOf("script style title noscript")
+//
+// Two rare forms are read in another way than in browsers. In a script, a comment
+// with a script of its own ends at the first closing tag, so too much of the
+// script can be seen. In an svg inside a template, <title/> hides what follows,
+// which can only turn the check red.
+var withoutTags = setOf("script style title noscript iframe noembed noframes")
 
 func setOf(names string) map[string]bool {
 	set := map[string]bool{}
@@ -82,6 +87,8 @@ func (r *reader) readMark() bool {
 	case len(rest) > 2 && rest[1] == '/' && isLetter(rest[2]):
 		r.at += len("</")
 		return r.readClosing()
+	case len(rest) > 2 && rest[1] == '/':
+		return r.jumpBehind(">") // browsers make a comment of it
 	}
 	r.write(rest[:1])
 	r.at++

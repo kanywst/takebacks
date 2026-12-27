@@ -13,6 +13,7 @@ const maxCommandBytes = 65536
 type request struct {
 	onlyText string // the text for --help or --version
 	question engine.Question
+	asJSON   bool
 }
 
 // readCall reads the arguments and, when it is needed, standard input. An error
@@ -26,43 +27,63 @@ func readCall(inv Invocation) (request, *usageProblem, error) {
 			return request{onlyText: versionText()}, nil, nil
 		}
 	}
-	command, ran, wrong := sortArguments(inv.Arguments)
+	sorted, wrong := sortArguments(inv.Arguments)
 	if wrong != nil {
 		return request{}, wrong, nil
 	}
-	text, wrong, err := commandText(inv, command)
+	text, wrong, err := commandText(inv, sorted.command)
 	if wrong != nil || err != nil {
 		return request{}, wrong, err
 	}
-	ranAt, wrong := readRan(ran, inv.Now, inv.Zone)
-	return request{question: engine.Question{CommandText: text, RanAt: ranAt, Now: inv.Now, Zone: inv.Zone}}, wrong, nil
+	ranAt, wrong := readRan(sorted.ran, inv.Now, inv.Zone)
+	question := engine.Question{CommandText: text, RanAt: ranAt, Now: inv.Now, Zone: inv.Zone}
+	return request{question: question, asJSON: sorted.asJSON}, wrong, nil
 }
 
-// sortArguments finds the command and the value of --ran. Both are nil when they
-// are not there. Of several problems it gives the first one in a fixed order.
-func sortArguments(arguments []string) (command, ran *string, wrong *usageProblem) {
+// given is what the arguments hold. The texts are nil when they are not there.
+type given struct {
+	command, ran *string
+	asJSON       bool
+}
+
+// sortArguments finds the command and our own options. Of several problems it
+// gives the first one in a fixed order.
+func sortArguments(arguments []string) (given, *usageProblem) {
+	var sorted given
 	var words []string // the unknown options too, because they belong to a command without quotes
 	var unknown string
-	var ofRan *usageProblem
+	var ofOption *usageProblem
+	wrong := func(problem, help string) {
+		if ofOption == nil {
+			ofOption = &usageProblem{problem: problem, help: help}
+		}
+	}
 	for i := 0; i < len(arguments); i++ {
 		argument := arguments[i]
 		name, value, attached := strings.Cut(argument, "=")
 		switch {
 		case argument == "--help" || argument == "--version":
-			return nil, nil, &usageProblem{problem: argument + " works only by itself", help: seeHelp}
+			return given{}, &usageProblem{problem: argument + " works only by itself", help: seeHelp}
+		case name == "--json":
+			switch {
+			case sorted.asJSON:
+				wrong("--json is given twice", seeHelp)
+			case attached:
+				wrong("--json takes no value", seeHelp)
+			}
+			sorted.asJSON = true
 		case name == "--ran":
 			if !attached && i+1 < len(arguments) && !strings.HasPrefix(arguments[i+1], "-") {
 				i++
 				value = arguments[i]
 			}
 			switch {
-			case ofRan != nil:
-			case ran != nil:
-				ofRan = &usageProblem{problem: "--ran is given twice", help: seeHelp}
+			case sorted.ran != nil:
+				wrong("--ran is given twice", seeHelp)
 			case value == "":
-				ofRan = &usageProblem{problem: "--ran needs a value", help: ranForms}
+				wrong("--ran needs a value", ranForms)
 			}
-			ran = &value
+			sorted.ran = &value
 		default:
 			if len(argument) > 1 && argument[0] == '-' && unknown == "" {
 				unknown = argument
@@ -72,17 +93,17 @@ func sortArguments(arguments []string) (command, ran *string, wrong *usageProble
 	}
 	switch {
 	case unknown != "" && len(words) == 1:
-		return nil, nil, &usageProblem{problem: "unknown option " + shortened(unknown), help: seeHelp}
+		return given{}, &usageProblem{problem: "unknown option " + shortened(unknown), help: seeHelp}
 	case unknown != "":
-		return nil, nil, severalArguments(len(words))
-	case ofRan != nil:
-		return nil, nil, ofRan
+		return given{}, severalArguments(len(words))
+	case ofOption != nil:
+		return given{}, ofOption
 	case len(words) > 1:
-		return nil, nil, severalArguments(len(words))
+		return given{}, severalArguments(len(words))
 	case len(words) == 1:
-		return &words[0], ran, nil
+		sorted.command = &words[0]
 	}
-	return nil, ran, nil
+	return sorted, nil
 }
 
 // commandText gives the command, from standard input when there is no argument.

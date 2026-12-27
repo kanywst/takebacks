@@ -1,0 +1,19 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-exact-answers",
+  "version": 1,
+  "writes": [
+    { "path": ".github/workflows/checks.yml" },
+    { "path": "cmd/quotecheck/" },
+    { "path": "cmd/takebacks/" },
+    { "path": "docs/answer.schema.json" },
+    { "path": "internal/checks/" },
+    { "path": "internal/cli/" },
+    { "path": "internal/demo/" },
+    { "path": "internal/engine/" },
+    { "path": "internal/present/" },
+    { "path": "internal/quotecheck/text/" },
+    { "path": "internal/rules/" },
+    { "path": "internal/safe/" }
+  ]
+}

@@ -42,8 +42,12 @@ func (c *checker) tests(o Outcome) {
 		c.require(t.Kind != testKindNotSet, "a test has no kind")
 		c.require(needsValue == (t.Value != ""), "a test has a value exactly when it compares one")
 		if aboutOption {
-			_, known := c.rule.Option(t.Option)
+			option, known := c.rule.Option(t.Option)
 			c.require(known, "a test names the option %q, which does not exist", t.Option)
+			if known && t.Kind == OptionValueIs {
+				c.require(option.Effect == ChoosesOutcome, "a test looks at the value of %s, which does not choose the outcome", t.Option)
+				c.require(option.Allowed.Accepts(t.Value), "a test names the value %q, which %s does not accept", t.Value, t.Option)
+			}
 		} else {
 			c.require(t.Option == "", "a test names the option %s, but does not look at it", t.Option)
 		}
@@ -72,6 +76,10 @@ func (c *checker) claims(o Outcome) {
 		c.require(o.hasClaim(func(x Claim) bool { return x.Kind == WayBackClaim }), "no claim is about the way back")
 	}
 	c.require(o.WayBack != Full || !o.hasClaim(Claim.alwaysLosesSomething), "a loss that always applies does not fit a full way back")
+	if o.hasClaim(func(x Claim) bool { return x.Kind == EarlyEndCondition }) {
+		showsIt := slices.ContainsFunc(o.Notes, func(n Note) bool { return n.Command != nil })
+		c.require(o.WayBack == OnlyIf && showsIt, "something can end early what it promises, so it has to be only-if and have a note with a command")
+	}
 	for _, claim := range o.Claims {
 		c.claim(o, claim)
 	}
@@ -113,13 +121,24 @@ func (c *checker) page(page string, date Date) {
 func (c *checker) period(o Outcome) {
 	claimed := o.hasClaim(func(x Claim) bool { return x.Kind == PeriodClaim })
 	c.require(claimed == (o.Period != nil), "a period needs a claim about it, and the other way round")
+	c.require(o.UsualPeriod == 0 || o.UsualPeriod > 0 && o.Period == nil && o.WayBack == OnlyIf,
+		"a usual period has to be above zero, and fits only a condition without a period")
 	if o.Period == nil {
 		return
 	}
 	c.require(o.canBeUndone(), "it has a period, but nothing can be undone")
 	p := *o.Period
-	c.require((p.Fixed != 0) != (p.OptionName != ""), "the period has to be fixed or come from an option")
-	c.require(p.Fixed >= 0 && p.Fixed%time.Minute == 0, "the period has to be whole minutes above zero")
+	set := 0
+	for _, isSet := range []bool{p.Fixed != 0, p.OptionName != "", p.Shortest != 0} {
+		if isSet {
+			set++
+		}
+	}
+	c.require(set == 1, "the period has to have exactly one of a fixed length, an option and a shortest length")
+	for _, length := range []time.Duration{p.Fixed, p.Shortest, p.Longest} {
+		c.require(length >= 0 && length%time.Minute == 0, "the period has to be whole minutes above zero")
+	}
+	c.require(p.Longest == 0 || p.Shortest != 0 && p.Longest > p.Shortest, "the longest period needs a shortest one that is shorter")
 	if p.OptionName == "" {
 		return
 	}
@@ -158,9 +177,12 @@ func (c *checker) tried(o Outcome) {
 }
 
 func (c *checker) checksAndNotes(o Outcome) {
-	c.require((o.WayBack == OnlyIf) == (len(o.Checks) > 0), "there has to be a check exactly when there is a condition")
+	// Nobody can check whether a person can do without something.
+	needsCheck := o.WayBack == OnlyIf && o.hasClaim(Claim.isCondition)
+	c.require(len(o.Checks) > 0 || !needsCheck, "there has to be a check, because there is a condition")
+	c.require(len(o.Checks) == 0 || o.WayBack == OnlyIf, "it has a check, but no condition")
 	for _, check := range o.Checks {
-		c.require(check.Text != "", "a check has no text")
+		c.require((check.Text != "") == (check.Command != nil), "a check has a text exactly when it has a command")
 		c.require(check.Moment != momentNotSet, "the moment of a check is not set")
 		c.readingCommand(o, check.Command)
 	}
@@ -169,6 +191,8 @@ func (c *checker) checksAndNotes(o Outcome) {
 		c.require(note.ShownWhen != noteWhenNotSet, "when a note is shown is not set")
 		aboutTheEnd := note.ShownWhen == NoteUntilOver || note.ShownWhen == NoteWhenOver
 		c.require(!aboutTheEnd || o.Period != nil, "the note %q depends on the end of a period, but there is none", note.Text)
+		aboutTheUsualEnd := note.ShownWhen == BeforeUsualEnd || note.ShownWhen == AfterUsualEnd
+		c.require(!aboutTheUsualEnd || o.UsualPeriod != 0, "the note %q depends on the usual end, but there is none", note.Text)
 		c.readingCommand(o, note.Command)
 	}
 }

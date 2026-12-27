@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kanywst/takebacks/internal/present/presenttest"
 )
 
 // program is the path of the built program. No test starts any other tool that
@@ -94,6 +96,11 @@ func TestTheDemoTable(t *testing.T) {
 		if strings.Contains(r.stdout, "\x1b") {
 			t.Errorf("%s: there is colour outside a terminal", test.command)
 		}
+		asJSON := run(t, command(test.command, "--json"))
+		if asJSON.code != r.code || asJSON.stderr != "" {
+			t.Errorf("%s: with --json, got %d %q", test.command, asJSON.code, asJSON.stderr)
+		}
+		presenttest.CheckOutput(t, presenttest.Output{Command: test.command, Text: r.stdout, JSON: asJSON.stdout})
 	}
 	for _, test := range demo[:5] {
 		if r := run(t, command(test.command+" --not-in-the-rule")); r.code != 5 || !strings.HasPrefix(r.stdout, "DON'T KNOW the option --not-in-the-rule") {
@@ -229,6 +236,44 @@ func TestSettingsOfTheSystemChangeNothing(t *testing.T) {
 			c.Env = append(c.Env, setting)
 			if got := run(t, c); got != want {
 				t.Errorf("%s with %s: got %+v", test.command, setting, got)
+			}
+		}
+	}
+}
+
+// Nothing looks up a variable, a wildcard or a file that a command names.
+func TestVariablesAndFilesAreNeverLookedUp(t *testing.T) {
+	const secret = "0123-from-the-environment"
+	folder := t.TempDir()
+	for _, name := range []string{"pgdata", "page"} {
+		if err := os.WriteFile(filepath.Join(folder, name), []byte(secret), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const kms = "aws kms schedule-key-deletion --key-id "
+	for _, test := range []struct {
+		command, first string
+		code           int
+	}{
+		{kms + `"$KEY"`, "UNTIL 30 days after you run it", 0},
+		{kms + "$KEY", "DON'T KNOW $KEY has no quotes and could add options", 5},
+		{kms + "1 --pending-window-in-days $DAYS", "UNTIL at least 7 days after you run it", 0},
+		{kms + "file://page", "UNTIL 30 days after you run it", 0},
+		{kms + "pg*", "DON'T KNOW pg* is a wildcard and could add options", 5},
+		{`docker volume rm "$NAME"`, "NO way back is mentioned in the documentation", 4},
+		{"docker volume rm pg*", "NO way back is mentioned in the documentation", 4},
+		{`aws s3 rm "s3://my-bucket/$FILE"`, "IF versioning was on for the bucket", 3},
+	} {
+		for _, arguments := range [][]string{{test.command}, {test.command, "--json"}} {
+			want := run(t, command(arguments...))
+			if want.code != test.code || len(arguments) == 1 && firstLine(want.stdout) != test.first {
+				t.Errorf("%q: got %d %q", arguments, want.code, firstLine(want.stdout))
+			}
+			c := command(arguments...)
+			c.Dir = folder
+			c.Env = append(c.Env, "KEY="+secret, "DAYS=8", "NAME="+secret, "FILE="+secret)
+			if got := run(t, c); got != want || strings.Contains(got.stdout, secret) {
+				t.Errorf("%q with the variables and files: got %+v", arguments, got)
 			}
 		}
 	}

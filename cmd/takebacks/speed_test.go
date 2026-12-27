@@ -42,13 +42,52 @@ func TestSpeedOfAnswers(t *testing.T) {
 	if os.Getenv("TAKEBACKS_RUNNER_TESTS") == "" {
 		t.Skip("it measures time, and runs only when TAKEBACKS_RUNNER_TESTS is set")
 	}
-	var times []time.Duration
-	for range 20 {
-		for _, test := range demo[:5] {
-			times = append(times, timed(t, "", test.code, test.command))
+	for what, options := range forms {
+		var times []time.Duration
+		for range 20 {
+			for _, test := range demo[:5] {
+				times = append(times, timed(t, "", test.code, append([]string{test.command}, options...)...))
+			}
+		}
+		judge(t, "the five commands "+what, times)
+	}
+}
+
+var forms = map[string][]string{"as text": nil, "as JSON": {"--json"}}
+
+// manyNames fills the longest command with the shortest names there are.
+func manyNames() string {
+	const signs = "abcdefghijklmnopqrstuvwxyz0123456789"
+	var names []string
+	for _, a := range signs {
+		names = append(names, string(a))
+		for _, b := range signs {
+			names = append(names, string(a)+string(b))
+			for _, c := range signs {
+				names = append(names, string(a)+string(b)+string(c))
+			}
 		}
 	}
-	judge(t, "the five commands", times)
+	slices.SortFunc(names, func(a, b string) int { return len(a) - len(b) })
+	text := "docker volume rm " + strings.Join(names, " ")
+	return text[:strings.LastIndexByte(text[:maxBytes+1], ' ')]
+}
+
+func TestSpeedOfManyThings(t *testing.T) {
+	if os.Getenv("TAKEBACKS_RUNNER_TESTS") == "" {
+		t.Skip("it measures time, and runs only when TAKEBACKS_RUNNER_TESTS is set")
+	}
+	text := manyNames()
+	if count := len(strings.Fields(text)); len(text) < maxBytes-4 || len(text) > maxBytes || count < 16000 {
+		t.Fatalf("the text has %d bytes and %d words", len(text), count)
+	}
+	for what, options := range forms {
+		var times []time.Duration
+		for range 100 {
+			times = append(times, timed(t, text, 4, options...))
+		}
+		judge(t, "many things "+what, times)
+	}
 }
 
 func TestSpeedOfLongText(t *testing.T) {

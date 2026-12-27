@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -147,6 +148,23 @@ func TestAnyArgumentIsWrongUsage(t *testing.T) {
 		if r := run(t, exec.Command(program, arguments...)); r != want {
 			t.Errorf("%q: got %+v", arguments, r)
 		}
+	}
+}
+
+func TestTheCallHasEveryShippedQuoteAndTheRealSites(t *testing.T) {
+	got, shipped := shippedCall([]string{"a"}), rules.Shipped()
+	if len(got.Quotes) == 0 || !slices.Equal(got.Quotes, shipped.Quotes()) {
+		t.Errorf("got the quotes %v", got.Quotes)
+	}
+	if len(got.Pages) == 0 || !slices.Equal(got.Pages, shipped.PagesRead()) {
+		t.Errorf("got the pages %v", got.Pages)
+	}
+	// Any other way to the sites would let a program answer in their place.
+	if got.Sites.Connect != nil || got.Sites.Issuers != nil {
+		t.Errorf("it does not ask the real sites: %+v", got.Sites)
+	}
+	if !slices.Equal(got.Arguments, []string{"a"}) {
+		t.Errorf("got the arguments %q", got.Arguments)
 	}
 }
 

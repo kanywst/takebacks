@@ -54,8 +54,8 @@ func TestTheCommandItself(t *testing.T) {
 	checkRefusals(t, askShipped, []badCall{
 		{"$CMD rm x", "command-in-variable", "$CMD", ""},
 		{`"$@"`, "command-in-variable", `"$@"`, ""},
-		{"do*er volume rm x", "not-yet", "do*er", ""},
-		{"~/docker volume rm x", "not-yet", "~/docker", ""},
+		{"do*er volume rm x", "command-in-variable", "do*er", ""},
+		{"~/docker volume rm x", "other-program", "~/docker", ""},
 		{"/tmp/rm -rf build", "other-program", "/tmp/rm", ""},
 		{"./docker volume rm pgdata", "other-program", "./docker", ""},
 		{"foo destroy everything", "no-rule", "foo destroy", ""},
@@ -88,9 +88,8 @@ func TestOneLeadingSudo(t *testing.T) {
 
 func TestTheNameOfTheRule(t *testing.T) {
 	checkRefusals(t, askShipped, []badCall{
-		{"aws --region eu-west-1 s3 rm s3://b/a", "not-yet", "--region", ""},
-		{`docker "$X"`, "not-yet", `"$X"`, ""},
-		{"docker volume $X pgdata", "not-yet", "$X", ""},
+		{`docker "$X"`, "command-in-variable", `"$X"`, ""},
+		{"docker volume $X pgdata", "command-in-variable", "$X", ""},
 		{`docker ps "$X"`, "no-rule", "docker ps", ""},
 		{"aws s3 cp a b", "no-rule", "aws s3 cp", ""},
 		{"aws s3 --quiet rm", "no-rule", "aws s3", ""},
@@ -100,7 +99,7 @@ func TestTheNameOfTheRule(t *testing.T) {
 		{"Docker volume rm pgdata", "no-rule", "Docker volume", ""},
 	})
 	checkRefusals(t, askDemo, []badCall{
-		{"demo delete every $X", "not-yet", "$X", ""},
+		{"demo delete every $X", "command-in-variable", "$X", ""},
 		{"demo delete every thing now", "unexpected-word", "now", "demo delete every thing"},
 	})
 	if got := askDemo("demo delete every thing", nil).RuleName; got != "demo delete every thing" {
@@ -158,7 +157,6 @@ func TestThings(t *testing.T) {
 	const kms = "aws kms schedule-key-deletion --key-id "
 	checkRefusals(t, askShipped, []badCall{
 		{"gh repo archive octo/demo now", "unexpected-word", "now", "gh repo archive octo/demo"},
-		{"sudo docker volume rm -f -- pgdata", "unexpected-word", "--", "sudo docker volume rm -f"},
 		{"aws sqs purge-queue orders", "unexpected-word", "orders", "aws sqs purge-queue"},
 		{"aws s3 rm s3://my-bucket", "value-not-accepted", "s3://my-bucket", ""},
 		{"aws s3 rm s3://my-bucket/", "value-not-accepted", "s3://my-bucket/", ""},
@@ -166,46 +164,66 @@ func TestThings(t *testing.T) {
 		{"gh repo archive git@github.com:octo/demo", "value-not-accepted", "git@github.com:octo/demo", ""},
 		{kms + "alias/my-key", "value-not-accepted", "alias/my-key", ""},
 		{"aws sqs purge-queue --queue-url orders", "value-not-accepted", "orders", ""},
-		{"docker volume rm pgdata cache", "not-yet", "cache", ""},
 		{"docker volume rm ''", "value-not-accepted", "", ""},
 		{"docker volume rm", "incomplete", "", "volume"},
 		{"aws kms schedule-key-deletion", "incomplete", "", "--key-id"},
 		{"aws s3 rm --quiet", "incomplete", "", "S3 object"},
 	})
-	checkRefusals(t, askDemo, []badCall{
-		{"demo delete a/b c/d", "not-yet", "c/d", ""},
-		{"demo delete -- --force/a", "not-yet", "--force/a", ""},
+	for command, want := range map[string][]string{
+		"demo delete a/b c/d":      {"a/b", "c/d"},
+		"demo delete -- --force/a": {"--force/a"},
+	} {
+		if got := onlyResult(t, askDemo(command, nil)); got.Verdict != Yes || !slices.Equal(got.Things, want) {
+			t.Errorf("%s: got %v %q for %q", command, got.Verdict, got.Reason, got.Things)
+		}
+	}
+}
+
+func TestTheEndOfTheOptions(t *testing.T) {
+	got := onlyResult(t, askShipped("sudo docker volume rm -f -- pgdata", nil))
+	if got.Verdict != No || got.Reason != "not-mentioned" || !slices.Equal(got.Things, []string{"pgdata"}) {
+		t.Errorf("got %+v", got)
+	}
+	checkRefusals(t, askShipped, []badCall{
+		{"aws s3 rm -- s3://b/a", "unexpected-word", "--", "aws s3 rm"},
 	})
 }
 
-func TestWhatThisVersionCannotJudge(t *testing.T) {
+// The first version could not judge any of these.
+func TestWhatHadNoAnswerBefore(t *testing.T) {
 	const kms = "aws kms schedule-key-deletion --key-id "
+	for command, want := range map[string]Verdict{
+		kms + "1234 --pending-window-in-days $DAYS": Until,
+		kms + "1234 --pending-window-in-days=$DAYS": Until,
+		kms + `"$KEY"`:                          Until,
+		"docker volume rm pg*":                  No,
+		"docker volume rm {a,b}":                No,
+		"docker volume rm ~":                    No,
+		`docker volume rm "$@"`:                 No,
+		"docker volume rm pgdata cache":         No,
+		"aws s3 rm 's3://x;reboot/a'":           If,
+		"aws s3 rm s3://b/-a":                   If,
+		"aws s3 rm s3://b/a --region 'x;y'":     If,
+		"aws --region eu-west-1 s3 rm s3://b/a": If,
+	} {
+		if got := onlyResult(t, askShipped(command, nil)); got.Verdict != want {
+			t.Errorf("%s: got %v %q, want %v", command, got.Verdict, got.Reason, want)
+		}
+	}
 	checkRefusals(t, askShipped, []badCall{
-		{kms + "1234 --pending-window-in-days $DAYS", "not-yet", "$DAYS", ""},
-		{kms + `"$KEY"`, "not-yet", `"$KEY"`, ""},
-		{kms + "1234 --pending-window-in-days=$DAYS", "not-yet", "--pending-window-in-days=$DAYS", ""},
-		{"docker volume rm pg*", "not-yet", "pg*", ""},
-		{"docker volume rm {a,b}", "not-yet", "{a,b}", ""},
-		{"docker volume rm ~", "not-yet", "~", ""},
-		{`docker volume rm "$@"`, "not-yet", `"$@"`, ""},
-		{"docker volume rm -$X", "not-yet", "-$X", ""},
-		{"aws s3 rm 's3://x;reboot/a'", "not-yet", "s3://x;reboot/a", ""},
-		{"aws s3 rm s3://b/-a", "not-yet", "s3://b/-a", ""},
-		{"aws s3 rm s3://b/a --region 'x;y'", "not-yet", "x;y", ""},
-		{"aws s3 rm s3://b/a --region $R", "not-yet", "$R", ""},
+		{"docker volume rm -$X", "variable-as-option", "-$X", ""},
+		{"aws s3 rm s3://b/a --region $R", "unquoted-variable", "$R", ""},
 	})
-	checkRefusals(t, askDemo, []badCall{
-		{"demo delete a/b --mode 'x y'", "not-yet", "x y", ""},
-	})
+	// No case of the rule has this mode.
+	checkRefusals(t, askDemo, []badCall{{"demo delete a/b --mode 'x y'", "case-not-covered", "a/b", ""}})
 }
 
 func TestTheFirstProblemFromTheLeftIsNamed(t *testing.T) {
 	checkRefusals(t, askShipped, []badCall{
-		{"aws s3 rm $X --fast", "not-yet", "$X", ""},
+		{"aws s3 rm $X --fast", "unquoted-variable", "$X", ""},
 		{"aws s3 rm --fast $X", "unknown-option", "--fast", ""},
 		{"docker volume rm --fast", "unknown-option", "--fast", ""},
 		{"aws kms schedule-key-deletion --key-id mrk-1 --pending-window-in-days 5", "value-not-accepted", "5", "--pending-window-in-days"},
-		{"aws kms schedule-key-deletion --key-id mrk-1234", "case-not-covered", "mrk-1234", ""},
 		{"/bin/aws $X | cat", "pipe", "|", ""},
 	})
 }

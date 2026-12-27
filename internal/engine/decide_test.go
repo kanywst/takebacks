@@ -26,10 +26,10 @@ func TestTheAnswerFollowsFromTheOutcome(t *testing.T) {
 		{"demo delete a/b --final", No, "documented", "", []string{"the thing a/b"}},
 		{"demo delete a/b --mode fast", No, "only-a-chance", "", []string{"all of it"}},
 		// The first condition in the order of the reasons counts, not in that of the rule.
-		{"demo delete setup/b", If, "depends-on-setup", "the bin was on", []string{"you can do without its history"}},
+		{"demo delete setup/b", If, "depends-on-setup", "the bin was on", []string{"its history"}},
 		{"demo delete support/b", If, "depends-on-someone-else", "the vendor's support can restore it", nil},
-		{"demo delete job/b", If, "can-end-early", "the cleanup job has not removed it yet", []string{"you can do without its history"}},
-		{"demo delete part/b", If, "part-is-lost", "you can do without its history", []string{"you can do without its history"}},
+		{"demo delete job/b", If, "can-end-early", "the cleanup job has not removed it yet", []string{"its history"}},
+		{"demo delete part/b", If, "part-is-lost", "you can do without its history", []string{"its history"}},
 		{"demo delete unsure/b", DontKnow, "case-not-covered", "", nil},
 		{"demo delete gap/b", DontKnow, "case-not-covered", "", nil},
 		{"demo delete a/gap", DontKnow, "case-not-covered", "", nil},
@@ -99,8 +99,9 @@ func TestTheFiveCommands(t *testing.T) {
 
 func TestTheKeyOfAnARN(t *testing.T) {
 	const arn = "arn:aws:kms:eu-west-1:111122223333:key/"
-	if got := onlyResult(t, askShipped("aws kms schedule-key-deletion --key-id "+arn+"mrk-1234", nil)); got.Reason != "case-not-covered" {
-		t.Errorf("a multi-Region key: got %v %q", got.Verdict, got.Reason)
+	multi := onlyResult(t, askShipped("aws kms schedule-key-deletion --key-id "+arn+"mrk-1234", nil))
+	if multi.Verdict != Until || multi.Limit == nil || *multi.Limit != (Limit{Period: 30 * day, AtLeast: true, MayStartLater: true}) {
+		t.Errorf("a multi-Region key: got %v %q %+v", multi.Verdict, multi.Reason, multi.Limit)
 	}
 	got := onlyResult(t, askShipped("aws kms schedule-key-deletion --key-id "+arn+"1234", nil))
 	if got.Verdict != Until || got.UndoSteps[1].Command != "aws kms enable-key --key-id "+arn+"1234" {

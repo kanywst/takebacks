@@ -7,6 +7,7 @@ func awsS3Rm() Rule {
 	return Rule{
 		CommandName: "aws s3 rm",
 		VendorTool:  "aws",
+		VendorName:  "AWS",
 		ActsOnline:  Yes,
 		Options:     awsOptions(harmlessSwitch("--quiet"), harmlessSwitch("--only-show-errors")),
 		Things: ThingSource{

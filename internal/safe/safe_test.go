@@ -1,6 +1,7 @@
 package safe
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -65,6 +66,39 @@ func TestWidth(t *testing.T) {
 	for text, want := range map[string]int{"": 0, "abc": 3, "é": 2, "漢字": 4, "a漢b": 4} {
 		if got := Width(text); got != want {
 			t.Errorf("%q: got %d, want %d", text, got, want)
+		}
+	}
+}
+
+func TestSignsInAFinishedJSON(t *testing.T) {
+	for text, want := range map[string]string{
+		"": "",
+		"{\n  \"a\": \"<&> é 漢字 😀\"\n}\n": "{\n  \"a\": \"<&> é 漢字 😀\"\n}\n",
+		`"a\\b \" \u001b \n"`:             `"a\\b \" \u001b \n"`,
+		"\"\x7f\u0085\u202e\u2800\"":      `"\u007f\u0085\u202e\u2800"`,
+		"\"a\u200bb\u200bc\"":             `"a\u200bb\u200bc"`,
+		"\"\U000e0001\U0010ffff\"":        `"\udb40\udc01\udbff\udfff"`,
+		"\"\ufffd\"":                      "\"\ufffd\"",
+	} {
+		if got := JSON(text); got != want {
+			t.Errorf("%q: got %q, want %q", text, got, want)
+		}
+	}
+}
+
+// Text and JSON have to hide the same signs, and the JSON has to keep its meaning.
+func TestBothFormsHideTheSameSigns(t *testing.T) {
+	for r := rune(' '); r <= utf8.MaxRune; r++ {
+		if !utf8.ValidRune(r) || r == '"' || r == '\\' {
+			continue
+		}
+		quoted := JSON(`"` + string(r) + `"`)
+		if (quoted != `"`+string(r)+`"`) != (Make(string(r)).String() != string(r)) {
+			t.Fatalf("%U: the text has %q and the JSON %q", r, Make(string(r)), quoted)
+		}
+		var back string
+		if err := json.Unmarshal([]byte(quoted), &back); err != nil || back != string(r) {
+			t.Fatalf("%U: got %q back: %v", r, back, err)
 		}
 	}
 }

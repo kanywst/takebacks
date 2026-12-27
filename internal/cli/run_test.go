@@ -3,8 +3,10 @@ package cli
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"testing/iotest"
@@ -13,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kanywst/takebacks/internal/engine"
+	"github.com/kanywst/takebacks/internal/present/presenttest"
 	"github.com/kanywst/takebacks/internal/rules"
 )
 
@@ -21,7 +24,7 @@ const (
 	kmsWeek = "aws kms schedule-key-deletion --key-id 1234 --pending-window-in-days 7"
 	archive = "gh repo archive octo/demo"
 
-	usage = `usage: takebacks 'COMMAND' [--ran TIME]
+	usage = `usage: takebacks 'COMMAND' [--ran TIME] [--json]
        echo 'COMMAND' | takebacks
 
 Use single quotes, so that your shell does not change the command first.
@@ -54,10 +57,45 @@ type result struct {
 
 func (c Invocation) run(t testing.TB) result {
 	t.Helper()
+	return c.runWith(t, shippedSteps())
+}
+
+func (c Invocation) runWith(t testing.TB, parts steps) result {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
-	code := Run(c, &stdout, &stderr)
+	code := parts.run(c, &stdout, &stderr)
 	r := result{code, stdout.String(), stderr.String()}
 	r.check(t, c)
+	return r
+}
+
+func (c Invocation) runBoth(t *testing.T) result {
+	t.Helper()
+	return c.runBothWith(t, shippedSteps())
+}
+
+// runBothWith runs a call as it is and with --json. The exit code and the streams
+// have to be the same, and both forms have to say the same.
+func (c Invocation) runBothWith(t *testing.T, parts steps) result {
+	t.Helper()
+	r := c.runWith(t, parts)
+	command := strings.Join(c.Arguments, " ")
+	if input, ok := c.StandardInput.(*strings.Reader); ok {
+		var typed strings.Builder
+		if _, err := io.Copy(&typed, io.NewSectionReader(input, 0, input.Size())); err != nil {
+			t.Fatal(err)
+		}
+		command = typed.String()
+		c.StandardInput = strings.NewReader(command)
+	}
+	c.Arguments = append(slices.Clone(c.Arguments), "--json")
+	asJSON := c.runWith(t, parts)
+	switch {
+	case asJSON.code != r.code || asJSON.stderr != r.stderr || (asJSON.stdout == "") != (r.stdout == ""):
+		t.Errorf("%.80q: got %d %q, and without --json %d %q", c.Arguments, asJSON.code, asJSON.stderr, r.code, r.stderr)
+	case r.stdout != "" && !c.OutputIsTerminal:
+		presenttest.CheckOutput(t, presenttest.Output{Command: command, Text: r.stdout, JSON: asJSON.stdout})
+	}
 	return r
 }
 
@@ -89,6 +127,9 @@ func checkText(t testing.TB, output string) {
 			break
 		}
 	}
+	if strings.HasPrefix(output, "{\n") {
+		return // the JSON is for programs, so its lines may be long
+	}
 	for line := range strings.Lines(output) {
 		line = strings.TrimSuffix(line, "\n")
 		if width := columns(line); width > 80 && !isCommandOrLink(line) {
@@ -110,7 +151,7 @@ func columns(line string) int {
 }
 
 func isCommandOrLink(line string) bool {
-	return len(line) > 10 && regexp.MustCompile(`^(aws|gh|docker|https:/)[ /]`).MatchString(line[10:])
+	return len(line) > 10 && regexp.MustCompile(`^(aws|gh|docker|demo|https:/)[ /]`).MatchString(line[10:])
 }
 
 func firstLine(text string) string {
@@ -132,7 +173,7 @@ func TestTheAnswerDecidesTheExitCode(t *testing.T) {
 		{archive + " --fast", `DON'T KNOW the option --fast is not in the rule for "gh repo archive"`, 5},
 		{`rm -rf "$HOME"/*`, `DON'T KNOW no rule for "rm"`, 5},
 	} {
-		r := call(test.command).run(t)
+		r := call(test.command).runBoth(t)
 		if r.code != test.code || firstLine(r.stdout) != test.first {
 			t.Errorf("%s: got %d %q", test.command, r.code, firstLine(r.stdout))
 		}
@@ -166,7 +207,7 @@ func TestWrongUsage(t *testing.T) {
 		"no quotes, with an option":    {call("aws", "s3", "rm", "x", "--fast"), "the command came in as 5 arguments\n" + quoteTip},
 		"no quotes, with --ran":        {call("gh", "repo", "--ran", "2h", "archive"), "the command came in as 3 arguments\n" + quoteTip},
 		"an unknown option":            {call("--rna"), "unknown option --rna\n" + helpTip},
-		"--json":                       {call("--json"), "unknown option --json\n" + helpTip},
+		"a shortened option":           {call(archive, "--jso"), "the command came in as 2 arguments\n" + quoteTip},
 		"a short option":               {call("-h"), "unknown option -h\n" + helpTip},
 		"--ran twice":                  {call(archive, "--ran", "2h", "--ran=3h"), "--ran is given twice\n" + helpTip},
 		"--ran at the end":             {call(archive, "--ran"), "--ran needs a value\n" + forms},
@@ -185,10 +226,51 @@ func TestWrongUsage(t *testing.T) {
 		"a long option":                {call("--" + long), "unknown option --" + long[:38] + "...\n" + helpTip},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if r := test.call.run(t); r.code != 2 || r.stderr != "takebacks: "+test.want {
+			if r := test.call.runBoth(t); r.code != 2 || r.stderr != "takebacks: "+test.want {
 				t.Errorf("got %d\n%s\nwant\ntakebacks: %s", r.code, r.stderr, test.want)
 			}
 		})
+	}
+}
+
+func TestTheOptionForJSON(t *testing.T) {
+	want := call(archive, "--json").run(t)
+	if want.code != 0 || !strings.HasPrefix(want.stdout, "{\n  \"format\": 1,\n  \"answer\": \"YES\",\n") {
+		t.Errorf("got %d %q", want.code, want.stdout)
+	}
+	inTerminal := call(archive, "--json")
+	inTerminal.OutputIsTerminal = true
+	for name, c := range map[string]Invocation{
+		"before the command": call("--json", archive), "with standard input": piped(archive, "--json"),
+		"with --ran": call(archive, "--ran", "2h", "--json"), "before --ran": call("--json", "--ran=2h", archive),
+		"in a terminal": inTerminal, // without colour
+	} {
+		if got := c.run(t); got != want {
+			t.Errorf("%s: got %d %q", name, got.code, got.stdout+got.stderr)
+		}
+	}
+	for want, arguments := range map[string][]string{
+		"--json is given twice":              {"--json", archive, "--json"},
+		"--json takes no value":              {archive, "--json=yes"},
+		"--ran needs a value":                {archive, "--ran", "--json"},
+		"--help works only by itself":        {"--help", "--json"},
+		"--version works only by itself":     {"--json", "--version"},
+		"no command given":                   {"--json"},
+		"unknown option --JSON":              {"--JSON", "--json"},
+		"the command came in as 2 arguments": {"a", "--json", "b"},
+		"cannot read --ran \"--json\"":       {archive, "--ran=--json"},
+		"the command is longer than 64 KiB":  {strings.Repeat("x", 65537), "--json"},
+		"--ran is given twice":               {archive, "--ran=1h", "--ran=2h", "--json", "--json"},
+		"unknown option --json-please":       {"--json-please"},
+	} {
+		if r := call(arguments...).run(t); r.code != 2 || firstLine(r.stderr) != "takebacks: "+want {
+			t.Errorf("%.80q: got %d %q, want %q", arguments, r.code, firstLine(r.stderr), want)
+		}
+	}
+	for _, arguments := range [][]string{{"--json", archive, "--json"}, {archive, "--json="}} {
+		if r := call(arguments...).run(t); !strings.HasSuffix(r.stderr, "\n"+helpTip) {
+			t.Errorf("%q: got %q", arguments, r.stderr)
+		}
 	}
 }
 
@@ -264,11 +346,12 @@ func TestHelpAndVersion(t *testing.T) {
 
 It reads the command as text. It never runs it.
 
-usage: takebacks 'COMMAND' [--ran TIME]
+usage: takebacks 'COMMAND' [--ran TIME] [--json]
        echo 'COMMAND' | takebacks
 
   --ran TIME   when the command ran: how long ago (30m, 2h, 8d, 1d12h)
                or a date and time (2026-12-26T03:10)
+  --json       print the answer as JSON
   --help       show this text
   --version    show the version
 
@@ -355,6 +438,11 @@ func TestACrashIsAnInternalFailure(t *testing.T) {
 		Outcomes: []rules.Outcome{{AppliesWhen: []rules.Test{{}}}},
 	}
 	const here = `internal/cli/run_test\.go`
+	// The same crash in both functions that write.
+	writes := func(s *steps, write func(engine.Answer) string) {
+		s.text = func(a engine.Answer, _ bool) string { return write(a) }
+		s.json = write
+	}
 	for name, test := range map[string]struct {
 		change func(*steps)
 		want   string
@@ -367,6 +455,14 @@ func TestACrashIsAnInternalFailure(t *testing.T) {
 			func(s *steps) { s.rules = func() rules.Catalogue { return rules.New(broken) } },
 			`while deciding \(internal/engine/decide\.go`,
 		},
+		"in the output": {
+			func(s *steps) {
+				s.ask = func(engine.Question, rules.Catalogue) engine.Answer {
+					return engine.Answer{Results: []engine.ThingResult{{Verdict: engine.Yes, Reason: engine.NoRule}}}
+				}
+			},
+			`while writing \(internal/present/firstline\.go`,
+		},
 		"with the text in the crash": {
 			func(s *steps) {
 				s.ask = func(q engine.Question, _ rules.Catalogue) engine.Answer { panic(q.CommandText) }
@@ -375,13 +471,13 @@ func TestACrashIsAnInternalFailure(t *testing.T) {
 		},
 		"in the library": {
 			func(s *steps) {
-				s.show = func(engine.Answer, bool) string { return strings.Repeat("x", -1) }
+				writes(s, func(engine.Answer) string { return strings.Repeat("x", -1) })
 			},
 			"while writing \\(" + here,
 		},
 		"with an error of the runtime": {
 			func(s *steps) {
-				s.show = func(a engine.Answer, _ bool) string { return a.Results[len(secret)].Part }
+				writes(s, func(a engine.Answer) string { return a.Results[len(secret)].Part })
 			},
 			"while writing \\(" + here,
 		},
@@ -390,31 +486,33 @@ func TestACrashIsAnInternalFailure(t *testing.T) {
 				s.ask = func(engine.Question, rules.Catalogue) engine.Answer {
 					return engine.Answer{Results: []engine.ThingResult{{Verdict: 99}}}
 				}
-				s.show = func(engine.Answer, bool) string { return "YES\n" }
+				writes(s, func(engine.Answer) string { return "YES\n" })
 			},
 			`while writing \(internal/cli/run\.go`,
 		},
 	} {
-		t.Run(name, func(t *testing.T) {
-			var stdout, stderr bytes.Buffer
-			parts := shippedSteps()
-			test.change(&parts)
-			code := parts.run(call("demo delete "+secret), &stdout, &stderr)
-			want := regexp.MustCompile(`^takebacks: internal error: ` + test.want + `:\d+\)\n` + regexp.QuoteMeta(notAnAnswer) + `$`)
-			if code != 1 || stdout.Len() > 0 || !want.MatchString(stderr.String()) {
-				t.Errorf("got %d, %q\n%s", code, stdout.String(), stderr.String())
-			}
-			if strings.Contains(stderr.String(), secret) {
-				t.Error("the message repeats the command")
-			}
-		})
+		for _, arguments := range [][]string{{"demo delete " + secret}, {"demo delete " + secret, "--json"}} {
+			t.Run(fmt.Sprintf("%s, %d arguments", name, len(arguments)), func(t *testing.T) {
+				var stdout, stderr bytes.Buffer
+				parts := shippedSteps()
+				test.change(&parts)
+				code := parts.run(call(arguments...), &stdout, &stderr)
+				want := regexp.MustCompile(`^takebacks: internal error: ` + test.want + `:\d+\)\n` + regexp.QuoteMeta(notAnAnswer) + `$`)
+				if code != 1 || stdout.Len() > 0 || !want.MatchString(stderr.String()) {
+					t.Errorf("got %d, %q\n%s", code, stdout.String(), stderr.String())
+				}
+				if strings.Contains(stderr.String(), secret) {
+					t.Error("the message repeats the command")
+				}
+			})
+		}
 	}
 }
 
 func TestInputThatCannotBeRead(t *testing.T) {
 	c := call()
 	c.InputIsTerminal = false
-	if r := c.run(t); r.code != 1 || r.stderr != "takebacks: internal error: while reading (it was read)\n"+notAnAnswer {
+	if r := c.runBoth(t); r.code != 1 || r.stderr != "takebacks: internal error: while reading (it was read)\n"+notAnAnswer {
 		t.Errorf("got %d\n%s", r.code, r.stderr)
 	}
 }
@@ -429,7 +527,7 @@ type brokenWriter struct{}
 func (brokenWriter) Write([]byte) (int, error) { return 0, errors.New("the disk is full") }
 
 func TestAnOutputThatFails(t *testing.T) {
-	for _, arguments := range [][]string{{archive}, {"foo"}, {"--help"}, {"--version"}} {
+	for _, arguments := range [][]string{{archive}, {archive, "--json"}, {"foo"}, {"foo", "--json"}, {"--help"}, {"--version"}} {
 		var stderr bytes.Buffer
 		if code := Run(call(arguments...), brokenWriter{}, &stderr); code != 1 ||
 			stderr.String() != "takebacks: internal error: while writing (the disk is full)\n"+notAnAnswer {

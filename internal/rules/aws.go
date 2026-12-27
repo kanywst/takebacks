@@ -3,32 +3,36 @@ package rules
 const awsCommandReference = "https://docs.aws.amazon.com/cli/latest/reference/"
 
 // awsOptions gives the options that every aws command takes, after those of the
-// command itself.
+// command itself. They may stand before the subcommand as well.
 func awsOptions(own ...Option) []Option {
-	return append(own,
-		Option{
-			Name: "--region", Spellings: []string{"--region"}, Position: AfterCommand,
+	everywhere := []Option{
+		{
+			Name: "--region", Spellings: []string{"--region"},
 			TakesValue: Yes, Effect: Nothing, SelectsPlace: Yes, CarriedOver: Yes,
 		},
-		Option{
-			Name: "--profile", Spellings: []string{"--profile"}, Position: AfterCommand,
+		{
+			Name: "--profile", Spellings: []string{"--profile"},
 			TakesValue: Yes, Effect: Nothing, SelectsPlace: Yes, CarriedOver: Yes,
 		},
-		Option{
-			Name: "--endpoint-url", Spellings: []string{"--endpoint-url"}, Position: AfterCommand,
+		{
+			Name: "--endpoint-url", Spellings: []string{"--endpoint-url"},
 			TakesValue: Yes, Effect: Nothing, SelectsPlace: Yes, CarriedOver: No,
 		},
-		Option{
-			Name: "--output", Spellings: []string{"--output"}, Position: AfterCommand,
+		{
+			Name: "--output", Spellings: []string{"--output"},
 			TakesValue: Yes, Effect: Nothing, SelectsPlace: No,
 		},
-		Option{
-			Name: "--color", Spellings: []string{"--color"}, Position: AfterCommand,
+		{
+			Name: "--color", Spellings: []string{"--color"},
 			TakesValue: Yes, Effect: Nothing, SelectsPlace: No,
 		},
 		harmlessSwitch("--debug"),
 		harmlessSwitch("--no-cli-pager"),
-	)
+	}
+	for i := range everywhere {
+		everywhere[i].Position = Anywhere
+	}
+	return append(own, everywhere...)
 }
 
 // harmlessSwitch is an option without a value that changes nothing.

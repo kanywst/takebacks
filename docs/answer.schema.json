@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "takebacks answer, format 1",
+  "type": "object",
+  "required": ["format", "answer", "reason", "part", "first_line", "results", "report", "notice"],
+  "properties": {
+    "format": {"const": 1},
+    "answer": {"$ref": "#/$defs/answer"},
+    "reason": {"type": "string"},
+    "part": {"type": ["string", "null"]},
+    "first_line": {"type": "string"},
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/result"}
+    },
+    "report": {"type": ["string", "null"]},
+    "notice": {"type": ["string", "null"]}
+  },
+  "$defs": {
+    "answer": {"enum": ["YES", "UNTIL", "IF", "NO", "DON'T KNOW"]},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "result": {
+      "type": "object",
+      "required": [
+        "things", "answer", "reason", "part", "condition", "period_seconds", "at_least", "until", "until_latest",
+        "seconds_left", "check", "undo", "lost", "note", "tried", "tried_on", "tried_with", "sources", "pages_read",
+        "command_quotes", "unknown"
+      ],
+      "properties": {
+        "things": {"type": "array", "items": {"type": "string"}},
+        "answer": {"$ref": "#/$defs/answer"},
+        "reason": {"type": "string"},
+        "part": {"type": ["string", "null"]},
+        "condition": {"type": ["string", "null"]},
+        "period_seconds": {"type": ["integer", "null"], "minimum": 1},
+        "at_least": {"type": ["boolean", "null"]},
+        "until": {"type": ["string", "null"], "format": "date-time"},
+        "until_latest": {"type": ["string", "null"], "format": "date-time"},
+        "seconds_left": {"type": ["integer", "null"], "minimum": 0},
+        "check": {
+          "type": ["object", "null"],
+          "required": ["before", "after"],
+          "properties": {
+            "before": {"$ref": "#/$defs/checks"},
+            "after": {"$ref": "#/$defs/checks"}
+          }
+        },
+        "undo": {"type": ["array", "null"], "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+        "lost": {"type": ["array", "null"], "minItems": 1, "items": {"type": "string"}},
+        "note": {"type": ["array", "null"], "minItems": 1, "items": {"$ref": "#/$defs/note"}},
+        "tried": {"enum": ["yes", "no", "not-on-a-real-account", null]},
+        "tried_on": {"oneOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "tried_with": {"type": ["string", "null"]},
+        "sources": {
+          "type": ["array", "null"],
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["claim", "quote", "page", "checked"],
+            "properties": {
+              "claim": {"type": "string"},
+              "quote": {"type": "string"},
+              "page": {"type": "string", "format": "uri"},
+              "checked": {"$ref": "#/$defs/date"}
+            }
+          }
+        },
+        "pages_read": {
+          "type": ["array", "null"],
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["page", "read"],
+            "properties": {
+              "page": {"type": "string", "format": "uri"},
+              "read": {"$ref": "#/$defs/date"}
+            }
+          }
+        },
+        "command_quotes": {
+          "type": ["array", "null"],
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["command", "supports", "quote", "page", "checked"],
+            "properties": {
+              "command": {"type": "string"},
+              "supports": {"enum": ["command", "output"]},
+              "quote": {"type": "string"},
+              "page": {"type": "string", "format": "uri"},
+              "checked": {"$ref": "#/$defs/date"}
+            }
+          }
+        },
+        "unknown": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "checks": {
+      "type": ["array", "null"],
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["text", "command", "shows_only_now"],
+        "properties": {
+          "text": {"type": "string"},
+          "command": {"type": ["string", "null"]},
+          "shows_only_now": {"type": "boolean"}
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["text", "command"],
+      "properties": {
+        "text": {"type": ["string", "null"]},
+        "command": {"type": ["string", "null"]}
+      }
+    },
+    "note": {
+      "type": "object",
+      "required": ["text", "command"],
+      "properties": {
+        "text": {"type": "string"},
+        "command": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

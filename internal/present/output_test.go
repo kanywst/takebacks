@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kanywst/takebacks/internal/engine"
+	"github.com/kanywst/takebacks/internal/present/presenttest"
 	"github.com/kanywst/takebacks/internal/rules"
 )
 
@@ -24,16 +25,22 @@ func ask(t *testing.T, command string, ran time.Duration) string {
 		moment := now.Add(-ran)
 		q.RanAt = &moment
 	}
-	return output(t, engine.Ask(q, rules.Shipped()))
+	return outputFor(t, command, engine.Ask(q, rules.Shipped()))
 }
 
 const notRan = -1
 
-// output writes an answer and checks what holds for every output.
 func output(t *testing.T, answer engine.Answer) string {
+	t.Helper()
+	return outputFor(t, "an answer made by hand", answer)
+}
+
+// outputFor writes an answer and checks what holds for every output.
+func outputFor(t *testing.T, command string, answer engine.Answer) string {
 	t.Helper()
 	text := Answer(answer, false)
 	checkOutput(t, text)
+	presenttest.CheckOutput(t, presenttest.Output{Command: command, Text: text, JSON: JSON(answer)})
 	return text
 }
 

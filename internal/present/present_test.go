@@ -279,13 +279,17 @@ func TestAnAnswerThatIsNotCompleteIsNeverShown(t *testing.T) {
 		"another verdict":    {Results: []engine.ThingResult{{Verdict: engine.Yes, Reason: engine.NoRule}}},
 		"a limit is missing": {Results: []engine.ThingResult{{Verdict: engine.Until, Reason: engine.TimeLimit}}},
 	} {
-		t.Run(name, func(t *testing.T) {
-			defer func() {
-				if recover() == nil {
-					t.Error("it was shown")
-				}
-			}()
-			Answer(answer, false)
-		})
+		for form, write := range map[string]func(){
+			"text": func() { Answer(answer, false) }, "JSON": func() { JSON(answer) },
+		} {
+			t.Run(name+" as "+form, func(t *testing.T) {
+				defer func() {
+					if recover() == nil {
+						t.Error("it was shown")
+					}
+				}()
+				write()
+			})
+		}
 	}
 }

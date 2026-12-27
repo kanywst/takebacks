@@ -18,7 +18,7 @@ func askSecond(t *testing.T, command string, ran time.Duration) string {
 		moment := now.Add(-ran)
 		q.RanAt = &moment
 	}
-	return output(t, engine.Ask(q, demo.Second()))
+	return outputFor(t, command, engine.Ask(q, demo.Second()))
 }
 
 func TestFirstLinesOfOpenWordsAndHarderAnswers(t *testing.T) {

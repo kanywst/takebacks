@@ -84,9 +84,9 @@ In each Red step the tests are written first and run, and the output of the fail
 
 - [x] **Step 17. Red.** Every line of "First Lines", the headings, brackets and widths of several results, and both examples of `functional-spec.md` word by word (BR16.5, BR16.6). Stories: US2.3, US3.2, US3.3, US3.4.
 - [x] **Step 18. Green.** The text output. Stories: US2.3, US3.2, US3.3, US3.4.
-- [ ] **Step 19. Red.** The schema file, written from C2. The check of the schema with the nine objects that must not fit, an unknown word and a `$ref` that leads nowhere. The check that text and JSON agree, with a line that has no field. Then the JSON of every answer, with its nulls and `unknown` for each state of a limit, moments with an offset, hidden signs, and a command for each `reason` (BR17.2 to BR17.7). Stories: US4.2.
-- [ ] **Step 20. Green.** The JSON, and the second function of `internal/safe`. Stories: US4.2.
-- [ ] **Step 21. Refactor** while the tests stay green.
+- [x] **Step 19. Red.** The schema file, written from C2. The check of the schema with the nine objects that must not fit, an unknown word and a `$ref` that leads nowhere. The check that text and JSON agree, with a line that has no field. Then the JSON of every answer, with its nulls and `unknown` for each state of a limit, moments with an offset, hidden signs, and a command for each `reason` (BR17.2 to BR17.7). Stories: US4.2.
+- [x] **Step 20. Green.** The JSON, and the second function of `internal/safe`. Stories: US4.2.
+- [x] **Step 21. Refactor** while the tests stay green.
 
 ### Endpoint: the Call
 
@@ -96,7 +96,7 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
+- [x] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
 - [ ] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
 - [ ] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
 - [ ] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.

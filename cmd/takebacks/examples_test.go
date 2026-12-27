@@ -52,6 +52,12 @@ var examples = []struct {
 		"aws dynamodb delete-table --table-name arn:aws:dynamodb:eu-west-1:123456789012:table/orders",
 		`DON'T KNOW "arn:aws:dynamodb:eu-west-1:123456789012:..." is not the kind of name this command needs`, 5,
 	},
+	{"aws ec2 delete-volume --volume-id vol-1", "IF a Recycle Bin rule covered the volume, until at least 1 day after you run it", 3},
+	{"aws ec2 delete-volume --volume-id vol-1 --dry-run", `DON'T KNOW the option --dry-run is not in the rule for "aws ec2 delete-volume"`, 5},
+	{
+		"aws ec2 deregister-image --image-id ami-1 --delete-associated-snapshots",
+		"IF Recycle Bin rules covered the image and its snapshots, until at least 1 day after you run it", 3,
+	},
 	{"gcloud projects delete my-project", "IF you can do without some of its data, until 30 days after you run it", 3},
 	{"az keyvault delete --name prod", "IF soft-delete was on for the vault and nobody purges it, until at least 7 days after you run it", 3},
 }

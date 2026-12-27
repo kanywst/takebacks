@@ -122,6 +122,31 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 				"aws rds describe-db-instance-automated-backups",
 			},
 		},
+		{
+			"aws ec2 delete-volume --volume-id vol-0123" + placeOptions,
+			[]string{
+				"aws rbin list-rules --resource-type EBS_VOLUME" + placeOptions, "aws ec2 list-volumes-in-recycle-bin" + placeOptions,
+				"aws ec2 restore-volume-from-recycle-bin --volume-id vol-0123" + placeOptions,
+				"aws rbin get-rule --identifier <rule-id>" + placeOptions, "aws ec2 list-volumes-in-recycle-bin" + placeOptions,
+			},
+		},
+		{
+			"aws ec2 delete-snapshot --snapshot-id=snap-0123",
+			[]string{
+				"aws rbin list-rules --resource-type EBS_SNAPSHOT", "aws ec2 list-snapshots-in-recycle-bin",
+				"aws ec2 restore-snapshot-from-recycle-bin --snapshot-id snap-0123",
+				"aws rbin get-rule --identifier <rule-id>", "aws ec2 list-snapshots-in-recycle-bin",
+			},
+		},
+		{
+			"aws ec2 deregister-image --image-id ami-0123 --delete-associated-snapshots",
+			[]string{
+				"aws rbin list-rules --resource-type EC2_IMAGE", "aws rbin list-rules --resource-type EBS_SNAPSHOT",
+				"aws ec2 list-images-in-recycle-bin", "aws ec2 list-snapshots-in-recycle-bin",
+				"aws ec2 restore-snapshot-from-recycle-bin --snapshot-id <snapshot-id>", "aws ec2 restore-image-from-recycle-bin --image-id ami-0123",
+				"aws rbin get-rule --identifier <rule-id>", "aws ec2 list-images-in-recycle-bin",
+			},
+		},
 		{"aws organizations close-account --account-id 123456789012", []string{"aws organizations describe-account --account-id 123456789012"}},
 		{
 			"git -C ../site reset --hard HEAD~3",
@@ -225,6 +250,9 @@ var placeholderCalls = []string{
 	`aws rds delete-db-instance --db-instance-identifier INPUT-db --final-db-snapshot-identifier "$S" --profile "$P"`,
 	`aws rds delete-db-instance --db-instance-identifier INPUT-db --skip-final-snapshot --no-delete-automated-backups`,
 	`aws ec2 terminate-instances --instance-ids INPUT-id --region "$R"`,
+	`aws ec2 delete-volume --volume-id "$ID" --region INPUT-region`,
+	`aws ec2 delete-snapshot --snapshot-id INPUT-id --profile "$P"`,
+	`aws ec2 deregister-image --image-id INPUT-id --delete-associated-snapshots --region INPUT-region`,
 	`aws organizations close-account --account-id "$ID" --profile INPUT-profile`,
 	`gh repo delete "$REPO"`,
 	`git -C "$DIR" reset --hard INPUT-commit`,
@@ -453,6 +481,10 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"aws dynamodb delete-table --table-name 'NAME'", "NAME", "<table>"},
 	{"aws rds delete-db-instance --final-db-snapshot-identifier last --db-instance-identifier 'NAME'", "NAME", "<instance>"},
 	{"aws rds delete-db-instance --db-instance-identifier orders --final-db-snapshot-identifier='NAME'", "NAME", "<snapshot>"},
+	{"aws ec2 delete-volume --volume-id 'NAME'", "NAME", "<volume-id>"},
+	{"aws ec2 delete-snapshot --snapshot-id='NAME'", "NAME", "<snapshot-id>"},
+	{"aws ec2 deregister-image --image-id 'NAME'", "NAME", "<image-id>"},
+	{"aws ec2 deregister-image --delete-associated-snapshots --image-id='NAME'", "NAME", "<image-id>"},
 	{"aws organizations close-account --account-id 'NAME'", "NAME", "<account-id>"},
 	{"aws logs delete-log-group --log-group-name 'NAME'", "NAME", ""},
 	{"docker volume rm 'NAME'", "NAME", ""},

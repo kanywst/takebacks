@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -229,6 +230,167 @@ func TestExpectedAnswersForEC2(t *testing.T) {
 	expected{"aws ec2 terminate-instances --instance-ids i-1", "2h", 4, isDocumented, rows}.check(t)
 }
 
+const (
+	deleteVolume   = "aws ec2 delete-volume --volume-id vol-1"
+	deleteSnapshot = "aws ec2 delete-snapshot --snapshot-id snap-1"
+	deregister     = "aws ec2 deregister-image --image-id ami-1"
+	withSnapshots  = deregister + " --delete-associated-snapshots"
+
+	aRuleWorks = `note: a rule works only if "Status" is "available" in this. With "ResourceTags", it covers only what has one of these tags. It never covers what has one of the "ExcludeResourceTags": | aws rbin get-rule --identifier <rule-id>`
+	noRight    = "note: by default, users have no right to see or restore what is in the Recycle Bin"
+	stillToGo  = `with a "RecycleBinExitTime" that is still to come? | aws ec2 list-`
+	exactEnd   = `note: "RecycleBinExitTime" in this is the exact end`
+	fromEBS    = "note: only an image that is made of EBS snapshots can be restored"
+	ofService  = "that another AWS service made may no longer be managed by it after the undo"
+	sharedOne  = "note: if it is shared with other accounts, they cannot use it until it is restored"
+)
+
+// recycled is a thing that a rule of the Recycle Bin can keep.
+type recycled struct {
+	command, first string
+	before         []string // the checks before the run
+	lost           string
+	notCovered     string // what follows the loss when no rule covered it
+	after, undo    []string
+	notes          []string
+}
+
+func (r recycled) rows(ranGiven bool, place string) []string {
+	rows := []string{"lost: " + r.lost + r.notCovered}
+	if !ranGiven {
+		for _, check := range r.before {
+			rows = append(rows, check+place)
+		}
+	}
+	for _, line := range slices.Concat(r.after, r.undo) {
+		rows = append(rows, line+place)
+	}
+	if !ranGiven {
+		rows = append(rows, aRuleWorks+place)
+	}
+	for _, note := range r.notes {
+		if strings.Contains(note, " | ") {
+			note += place
+		}
+		rows = append(rows, note)
+	}
+	return append(rows, notOnARealAccount)
+}
+
+func recycledVolume() recycled {
+	return recycled{
+		command: deleteVolume, first: "IF a Recycle Bin rule covered the volume, until at least ",
+		before: []string{"before: is there a rule that covers this volume? | aws rbin list-rules --resource-type EBS_VOLUME"},
+		lost:   "the volume and its data", notCovered: ", if no Recycle Bin rule covered it",
+		after: []string{"after: is the volume in the list, " + stillToGo + "volumes-in-recycle-bin"},
+		undo:  []string{"undo: | aws ec2 restore-volume-from-recycle-bin --volume-id vol-1"},
+		notes: []string{
+			exactEnd + ": | aws ec2 list-volumes-in-recycle-bin",
+			noRight,
+			"note: a volume of a managed instance is never kept in the Recycle Bin",
+		},
+	}
+}
+
+func recycledSnapshot() recycled {
+	return recycled{
+		command: deleteSnapshot, first: "IF a Recycle Bin rule covered the snapshot, until at least ",
+		before: []string{"before: is there a rule that covers this snapshot? | aws rbin list-rules --resource-type EBS_SNAPSHOT"},
+		lost:   "the snapshot", notCovered: ", if no Recycle Bin rule covered it",
+		after: []string{"after: is the snapshot in the list, " + stillToGo + "snapshots-in-recycle-bin"},
+		undo:  []string{"undo: | aws ec2 restore-snapshot-from-recycle-bin --snapshot-id snap-1"},
+		notes: []string{
+			exactEnd + ": | aws ec2 list-snapshots-in-recycle-bin",
+			noRight,
+			"note: fast snapshot restore can stay off after the undo",
+			"note: a snapshot " + ofService,
+			"note: an archived snapshot has to be restored from the archive tier as well",
+			sharedOne,
+		},
+	}
+}
+
+func recycledImage() recycled {
+	return recycled{
+		command: deregister, first: "IF a Recycle Bin rule covered the image, until at least ",
+		before: []string{"before: is there a rule that covers this image? | aws rbin list-rules --resource-type EC2_IMAGE"},
+		lost:   "the image", notCovered: ", if no Recycle Bin rule covered it",
+		after: []string{"after: is the image in the list, " + stillToGo + "images-in-recycle-bin"},
+		undo:  []string{"undo: | aws ec2 restore-image-from-recycle-bin --image-id ami-1"},
+		notes: []string{
+			exactEnd + ", unless a snapshot of the image goes earlier: | aws ec2 list-images-in-recycle-bin",
+			noRight, fromEBS,
+			"note: the command does not delete the snapshots of the image. If one of them is deleted, restore it before the image. If it is gone for good, the image cannot be restored",
+			"note: an image " + ofService,
+			sharedOne,
+		},
+	}
+}
+
+func recycledWithSnapshots() recycled {
+	image, snapshot := recycledImage(), recycledSnapshot()
+	image.command, image.first = withSnapshots, "IF Recycle Bin rules covered the image and its snapshots, until at least "
+	image.before = append(image.before, "before: is there a rule that covers its snapshots? | aws rbin list-rules --resource-type EBS_SNAPSHOT")
+	image.lost, image.notCovered = "the image and its snapshots", ", if Recycle Bin rules did not cover both"
+	image.after = append(image.after, "after: are the snapshots that went with it in the list, "+stillToGo+"snapshots-in-recycle-bin")
+	image.undo = []string{"undo: | aws ec2 restore-snapshot-from-recycle-bin --snapshot-id <snapshot-id>", image.undo[0]}
+	image.notes = slices.Concat(image.notes[:3], []string{
+		`note: restore every snapshot that went with the image, and only then the image. "DeleteSnapshotResults" in the output of the run has their IDs`,
+		"note: a snapshot that another image uses too is not deleted",
+		"note: once a snapshot is gone for good, the image cannot be restored. That can happen early, when the rule for snapshots keeps them for a shorter time",
+	}, image.notes[4:], snapshot.notes[2:3])
+	return image
+}
+
+func TestExpectedAnswersForTheRecycleBin(t *testing.T) {
+	for _, r := range []recycled{recycledVolume(), recycledSnapshot(), recycledImage(), recycledWithSnapshots()} {
+		for _, test := range []expected{
+			{r.command, "", 3, r.first + "1 day after you run it", r.rows(false, "")},
+			{r.command + placed, "", 3, r.first + "1 day after you run it", r.rows(false, placed)},
+			{r.command + placed, "2h", 3, r.first + "2026-12-27 03:10 +09:00 (22 hours left)", r.rows(true, placed)},
+		} {
+			test.check(t)
+		}
+	}
+	// Two opposite switches, in both orders.
+	const without = " --no-delete-associated-snapshots"
+	keeps, deletes := recycledImage(), recycledWithSnapshots()
+	expected{deregister + without, "", 3, keeps.first + "1 day after you run it", keeps.rows(false, "")}.check(t)
+	expected{withSnapshots + without, "", 3, deletes.first + "1 day after you run it", deletes.rows(false, "")}.check(t)
+	expected{
+		deregister + without + " --delete-associated-snapshots", "", 3, deletes.first + "1 day after you run it", deletes.rows(false, ""),
+	}.check(t)
+}
+
+// Only the first day is certain. After it, the period of the rule decides, which
+// has at most 7 days for a volume and 365 days for the others.
+func TestBothEndsOfTheRecycleBin(t *testing.T) {
+	const mayBeOver = "DON'T KNOW it may be over, or last until "
+	for _, test := range []struct {
+		recycled
+		lastDay  string // the day of the run whose longest period ends now
+		lastEnds string // the longest end of a run of a day ago
+	}{
+		{recycledVolume(), "2026-12-19", "2027-01-01"},
+		{recycledSnapshot(), "2025-12-26", "2027-12-25"},
+		{recycledImage(), "2025-12-26", "2027-12-25"},
+		{recycledWithSnapshots(), "2025-12-26", "2027-12-25"},
+	} {
+		stillPossible := append(slices.Clone(test.undo), notOnARealAccount)
+		over := []string{"lost: " + test.lost}
+		for _, moment := range []expected{
+			{test.command, "2026-12-25T05:10:01", 3, test.first + "2026-12-26 05:10 +09:00 (less than 1 minute left)", test.rows(true, "")},
+			{test.command, "2026-12-25T05:10:00", 5, mayBeOver + test.lastEnds + " 05:10 +09:00", stillPossible},
+			{test.command, "2026-12-25T05:09:59", 5, mayBeOver + test.lastEnds + " 05:09 +09:00", stillPossible},
+			{test.command, test.lastDay + "T05:10:01", 5, mayBeOver + "2026-12-26 05:10 +09:00", stillPossible},
+			{test.command, test.lastDay + "T05:10:00", 4, "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)", over},
+			{test.command, test.lastDay + "T05:09:59", 4, "NO the time to undo it ended 2026-12-26 05:09 +09:00 (just now)", over},
+		} {
+			moment.check(t)
+		}
+	}
+}
+
 func TestExpectedAnswersForCognitoAndOrganizations(t *testing.T) {
 	const (
 		deletePool   = "aws cognito-idp delete-user-pool --user-pool-id us-west-2_aaaaaaaaa"
@@ -316,6 +478,21 @@ func TestAWSCommandsWithoutAnAnswer(t *testing.T) {
 
 		"aws ec2 terminate-instances --instance-ids i-1 i-2":       `"i-2" is not expected after "aws ec2 terminate-instances --instance-i..."`,
 		"aws ec2 terminate-instances --instance-ids i-1 --dry-run": strings.Replace(notInRule, "%s", "--dry-run", 1) + `ec2 terminate-instances"`,
+
+		"aws ec2 delete-volume":                                  "the command needs --volume-id",
+		deleteVolume + " --dry-run":                              strings.Replace(notInRule, "%s", "--dry-run", 1) + `ec2 delete-volume"`,
+		deleteVolume + " --no-dry-run":                           strings.Replace(notInRule, "%s", "--no-dry-run", 1) + `ec2 delete-volume"`,
+		deleteVolume + " vol-2":                                  `"vol-2" is not expected after "` + deleteVolume + `"`,
+		deleteVolume + " --volume-id vol-2":                      "--volume-id is given twice",
+		"aws ec2 delete-snapshot --volume-id vol-1":              strings.Replace(notInRule, "%s", "--volume-id", 1) + `ec2 delete-snapshot"`,
+		deleteSnapshot + " --dry-run":                            strings.Replace(notInRule, "%s", "--dry-run", 1) + `ec2 delete-snapshot"`,
+		deleteSnapshot + " --generate-cli-skeleton":              strings.Replace(notInRule, "%s", "--generate-cli-skeleton", 1) + `ec2 delete-snapshot"`,
+		"sudo " + deleteSnapshot:                                 "sudo may make aws act on another account",
+		"aws ec2 deregister-image --delete-associated-snapshots": "the command needs --image-id",
+		deregister + " --dry-run":                                strings.Replace(notInRule, "%s", "--dry-run", 1) + `ec2 deregister-image"`,
+		withSnapshots + " --dry-run":                             strings.Replace(notInRule, "%s", "--dry-run", 1) + `ec2 deregister-image"`,
+		deregister + " --cli-input-json file://x":                strings.Replace(notInRule, "%s", "--cli-input-json", 1) + `ec2 deregister-image"`,
+		deregister + " $MORE":                                    "$MORE has no quotes and could add options",
 
 		"aws logs delete-log-stream --log-group-name a":   `no rule for "aws logs delete-log-stream"`,
 		"aws organizations close-account":                 "the command needs --account-id",

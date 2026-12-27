@@ -24,6 +24,9 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 	}{
 		{"aws cognito-idp delete-user-pool", "AWS", None, No},
 		{"aws dynamodb delete-table", "AWS", None, No},
+		{"aws ec2 delete-snapshot", "AWS", None, No},
+		{"aws ec2 delete-volume", "AWS", None, No},
+		{"aws ec2 deregister-image", "AWS", Exists, No},
 		{"aws ec2 terminate-instances", "AWS", None, No},
 		{"aws kms schedule-key-deletion", "AWS", ShorterPeriod, No},
 		{"aws logs delete-log-group", "AWS", None, No},

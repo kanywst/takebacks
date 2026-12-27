@@ -7,6 +7,9 @@ func Shipped() Catalogue {
 	return New(
 		awsCognitoDeleteUserPool(),
 		awsDynamoDBDeleteTable(),
+		awsEC2DeleteSnapshot(),
+		awsEC2DeleteVolume(),
+		awsEC2DeregisterImage(),
 		awsEC2TerminateInstances(),
 		awsKMSScheduleKeyDeletion(),
 		awsLogsDeleteLogGroup(),

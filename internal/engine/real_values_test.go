@@ -114,6 +114,21 @@ func openCalls() []openCall {
 		aws("aws dynamodb delete-table", "--table-name", "orders", realValue{"a name", "arn:aws:dynamodb:eu:1:table/orders", ValueNotAccepted}),
 		aws("aws ec2 terminate-instances", "--instance-ids", "i-1",
 			realValue{"a name", "i-1 --force --no-force", ""}, realValue{"a name", "i-1 --skip-os-shutdown --no-skip-os-shutdown", ""}),
+		aws("aws ec2 delete-volume", "--volume-id", "vol-1"),
+		aws("aws ec2 delete-snapshot", "--snapshot-id", "snap-1"),
+		{"shipped", "aws ec2 deregister-image", "aws ec2 deregister-image --image-id VALUE", quoted, []realValue{
+			{"the image alone", "ami-1", ""}, {"the image alone", "''", Incomplete},
+		}},
+		{"shipped", "aws ec2 deregister-image", "aws ec2 deregister-image --image-id VALUE", []string{"$X", `"$@"`, "*", "{a,b}"}, []realValue{
+			{"the image alone", "ami-1", ""}, {"the image alone", "", Incomplete}, {"the image alone", "ami-1 ami-2", UnexpectedWord},
+			{"the image alone", "ami-1 --no-delete-associated-snapshots", ""}, {"the image and its snapshots", "ami-1 --delete-associated-snapshots", ""},
+			{"the image and its snapshots", "ami-1 --delete-associated-snapshots --no-delete-associated-snapshots", ""},
+			{"the image alone", "ami-1 --region x --output json", ""}, {"the image alone", "ami-1 --profile x --color on --debug --no-cli-pager", ""},
+			{"the image alone", "ami-1 --endpoint-url https://x", PlaceOption}, {"the image alone", "ami-1 --image-id b", RepeatedOption},
+		}},
+		{"shipped", "aws ec2 deregister-image", "aws ec2 deregister-image --delete-associated-snapshots --image-id VALUE", quoted, []realValue{
+			{"the image and its snapshots", "ami-1", ""}, {"the image and its snapshots", "''", Incomplete},
+		}},
 		aws("aws cognito-idp delete-user-pool", "--user-pool-id", "eu-west-1_a"),
 		aws("aws logs delete-log-group", "--log-group-name", "/aws/lambda/x"),
 		aws("aws organizations close-account", "--account-id", "123456789012"),

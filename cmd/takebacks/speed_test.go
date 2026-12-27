@@ -52,6 +52,9 @@ var oneForEachName = []struct {
 }{
 	{"aws cognito-idp delete-user-pool", " --user-pool-id us-west-2_aaaaaaaaa", 3},
 	{"aws dynamodb delete-table", " --table-name orders", 3},
+	{"aws ec2 delete-snapshot", " --snapshot-id snap-1", 3},
+	{"aws ec2 delete-volume", " --volume-id vol-1", 3},
+	{"aws ec2 deregister-image", " --image-id ami-1 --delete-associated-snapshots", 3},
 	{"aws ec2 terminate-instances", " --instance-ids i-1234567890abcdef0", 4},
 	{"aws kms schedule-key-deletion", " --key-id 1234 --pending-window-in-days 7", 0},
 	{"aws logs delete-log-group", " --log-group-name /aws/lambda/x", 4},

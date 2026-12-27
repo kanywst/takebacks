@@ -29,6 +29,9 @@ var shippedCommands = []string{
 	"kubectl -n prod delete pvc data", "kubectl delete persistentvolumeclaim data", "kubectl delete persistentvolumeclaims data logs",
 	"helm uninstall web --keep-history -n prod",
 	"terraform state rm -lock=true aws_instance.web", "terraform destroy -auto-approve",
+	"gcloud projects delete my-project --quiet --account ci@example.com", "gcloud secrets delete projects/my-project/secrets/db --location europe-west1",
+	"az keyvault delete -n prod --subscription main", "az keyvault secret delete --vault-name prod --name db",
+	"az group delete -g web -f Microsoft.Compute/virtualMachines --yes",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,
@@ -46,6 +49,7 @@ var placeholders = []string{
 	"<release>", "<revision>", "<backup-file>", "<namespace>", "<context>", "<cluster>", "<kubeconfig>", "<server>", "<user>",
 	"<as>", "<as-group>", "<as-uid>", "<kube-context>", "<kube-apiserver>", "<kube-as-user>", "<kube-as-group>", "<kube-ca-file>",
 	"<kube-tls-server-name>",
+	"<project>", "<account>", "<impersonate-service-account>", "<configuration>", "<vault>", "<subscription>",
 	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
 }
 
@@ -172,6 +176,13 @@ var openCommands = []struct {
 	{rules.Shipped, "helm uninstall % --kube-context=% --keep-history --cascade %"},
 	{rules.Shipped, "terraform state rm % -var % %"},
 	{rules.Shipped, "terraform destroy -target % -lock=% %"},
+	{rules.Shipped, "gcloud projects delete % --configuration=% %"},
+	{rules.Shipped, "gcloud projects delete % --impersonate-service-account % --project %"},
+	{rules.Shipped, "gcloud secrets delete projects/%/secrets/% --location %"},
+	{rules.Shipped, "az keyvault delete -n % --subscription % %"},
+	{rules.Shipped, "az keyvault secret delete --vault-name % --name=% %"},
+	{rules.Shipped, "az keyvault secret delete --name % %"},
+	{rules.Shipped, "az group delete -g % -f % %"},
 	{demo.First, "demo delete %/% --mode %"},
 	{demo.First, "demo delete setup/% -m% --site %"},
 	{demo.First, "demo delete every thing %"},

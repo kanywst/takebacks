@@ -21,6 +21,14 @@ const (
 
 var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
 
+// secondNames are other names of a command. They do not count as rules.
+var secondNames = map[string]string{
+	"kubectl delete namespaces":             "kubectl delete namespace",
+	"kubectl delete ns":                     "kubectl delete namespace",
+	"kubectl delete persistentvolumeclaim":  "kubectl delete pvc",
+	"kubectl delete persistentvolumeclaims": "kubectl delete pvc",
+}
+
 func TestShippedHasExactlyTheseCommands(t *testing.T) {
 	first := []string{
 		"aws cognito-idp delete-user-pool",
@@ -34,8 +42,13 @@ func TestShippedHasExactlyTheseCommands(t *testing.T) {
 		"aws s3 rm",
 		"aws secretsmanager delete-secret",
 		"aws sqs purge-queue",
+		"az group delete",
+		"az keyvault delete",
+		"az keyvault secret delete",
 		"docker compose down",
 		"docker volume rm",
+		"gcloud projects delete",
+		"gcloud secrets delete",
 		"gh repo archive",
 		"gh repo delete",
 		"git branch",
@@ -51,15 +64,31 @@ func TestShippedHasExactlyTheseCommands(t *testing.T) {
 		"terraform destroy",
 		"terraform state rm",
 	}
-	second := []string{ // other names of the ones above
-		"kubectl delete namespaces",
-		"kubectl delete ns",
-		"kubectl delete persistentvolumeclaim",
-		"kubectl delete persistentvolumeclaims",
-	}
-	want := slices.Sorted(slices.Values(slices.Concat(first, second)))
+	want := slices.Sorted(slices.Values(slices.AppendSeq(first, maps.Keys(secondNames))))
 	if got := names(Shipped().All()); !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestShippedHasEnoughRulesAndEveryTool(t *testing.T) {
+	shipped := names(Shipped().All())
+	first := slices.DeleteFunc(slices.Clone(shipped), func(name string) bool { return secondNames[name] != "" })
+	if len(first) < 25 {
+		t.Errorf("there are only %d rules without the second names", len(first))
+	}
+	for second, name := range secondNames {
+		if !slices.Contains(shipped, second) || !slices.Contains(first, name) {
+			t.Errorf("%s and %s have to ship together", second, name)
+		}
+	}
+	tools := map[string]bool{}
+	for _, name := range first {
+		tool, _, _ := strings.Cut(name, " ")
+		tools[tool] = true
+	}
+	want := []string{"aws", "az", "docker", "gcloud", "gh", "git", "helm", "kubectl", "npm", "rm", "terraform"}
+	if got := slices.Sorted(maps.Keys(tools)); !slices.Equal(got, want) {
+		t.Errorf("the tools: got %q, want %q", got, want)
 	}
 }
 
@@ -133,11 +162,13 @@ func TestShippedQuotes(t *testing.T) {
 	maps.Copy(want, localQuotes)
 	maps.Copy(want, clusterQuotes)
 	maps.Copy(want, awsQuotes)
+	maps.Copy(want, cloudQuotes)
+	later := slices.Concat(aDayLater, awsLater, cloudLater)
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {
 			checkDate := checkDate
-			if slices.Contains(aDayLater, quote[1]) || slices.Contains(awsLater, quote[1]) {
+			if slices.Contains(later, quote[1]) {
 				checkDate.Day = 28
 			}
 			if !slices.ContainsFunc(got, func(use QuoteUse) bool {

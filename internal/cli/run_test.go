@@ -151,7 +151,7 @@ func columns(line string) int {
 }
 
 // shownTools are all tools that the rules have.
-var shownTools = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "demo"}
+var shownTools = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "az", "demo"}
 
 var startOfCommandOrLink = regexp.MustCompile(`^((` + strings.Join(shownTools, "|") + `) |https://)`)
 

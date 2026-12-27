@@ -20,7 +20,7 @@ type paster struct {
 }
 
 // standIns are all tools that the rules have.
-var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "demo", "erase"}
+var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "az", "demo", "erase"}
 
 func newPaster(t *testing.T) paster {
 	t.Helper()
@@ -148,6 +148,27 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 			[]string{"helm rollback my-web.1 <revision> --namespace prod", "helm history my-web.1 --namespace prod"},
 		},
 		{"terraform state rm module.a", []string{"terraform state pull", "terraform state push -force <backup-file>", "terraform state pull"}},
+		{
+			"gcloud projects delete my-project --account ci@example.com --configuration=work",
+			[]string{
+				"gcloud projects undelete my-project --account ci@example.com --configuration work",
+				"gcloud projects describe my-project --account ci@example.com --configuration work",
+			},
+		},
+		{
+			"az keyvault delete -n my-vault -g web --subscription main",
+			[]string{
+				"az keyvault show --name my-vault --subscription main", "az keyvault show-deleted --name my-vault --subscription main",
+				"az keyvault recover --name my-vault --subscription main", "az keyvault show-deleted --name my-vault --subscription main",
+			},
+		},
+		{
+			"az keyvault secret delete -n my-db --vault-name=my-vault",
+			[]string{
+				"az keyvault show --name my-vault", "az keyvault secret show-deleted --vault-name my-vault --name my-db",
+				"az keyvault secret recover --vault-name my-vault --name my-db", "az keyvault secret show-deleted --vault-name my-vault --name my-db",
+			},
+		},
 	} {
 		commands := commandsOf(onlyResult(t, askShipped(test.command, nil)))
 		if !slices.Equal(commands, test.want) {
@@ -209,6 +230,10 @@ var placeholderCalls = []string{
 	`kubectl -n "$N" delete persistentvolumeclaim INPUT-claim --as=INPUT-user`,
 	`kubectl delete persistentvolumeclaims INPUT-claim --kubeconfig "$K"`,
 	`helm uninstall "INPUT-$R" INPUT-release --keep-history --kube-context "$C" --namespace INPUT-namespace`,
+	`gcloud projects delete "$P" --account INPUT-account --configuration "$C" --project INPUT-project`,
+	`az keyvault delete --name "$V" --subscription INPUT-subscription`,
+	`az keyvault secret delete --vault-name "$V" --name INPUT-secret --subscription INPUT-subscription`,
+	`az keyvault secret delete --vault-name INPUT-vault --name "$S"`,
 	`demo -C "$DIR" delete week/INPUT-name --place INPUT-place`,
 	`demo drop "INPUT-$N"`,
 	"demo delete 'a;b/INPUT-name' --site INPUT-site",
@@ -375,6 +400,14 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"helm uninstall web --keep-history --kube-context 'NAME'", "NAME", "<kube-context>"},
 	{"terraform state rm 'NAME'", "NAME", ""},
 	{"terraform destroy -target='NAME'", "NAME", ""},
+	{"gcloud projects delete 'NAME'", "NAME", "<project>"},
+	{"gcloud projects delete my-project --impersonate-service-account 'NAME'", "NAME", "<impersonate-service-account>"},
+	{"gcloud secrets delete 'NAME'", "NAME", ""},
+	{"az keyvault delete --name 'NAME'", "NAME", "<vault>"},
+	{"az keyvault secret delete --vault-name 'NAME' --name db", "NAME", "<vault>"},
+	{"az keyvault secret delete --vault-name prod --name='NAME'", "NAME", "<secret>"},
+	{"az keyvault delete --name prod --subscription='NAME'", "NAME", "<subscription>"},
+	{"az group delete --name 'NAME'", "NAME", ""},
 }
 
 func TestHostileNamesNeverGetIntoACommand(t *testing.T) {

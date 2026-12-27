@@ -38,6 +38,10 @@ var readers = []struct {
 	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual", "--snapshot-type awsbackup"}},
 	{"aws ec2 list-volumes-in-recycle-bin", []string{""}},
 	{"aws organizations describe-account --account-id", []string{""}},
+	{"gcloud projects describe", []string{""}},
+	{"az keyvault show --name", []string{""}},
+	{"az keyvault show-deleted --name", []string{""}},
+	{"az keyvault secret show-deleted --vault-name", []string{"--name"}},
 }
 
 func onlyReads(command string) bool {
@@ -87,6 +91,8 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"aws s3api delete-object --bucket <bucket>": false, "aws s3api list-object-versions --bucket <bucket>": false,
 		"aws rds describe-db-snapshots --db-snapshot-identifier <snapshot>": true, "aws secretsmanager get-secret-value --secret-id <secret>": false,
 		"aws rds delete-db-instance-automated-backup --dbi-resource-id <resource-id>": false, "aws rds describe-db-snapshots": false,
+		"az keyvault show-deleted --name <vault>": true, "az keyvault purge --name <vault>": false, "az keyvault recover --name <vault>": false,
+		"az keyvault secret show --vault-name <vault> --name <secret>": false, "gcloud projects delete <project>": false,
 	} {
 		if onlyReads(command) != want {
 			t.Errorf("%s: got %v", command, !want)

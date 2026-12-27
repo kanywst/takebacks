@@ -512,18 +512,92 @@ The last two were read on 2026-12-28.
 <https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects>
 
 > During this period, project owners can restore the project.
+>
+> Project owners can restore a deleted project within the 30-day recovery period that begins when the project is shut down.
+>
+> This action immediately moves the project into a 30-day recovery period, after which the project and all associated data are permanently deleted.
+>
+> After 30 days, the project and all its resources are permanently deleted and can't be recovered.
+>
+> You can recover most resources if you restore a project within the 30-day period.
+>
+> While most resources are recoverable within the 30-day window, some services—such as Cloud Storage and Pub/Sub—might delete resources much sooner.
+>
+> These might not be fully recoverable even if the project is restored.
+>
+> To restore a project, you must have the resourcemanager.projects.undelete permission on the project.
+>
+> If you have active CUDs in a project, deleting the project can lead to unexpected billing issues or cancellation of the discounts.
+
+After the undo, on the same page:
+
+> You must manually link the project to a Cloud Billing account.
+>
+> You might need to wait a few hours before you can successfully link a recently restored project to a billing account.
+>
+> It can take up to 36 hours for all services within a restored project to become fully functional.
+>
+> In particular, OAuth clients may take 1 to 3 days to be fully operational after a project is restored.
+>
+> Some services might need to be restarted manually.
+>
+> The output displays the lifecycleState and other project details, as shown in the following example:
+
+A bucket can go at once:
+
+<https://docs.cloud.google.com/storage/docs/soft-delete>
+
+> Buckets that don't have soft delete enabled might be deleted immediately when a project is deleted, and might not be restorable.
+>
+> If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter.
+
+The undo, and what shows the state:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/projects/undelete>
+
+> `gcloud projects undelete PROJECT_ID_OR_NUMBER [GCLOUD_WIDE_FLAG …]`
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/projects/describe>
+
+> `gcloud projects describe PROJECT_ID_OR_NUMBER [GCLOUD_WIDE_FLAG …]`
+
+The sentences about most resources, the permission, the discounts, the few hours and the OAuth clients were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### gcloud iam service-accounts delete
 
 <https://docs.cloud.google.com/iam/docs/service-accounts-delete-undelete>
 
 > After 30 days, IAM permanently removes the service account.
+>
+> There is no existing service account with the same name as the deleted service account.
+
+The second is a condition for the undo. The undo is no longer only in beta:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/undelete>
+
+> `gcloud iam service-accounts undelete ACCOUNT_ID [GCLOUD_WIDE_FLAG …]`
+>
+> The deleted service account's unique ID must be provided when using the undelete command.
+
+All but the first were read on 2026-12-27.
 
 ### gcloud storage rm
 
 <https://docs.cloud.google.com/storage/docs/soft-delete>
 
 > The default retention duration is 7 days and you can customize the retention duration between 3 days and 90 days.
+>
+> To disable soft delete, you set the retention duration to 0.
+
+So only 3 days are certain, and only when soft delete is on. With Object Versioning on, the undo is another one, a copy of the noncurrent version:
+
+<https://docs.cloud.google.com/storage/docs/object-versioning>
+
+> Cloud Storage retains a noncurrent object version each time you replace or delete a live object version, as long as you don't specify the generation number of the live version.
+>
+> Even with Object Versioning disabled, you can make a copy of one of the existing noncurrent versions, which effectively restores the version.
+
+All but the first were read on 2026-12-27.
 
 ### gcloud kms keys versions destroy
 
@@ -531,17 +605,59 @@ The last two were read on 2026-12-28.
 
 > The default scheduled for destruction duration is 30 days.
 
+That is only the default. The shortest duration is in another place:
+
+<https://docs.cloud.google.com/kms/docs/key-states>
+
+> The minimum duration is 24 hours for all keys, except for import-only keys which have a minimum duration of 0.
+
+The page of the command names 24 hours for every key:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/destroy>
+
+> Schedules the given version for destruction in 24 hours.
+
+The last two were read on 2026-12-27.
+
 ### gcloud secrets delete
 
 <https://docs.cloud.google.com/sdk/gcloud/reference/secrets/delete>
 
 > This action is irreversible.
 
+<https://docs.cloud.google.com/secret-manager/docs/secret-backup-and-restore-overview>
+
+> Deleting a secret is permanent: Secret Manager removes the secret, all of its versions, and its metadata, and you can't undo the deletion.
+>
+> With a backup, you can restore the secret, including the payloads of all versions that were enabled or disabled when you created the backup.
+>
+> Restoring a backup creates a new secret and doesn't change the source secret.
+>
+> By default, secret backups expire after 180 days.
+>
+> A restored secret doesn't keep the Identity and Access Management (IAM) policy, rotation schedule, expiration settings, or Pub/Sub notification topics of the source secret.
+
+Such a backup has to be made before. The two sentences about the new secret and the 180 days were read on 2026-12-28, the others after the first on 2026-12-27.
+
 ### gcloud sql instances delete
 
 <https://docs.cloud.google.com/sql/docs/mysql/delete-instance>
 
 > Because deletion permanently erases instance data and backups, you can take a final backup or export data to Cloud Storage beforehand to preserve your information.
+>
+> If you delete an instance accidentally without taking a final backup, then you can request to recover the instance by contacting Cloud Customer Care within 4 days from the time that the instance is deleted.
+>
+> If the instance can be recovered, then the instance configuration, including IP addresses used before the deletion, are restored.
+
+Another page says that there is no way back without a final backup, so that request is only a chance:
+
+<https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/backups>
+
+> If you delete an instance without taking a final backup of the data, then no data recovery is possible.
+>
+> By default, Cloud SQL retains the final backup for 30 days.
+
+All but the first were read on 2026-12-27.
 
 ### bq rm
 
@@ -556,12 +672,110 @@ The last two were read on 2026-12-28.
 <https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview>
 
 > Once a secret, key, certificate, or key vault is deleted, it remains recoverable for a configurable period of 7 to 90 calendar days.
+>
+> If no configuration is specified, the default recovery period is set to 90 days to provide users with sufficient time to notice an accidental secret deletion and respond.
+>
+> When creating a new key vault, soft-delete is on by default. Once soft-delete is enabled on a key vault, it can't be disabled.
+>
+> If a key vault does not have soft-delete protection enabled, deleting a key deletes it permanently.
+>
+> Unless a key vault or key vault object is recovered, at the end of the retention interval the service performs a purge of the soft-deleted key vault or key vault object and its content.
+
+A purge ends it early, on the same page:
+
+> Purge protection is an optional Key Vault behavior and is not enabled by default.
+>
+> When purge protection is on, a vault or an object in the deleted state can't be purged until the retention period passes.
+>
+> In general, only the subscription owner or a user with the "Key Vault Purge Operator" Azure RBAC role can purge a key vault.
+>
+> The POST operation triggers the immediate and irrecoverable deletion of that vault.
+>
+> Second, a user must purge the object in the soft-deleted state.
+
+What does not come back, and who can bring back the rest, on the same page:
+
+> When a Key Vault is soft-deleted, services that are integrated with the Key Vault are deleted.
+>
+> Recovering a soft-deleted Key Vault does not restore these services.
+>
+> For example: Azure RBAC roles assignments and Event Grid subscriptions.
+>
+> When a key vault object, such as a key, is deleted, the service places the object in a deleted state, making it inaccessible to any retrieval operations.
+>
+> Only a specifically privileged user can restore a key vault or key vault object by issuing a recover command on the corresponding proxy resource.
+>
+> Only users with special permissions can list deleted vaults.
+
+<https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery>
+
+> When soft-delete is enabled on your key vault (which is now the default), this command moves the secret to a soft-deleted state rather than permanently deleting it.
+
+The undo and the checks:
+
+<https://learn.microsoft.com/en-us/cli/azure/keyvault?view=azure-cli-latest>
+
+> `az keyvault recover [--acquire-policy-token] [--change-reference] [--hsm-name] [--location] [--name] [--no-wait] [--resource-group]`
+>
+> `az keyvault show [--hsm-name] [--name] [--resource-group]`
+>
+> `az keyvault show-deleted [--acquire-policy-token] [--change-reference] [--hsm-name] [--location] [--name]`
+>
+> Show details of a deleted Vault or HSM.
+
+<https://learn.microsoft.com/en-us/cli/azure/keyvault/secret?view=azure-cli-latest>
+
+> `az keyvault secret recover [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]`
+>
+> `az keyvault secret show-deleted [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]`
+>
+> The Get Deleted Secret operation returns the specified deleted secret along with its attributes.
+>
+> Delete all versions of a secret.
+>
+> Recovers the deleted secret to the latest version.
+
+The last one does not say whether older versions come back too.
+
+<https://learn.microsoft.com/en-us/rest/api/keyvault/keyvault/vaults/get?view=rest-keyvault-keyvault-2024-11-01>
+
+> Property to specify whether the 'soft delete' functionality is enabled for this key vault.
+>
+> `softDelete data retention days. It accepts >=7 and <=90.`
+>
+> Setting this property to true activates protection against purge for this vault and its content - only the Key Vault service may initiate a hard, irrecoverable deletion.
+
+<https://learn.microsoft.com/en-us/rest/api/keyvault/keyvault/vaults/get-deleted?view=rest-keyvault-keyvault-2024-11-01>
+
+> The scheduled purged date.
+
+<https://learn.microsoft.com/en-us/rest/api/keyvault/secrets/get-deleted-secret/get-deleted-secret?view=rest-keyvault-secrets-2025-07-01>
+
+> The time when the secret is scheduled to be purged, in UTC
+>
+> This level guarantees the recoverability of the deleted entity during the retention interval, unless a Purge operation is requested, or the subscription is cancelled.
+
+All but the first were read on 2026-12-27 or 2026-12-28. The rules have the date of each.
 
 ### az group delete
 
 <https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/delete-resource-group>
 
 > Resource group deletion is irreversible.
+>
+> No, you can't recover a deleted resource group.
+>
+> However, you might be able to restore some recently deleted resources.
+>
+> When you delete a resource group, Resource Manager determines the order to delete resources.
+>
+> All the child (nested) resources are deleted.
+>
+> Request that the support engineer check if the resources can be restored.
+>
+> Recovery of deleted resources isn't possible under all circumstances.
+
+The sentences about nested resources and the support engineer were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### az ad app delete
 
@@ -1025,7 +1239,7 @@ Each command was found on the linked page on 2026-12-26. Those for `git reset --
 | `aws ec2 delete-snapshot` | `aws ec2 restore-snapshot-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-snapshot-from-recycle-bin.html) |
 | `aws ec2 deregister-image` | `aws ec2 restore-image-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-image-from-recycle-bin.html) |
 | `gcloud projects delete` | `gcloud projects undelete` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/projects/undelete) |
-| `gcloud iam service-accounts delete` | `gcloud beta iam service-accounts undelete` | [docs](https://docs.cloud.google.com/iam/docs/service-accounts-delete-undelete) |
+| `gcloud iam service-accounts delete` | `gcloud iam service-accounts undelete` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/undelete) |
 | `gcloud storage rm` | `gcloud storage restore` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-deleted-objects) |
 | `gcloud storage rm` | `gcloud storage buckets describe` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-delete) |
 | `gcloud kms keys versions destroy` | `gcloud kms keys versions restore` | [docs](https://docs.cloud.google.com/kms/docs/destroy-restore) |

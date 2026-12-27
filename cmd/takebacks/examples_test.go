@@ -1,0 +1,71 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/kanywst/takebacks/internal/present/presenttest"
+)
+
+// examples are those of the design, with the exit code that a script sees. A
+// part of the input is cut at 40 columns.
+var examples = []struct {
+	command, first string
+	code           int
+}{
+	{"git -C ../site reset --hard HEAD~3", "IF you had no uncommitted changes", 3},
+	{"git reset HEAD~3", `DON'T KNOW the rule does not cover "HEAD~3"`, 5},
+	{"git branch -D topic", "IF git has not cleaned up its commits yet", 3},
+	{"git branch topic", `DON'T KNOW the rule does not cover "topic"`, 5},
+	{"git clean -fdx", "NO way back is mentioned in the documentation", 4},
+	{"git clean -nfd", `DON'T KNOW the rule does not cover "git clean"`, 5},
+	{"rm -rf build", "NO dependable way back, only a chance to recover some of it", 4},
+	{"rm -r -f build", "NO dependable way back, only a chance to recover some of it", 4},
+	{`rm -rf "$DIR"`, "NO dependable way back, only a chance to recover some of it", 4},
+	{"gh repo delete octo/demo --yes", "IF it was not part of a fork network that still has repositories, until 90 days after you run it", 3},
+	{"gh repo delete ghe.example.com/octo/demo", `DON'T KNOW "ghe.example.com/octo/demo" is not the kind of name this command needs`, 5},
+	{"docker compose down", `DON'T KNOW the rule does not cover "docker compose down"`, 5},
+	{"helm uninstall web", "NO the documentation says it cannot be undone", 4},
+	{
+		"helm uninstall web --keep-history",
+		"IF you can do without everything in the removed resources that did not come from the chart, such as data in volumes and custom objects", 3,
+	},
+	{"terraform state rm aws_instance.web", "IF you have the backup file and nothing has changed the state since", 3},
+	{"terraform -chdir=prod state rm aws_instance.web", "DON'T KNOW -chdir may lead to another place", 5},
+	{"aws secretsmanager delete-secret --secret-id db --recovery-window-in-days 7", "UNTIL 7 days after you run it", 0},
+	{"aws secretsmanager delete-secret --secret-id db --recovery-window-in-days $DAYS", "DON'T KNOW $DAYS has no quotes and could add options", 5},
+	{"aws rds delete-db-instance --db-instance-identifier $DB", "DON'T KNOW $DB has no quotes and could add options", 5},
+	{`aws rds delete-db-instance --db-instance-identifier "$DB"`, `DON'T KNOW the rule does not cover "$DB"`, 5},
+	{"aws rds delete-db-instance --db-instance-identifier orders", `DON'T KNOW the rule does not cover "orders"`, 5},
+	{
+		"aws rds delete-db-instance --db-instance-identifier orders --skip-final-snapshot",
+		"NO dependable way back, only a chance to recover some of it", 4,
+	},
+	{"aws ec2 terminate-instances --instance-ids i-1 i-2", `DON'T KNOW "i-2" is not expected after "aws ec2 terminate-instances --instance-i..."`, 5},
+	{
+		"aws dynamodb delete-table --table-name arn:aws:dynamodb:eu-west-1:123456789012:table/orders",
+		`DON'T KNOW "arn:aws:dynamodb:eu-west-1:123456789012:..." is not the kind of name this command needs`, 5,
+	},
+	{"gcloud projects delete my-project", "IF you can do without some of its data, until 30 days after you run it", 3},
+	{"az keyvault delete --name prod", "IF soft-delete was on for the vault, until at least 7 days after you run it", 3},
+}
+
+// answerLine gives the first line, which can go on in a second one.
+func answerLine(output string) string {
+	first, _, _ := strings.Cut(output, "\n\n")
+	return strings.ReplaceAll(strings.TrimSuffix(first, "\n"), "\n  ", " ")
+}
+
+func TestTheExamples(t *testing.T) {
+	for _, test := range examples {
+		r := run(t, command(test.command))
+		if r.code != test.code || answerLine(r.stdout) != test.first || r.stderr != "" {
+			t.Errorf("%s: got %d %q %q\nwant %d %q", test.command, r.code, answerLine(r.stdout), r.stderr, test.code, test.first)
+		}
+		asJSON := run(t, command(test.command, "--json"))
+		if asJSON.code != r.code || asJSON.stderr != "" {
+			t.Errorf("%s: with --json, got %d %q", test.command, asJSON.code, asJSON.stderr)
+		}
+		presenttest.CheckOutput(t, presenttest.Output{Command: test.command, Text: r.stdout, JSON: asJSON.stdout})
+	}
+}

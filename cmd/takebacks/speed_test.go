@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kanywst/takebacks/internal/rules"
 )
 
 const (
@@ -13,13 +15,17 @@ const (
 	limit    = 200 * time.Millisecond
 )
 
-// judge needs 100 times, of which 95 have to be within the limit.
+// judge needs at least 100 times, of which 95 in 100 have to be within the limit.
 func judge(t *testing.T, what string, times []time.Duration) {
 	t.Helper()
+	if len(times) < 100 {
+		t.Fatalf("%s: there are only %d times", what, len(times))
+	}
 	slices.Sort(times)
-	t.Logf("%s: the middle one took %v, the slowest five %v", what, times[len(times)/2], times[len(times)-5:])
-	if len(times) != 100 || times[94] > limit {
-		t.Errorf("%s: 95 of 100 runs have to take %v or less, but number 95 took %v", what, limit, times[94])
+	needed := (len(times)*95 + 99) / 100 // rounded up
+	t.Logf("%s: %d runs, the middle one took %v, the slowest five %v", what, len(times), times[len(times)/2], times[len(times)-5:])
+	if times[needed-1] > limit {
+		t.Errorf("%s: %d of %d runs have to take %v or less, but number %d took %v", what, needed, len(times), limit, needed, times[needed-1])
 	}
 }
 
@@ -38,18 +44,80 @@ func timed(t *testing.T, input string, code int, arguments ...string) time.Durat
 	return took
 }
 
+// oneForEachName has a command for every name that the program knows, what may
+// follow the name, and the exit code.
+var oneForEachName = []struct {
+	name, rest string
+	code       int
+}{
+	{"aws cognito-idp delete-user-pool", " --user-pool-id us-west-2_aaaaaaaaa", 3},
+	{"aws dynamodb delete-table", " --table-name orders", 3},
+	{"aws ec2 terminate-instances", " --instance-ids i-1234567890abcdef0", 4},
+	{"aws kms schedule-key-deletion", " --key-id 1234 --pending-window-in-days 7", 0},
+	{"aws logs delete-log-group", " --log-group-name /aws/lambda/x", 4},
+	{"aws organizations close-account", " --account-id 123456789012", 3},
+	{"aws rds delete-db-instance", " --db-instance-identifier orders --final-db-snapshot-identifier last", 3},
+	{"aws s3 rb", " s3://my-bucket --force", 4},
+	{"aws s3 rm", " s3://my-bucket/report.csv", 3},
+	{"aws secretsmanager delete-secret", " --secret-id prod/db", 0},
+	{"aws sqs purge-queue", " --queue-url https://sqs.example/orders", 4},
+	{"az group delete", " --name web", 4},
+	{"az keyvault delete", " --name prod", 3},
+	{"az keyvault secret delete", " --vault-name prod --name db", 3},
+	{"docker compose down", " --volumes", 4},
+	{"docker volume rm", " pgdata", 4},
+	{"gcloud projects delete", " my-project", 3},
+	{"gcloud secrets delete", " db", 4},
+	{"gh repo archive", " octo/demo", 0},
+	{"gh repo delete", " octo/demo", 3},
+	{"git branch", " -D topic", 3},
+	{"git clean", " -fdx", 4},
+	{"git reset", " --hard HEAD~3", 3},
+	{"git stash clear", "", 4},
+	{"git stash drop", "", 4},
+	{"helm uninstall", " web --keep-history", 3},
+	{"kubectl delete namespace", " web", 4},
+	{"kubectl delete namespaces", " web", 4},
+	{"kubectl delete ns", " web", 4},
+	{"kubectl delete pvc", " data", 3},
+	{"kubectl delete persistentvolumeclaim", " data", 3},
+	{"kubectl delete persistentvolumeclaims", " data", 3},
+	{"npm unpublish", " octo-demo@1.0.0", 4},
+	{"rm", " -rf build", 4},
+	{"terraform destroy", "", 4},
+	{"terraform state rm", " aws_instance.web", 3},
+}
+
+func TestEveryNameHasACommandForTheSpeedTest(t *testing.T) {
+	var got, want []string
+	for _, test := range oneForEachName {
+		got = append(got, test.name)
+		if r := run(t, command(test.name+test.rest)); r.code != test.code {
+			t.Errorf("%s: got exit code %d, want %d", test.name+test.rest, r.code, test.code)
+		}
+	}
+	for _, rule := range rules.Shipped().All() {
+		want = append(want, rule.CommandName)
+	}
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 func TestSpeedOfAnswers(t *testing.T) {
 	if os.Getenv("TAKEBACKS_RUNNER_TESTS") == "" {
 		t.Skip("it measures time, and runs only when TAKEBACKS_RUNNER_TESTS is set")
 	}
 	for what, options := range forms {
 		var times []time.Duration
-		for range 20 {
-			for _, test := range demo[:5] {
-				times = append(times, timed(t, "", test.code, append([]string{test.command}, options...)...))
+		for range 5 {
+			for _, test := range oneForEachName {
+				times = append(times, timed(t, "", test.code, append([]string{test.name + test.rest}, options...)...))
 			}
 		}
-		judge(t, "the five commands "+what, times)
+		judge(t, "a command for each name "+what, times)
 	}
 }
 

@@ -26,7 +26,7 @@ func gitWithPlace(place string, rows ...string) []string {
 func resetRows(ranGiven bool, usual string) []string {
 	rows := []string{"lost: uncommitted changes, and any untracked or ignored files it overwrote"}
 	if !ranGiven {
-		rows = append(rows, "before: does this print nothing? it does not show ignored files | git status --short --untracked-files=all --ignore-submodules=none")
+		rows = append(rows, "before: does this print nothing? it does not show ignored files, or files marked with assume-unchanged | git status --short --untracked-files=all --ignore-submodules=none")
 	}
 	return append(
 		rows,
@@ -35,6 +35,7 @@ func resetRows(ranGiven bool, usual string) []string {
 		"undo: | git branch rescue <commit-from-the-reflog>",
 		"note: "+usual+" Settings can make that shorter. No output from this one means the default: | git config --get gc.reflogExpireUnreachable",
 		"note: this setting can make it shorter too. No output means its default of 90 days: | git config --get gc.reflogExpire",
+		"note: a setting for some refs only is not shown by these two commands",
 		"note: the days count from the age of each entry in the reflog, not from the reset. When the last commit is old, it can be gone right after the reset",
 		"note: right after the reset, ORIG_HEAD names the old commit too",
 		"note: an ignored file that is in the way is overwritten too",
@@ -75,6 +76,7 @@ func branchRows(reflog, commits string, undo ...string) []string {
 	return append(
 		rows,
 		"note: the deletion prints the last commit, unless it has --quiet",
+		"note: in a trial, the upstream and the description of the branch did not come back",
 		"note: if the branch was checked out in this folder, this shows the commit as well: | git reflog",
 		"note: this shows how long git keeps such commits. No output means its default of 2 weeks, counted from the age of the commit: | git config --get gc.pruneExpire",
 		triedToday,

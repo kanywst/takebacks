@@ -267,8 +267,10 @@ Read on 2026-12-27.
 > git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.
 >
 > git reflog expire removes reflog entries older than this time; defaults to 90 days.
+>
+> `the setting applies only to the refs that match the <pattern>.`
 
-Both count from the age of the entry, not from the reset. The first is the setting `gc.reflogExpireUnreachable`, the second is `gc.reflogExpire`.
+The first two count from the age of the entry, not from the reset. The first is the setting `gc.reflogExpireUnreachable`, the second is `gc.reflogExpire`. The third is about settings such as `gc.<pattern>.reflogExpire`.
 
 <https://git-scm.com/docs/git-reset>
 
@@ -292,7 +294,7 @@ Both count from the age of the entry, not from the reset. The first is the setti
 
 > It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.
 
-The two quotes about submodules, the one about 90 days and the one about ORIG_HEAD were read on 2026-12-28, the others after the first on 2026-12-27.
+The two quotes about submodules, the one about 90 days, the one about patterns and the one about ORIG_HEAD were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### git branch -D
 
@@ -345,6 +347,12 @@ This one was read on 2026-12-28.
 > none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5].
 
 The last three are about `--untracked-files=all` and `--ignore-submodules=none`, and were read on 2026-12-28.
+
+<https://git-scm.com/docs/git-update-index>
+
+> it makes Git to omit any checking and assume it has not changed.
+
+This is about the mark "assume unchanged", which hides a change from `git status`. Read on 2026-12-28.
 
 <https://git-scm.com/docs/git-config>
 

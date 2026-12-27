@@ -56,6 +56,10 @@ func gitReset() Rule {
 						)},
 					},
 					{Kind: WayBackClaim, SourceHeading: "another setting for the days", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
+					{
+						Kind: WayBackClaim, SourceHeading: "a setting for some refs only", AppliesWhen: Always,
+						Evidence: []Evidence{onDecember28(gitManual+"git-gc", "the setting applies only to the refs that match the <pattern>.")},
+					},
 					{Kind: WayBackClaim, SourceHeading: "the days count from the age of the entry", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
 					{
 						Kind: WayBackClaim, SourceHeading: "another name for the old commit", AppliesWhen: Always,
@@ -68,6 +72,10 @@ func gitReset() Rule {
 							onDecember28(status, "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."),
 							onDecember28(status, "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."),
 						},
+					},
+					{
+						Kind: WayBackClaim, SourceHeading: "a mark can hide changes from the check", AppliesWhen: Always,
+						Evidence: []Evidence{onDecember28(gitManual+"git-update-index", "it makes Git to omit any checking and assume it has not changed.")},
 					},
 					{
 						Kind: Loss, Wording: "uncommitted changes, and any untracked or ignored files it overwrote",
@@ -97,7 +105,7 @@ func gitReset() Rule {
 				},
 				Checks: []Check{
 					{
-						Text: "does this print nothing? it does not show ignored files", Moment: BeforeRun,
+						Text: "does this print nothing? it does not show ignored files, or files marked with assume-unchanged", Moment: BeforeRun,
 						// Settings can hide untracked files and submodules from the short form.
 						Command: readingGit("git status --short --untracked-files=all --ignore-submodules=none",
 							onDecember27(status, "git status [<options>]"),
@@ -113,6 +121,7 @@ func gitReset() Rule {
 						Text:    "this setting can make it shorter too. No output means its default of 90 days:",
 						Command: gitSetting("gc.reflogExpire"), ShownWhen: NoteAlways,
 					},
+					{Text: "a setting for some refs only is not shown by these two commands", ShownWhen: NoteAlways},
 					{
 						Text:      "the days count from the age of each entry in the reflog, not from the reset. When the last commit is old, it can be gone right after the reset",
 						ShownWhen: NoteAlways,

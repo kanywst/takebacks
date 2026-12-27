@@ -33,11 +33,13 @@ var localQuotes = map[string][][3]string{
 		{"the undo", "It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.", gitBook + "Git-Internals-Maintenance-and-Data-Recovery"},
 		{"the old commits stay for a while", "git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.", gitDocs + "git-gc"},
 		{"another setting for the days", reflogExpire, gitDocs + "git-gc"},
+		{"a setting for some refs only", patternSetting, gitDocs + "git-gc"},
 		{"the days count from the age of the entry", reflogExpire, gitDocs + "git-gc"},
 		{"another name for the old commit", origHead, gitDocs + "git-reset"},
 		{"settings can hide changes from the check", eachUntracked, gitDocs + "git-status"},
 		{"settings can hide changes from the check", untrackedSetting, gitDocs + "git-status"},
 		{"settings can hide changes from the check", noneIgnored, gitDocs + "git-status"},
+		{"a mark can hide changes from the check", assumeUnchanged, gitDocs + "git-update-index"},
 		{"what is lost", "Running git reset --hard ORIG_HEAD will let you go back to where you were, but it will discard your local changes, which you do not want.", gitDocs + "git-reset"},
 		{"what is lost", "Overwrite all files and directories with the version from <commit>, and may overwrite untracked files.", gitDocs + "git-reset"},
 		{"a setting can reset submodules as well", submoduleSetting, gitDocs + "git-config"},
@@ -106,7 +108,7 @@ var localQuotes = map[string][][3]string{
 // aDayLater are the quotes that were looked up a day later than the others.
 var aDayLater = []string{
 	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
-	branchReflog, composeContainers, composeImages,
+	branchReflog, composeContainers, composeImages, patternSetting, assumeUnchanged,
 }
 
 const (
@@ -116,6 +118,8 @@ const (
 	untrackedSetting  = "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."
 	noneIgnored       = "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."
 	branchReflog      = "If the branch currently has a reflog then the reflog will also be deleted."
+	patternSetting    = "the setting applies only to the refs that match the <pattern>."
+	assumeUnchanged   = "it makes Git to omit any checking and assume it has not changed."
 	composeContainers = "Containers for services defined in the Compose file."
 	composeImages     = `Remove images used by services. "local" remove only images that don't have a custom tag`
 

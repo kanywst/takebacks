@@ -62,6 +62,7 @@ func gitBranch() Rule {
 		}},
 		Notes: []Note{
 			{Text: "the deletion prints the last commit, unless it has --quiet", ShownWhen: NoteAlways},
+			{Text: "in a trial, the upstream and the description of the branch did not come back", ShownWhen: NoteAlways},
 			{
 				Text:    "if the branch was checked out in this folder, this shows the commit as well:",
 				Command: gitReflog(), ShownWhen: NoteAlways,

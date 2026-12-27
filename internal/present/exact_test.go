@@ -252,6 +252,10 @@ func TestManyAndLongNames(t *testing.T) {
 	if want := "(never/" + long[:34] + "...)"; !strings.Contains(presenttest.FirstLine(got), want) {
 		t.Errorf("got\n%s", got)
 	}
+	got = ask(t, `aws kms schedule-key-deletion --key-id 1 --pending-window-in-days "${`+long+`}"`, notRan)
+	if want := "\n  note    ${" + long[:38] + "... is not known here. 7 days\n          is the shortest period AWS accepts.\n"; !strings.Contains(got, want) {
+		t.Errorf("got\n%s", got)
+	}
 	// The check of every output looks at the width of all these lines.
 	var names strings.Builder
 	for i := range 700 {

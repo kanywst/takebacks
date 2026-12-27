@@ -199,7 +199,7 @@ func (m matched) aboutOpenPeriod(outcomes []rules.Outcome, value text, reason Re
 		}
 	}
 	vendor := m.rule.VendorName
-	text := withoutQuotes(value.typed) + " is not known here. "
+	text := withoutQuotes(value.typed) + NotKnownHere
 	switch reason {
 	case MayBeOver:
 		shortest, _ := inUnits(allowed.Min, allowed.Unit)

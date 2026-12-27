@@ -17,6 +17,7 @@ const (
 	tryItNow    = "try it now, it may still work:"
 	pagesRead   = "pages read, none mentions a way back without a backup:"
 	alreadyRan  = "Already ran it? Add --ran 2h to see the time left."
+	notKnown    = " is not known here. " // the word in front of it is cut in the text
 	missingRule = "Report a missing rule: "
 	wrongRule   = "Report a wrong rule: "
 )
@@ -156,7 +157,7 @@ func (r *reader) single(line string) error {
 		r.facts = factsOf(r.object.Results[i])
 	}
 	result := r.object.Results[i]
-	own, ok := strings.CutPrefix(line, clean(names(result.Things))+":")
+	own, ok := strings.CutPrefix(line, clean(names(result.Things)+":"))
 	own = strings.TrimSpace(own)
 	if !ok || (i == 0) != (own == "") {
 		return fmt.Errorf("the line %q is not the heading of results[%d]", line, i)
@@ -238,7 +239,7 @@ func (r *reader) end() error {
 	differs := func(line string) bool {
 		return slices.ContainsFunc(r.lines[1:], func(other string) bool { return other != line })
 	}
-	without, hasNames := strings.CutSuffix(first, " ("+clean(names(r.object.Results[0].Things))+")")
+	without, hasNames := strings.CutSuffix(first, " "+clean("("+names(r.object.Results[0].Things)+")"))
 	if differs(first) && (!hasNames || !differs(without)) {
 		return fmt.Errorf("the first line %q names the wrong things, or names them without need", first)
 	}
@@ -264,7 +265,13 @@ func factsOf(r Result) map[string]*row {
 		rows["lost"].add(strings.ReplaceAll(loss, long, short), loss)
 	}
 	for _, note := range r.Note {
-		rows["note"].addPointer(note.Text)
+		if note.Text != nil {
+			if end := strings.LastIndex(*note.Text, notKnown); end >= 0 {
+				rows["note"].add(safe.Cut((*note.Text)[:end]).String() + (*note.Text)[end:])
+			} else {
+				rows["note"].add(*note.Text)
+			}
+		}
 		rows["note"].addPointer(note.Command)
 	}
 	if r.Tried != nil {
@@ -390,15 +397,10 @@ func tells(line string, r Result) error {
 }
 
 func hasPart(line, part string) bool {
-	switch part {
-	case "\n":
-		part = "a line break"
-	case "$(":
-		part = "$( )"
-	case "`":
-		part = "` `"
-	}
 	forms := []string{part}
+	if name, ok := map[string]string{"\n": "a line break", "$(": "$( )", "`": "` `"}[part]; ok {
+		forms = append(forms, name)
+	}
 	if inner, ok := strings.CutPrefix(part, `"`); ok {
 		forms = append(forms, strings.TrimSuffix(inner, `"`)) // some lines show it without its quotes
 	}

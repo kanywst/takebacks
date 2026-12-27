@@ -131,6 +131,10 @@ type Limit struct {
 	Left          *time.Duration // zero or less: the time since the end
 }
 
+// NotKnownHere follows an open word in the note about it. The text output looks
+// for it, because it cuts a long word in front of it.
+const NotKnownHere = " is not known here. "
+
 // Shown is a line with a finished command, ready to print.
 type Shown struct {
 	Text         string

@@ -160,7 +160,7 @@ func (p *page) rows(answer engine.Answer, r engine.ThingResult) {
 		{"check", checks(r.Checks, answer.RanGiven)},
 		{"undo", undo(r)},
 		{"lost", losses(r)},
-		{"note", shown(r.Notes)},
+		{"note", shown(cutWords(r.Notes))},
 		{"tried", tried(r.Tried)},
 		{"source", sources(r)},
 	}
@@ -217,6 +217,17 @@ func undo(r engine.ThingResult) []line {
 		steps = append([]line{text("try it now, it may still work:")}, steps...)
 	}
 	return steps
+}
+
+// cutWords cuts the open word that a note is about, as it is cut everywhere else.
+func cutWords(notes []engine.Shown) []engine.Shown {
+	notes = slices.Clone(notes)
+	for i, note := range notes {
+		if end := strings.LastIndex(note.Text, engine.NotKnownHere); end >= 0 {
+			notes[i].Text = safe.Cut(note.Text[:end]).String() + note.Text[end:]
+		}
+	}
+	return notes
 }
 
 // shown writes a text once when several commands follow for it.

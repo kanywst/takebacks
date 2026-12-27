@@ -10,7 +10,7 @@ No component is added, and the arrows between them stay.
 | --- | --- | --- |
 | RuleCatalogue | `internal/rules` | Two fields in `ThingSource`, one source for a placeholder, their checks, 11 rules and their second names |
 | AnswerEngine | `internal/engine` | The two additions, in `match.go` and `fill.go` |
-| Command line | `internal/cli` | `--list`, in `arguments.go` and `messages.go` |
+| Command line | `internal/cli` | `--list`, in `arguments.go`, `run.go` and `messages.go` |
 | All others | | Nothing |
 
 ## Files of the Rules

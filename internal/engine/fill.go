@@ -189,9 +189,21 @@ func (m matched) valueOf(t *rules.CommandTemplate, name string, x thing) (string
 			return "", false
 		}
 		value = m.certainValue(p.Source)
+	case rules.FirstWord:
+		if m.firstWord == nil || m.firstWord.open != nil || mayHavePassword(m.firstWord.typed) {
+			return "", false
+		}
+		value = m.firstWord.typed
 	}
 	copied, isPlain := plain.New(value)
 	return copied.String(), isPlain
+}
+
+// mayHavePassword is true for every address with a user in it, because the part
+// before the @ can be a password or a token.
+func mayHavePassword(address string) bool {
+	_, rest, isURL := strings.Cut(address, "://")
+	return isURL && strings.Contains(rest, "@")
 }
 
 // writePlaces writes the options that select the place, in the order in which

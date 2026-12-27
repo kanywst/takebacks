@@ -245,6 +245,13 @@ func openCalls() []openCall {
 		}},
 		{"demo.Second", "demo wipe", "demo wipe -- VALUE", quoted, []realValue{{"named", "a", ""}, {"named", "-a", ""}, {"named", "''", ValueNotAccepted}}},
 		{"demo.Second", "demo wipe", "demo wipe -- VALUE", []string{"$X", "*"}, []realValue{{"named", "a", ""}, {"not named", "", ""}}},
+		// A sign that is not covered may be in a variable too. The test of the signs has it.
+		{"demo.Second", "demo clear", `demo clear north "la-VALUE" --place west`, []string{"$X", "${X:-a}"}, []realValue{
+			{"named", "mp", ""}, {"named", "a.b", ""}, {"named", "a/b", ValueNotAccepted},
+		}},
+		{"demo.Second", "demo clear", `demo clear "no-VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"a shelf", "rth", ""}, {"a shelf", "a/b:c", ""}, {"a shelf", "x;y", ""},
+		}},
 		{"demo.Second", "demo drop", "demo drop -- VALUE", quoted, []realValue{{"a name", "a", ""}, {"a name", "--purge", ""}}},
 		{"demo.Second", "demo close", "demo close a --mode VALUE", quoted, modes("soft", "slow", "hard")},
 		{"demo.Second", "demo close", "demo close a --mode VALUE", []string{"$X"}, append(modes("soft", "slow", "hard"), realValue{"soft", "", Incomplete})},

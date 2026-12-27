@@ -114,6 +114,10 @@ func everyCatalogue() []called {
 				"demo delete blind/a", "demo delete today/a", "demo delete support/a", "demo delete cleanup/a", "demo delete part/a",
 				"demo delete usual/a", "demo delete unknown/a", "demo -C ../site delete --force month/a --place north",
 			},
+			"demo clear": {
+				"demo clear", "demo clear north", "demo clear north lamp", "demo clear north lamp vase --purge",
+				"demo -C ../site clear north lamp --place west",
+			},
 			"demo drop":   {"demo drop a", "demo drop a --purge"},
 			"demo wipe":   {"demo wipe a", "demo wipe"},
 			"demo close":  {"demo close a", "demo close a --mode soft", "demo close a --mode=slow", "demo close a --mode hard"},

@@ -50,7 +50,7 @@ var placeholders = []string{
 	"<as>", "<as-group>", "<as-uid>", "<kube-context>", "<kube-apiserver>", "<kube-as-user>", "<kube-as-group>", "<kube-ca-file>",
 	"<kube-tls-server-name>",
 	"<project>", "<account>", "<impersonate-service-account>", "<configuration>", "<vault>", "<subscription>",
-	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
+	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>", "<shelf>",
 }
 
 // checkCommands looks at every command in an output. Apart from the places that a
@@ -196,6 +196,10 @@ var openCommands = []struct {
 	{demo.Second, "demo seal % --mode=%"},
 	{demo.Second, "demo keep % --mode %"},
 	{demo.Second, "demo expire --name % --days % %"},
+	{demo.Second, "demo clear % % %"},
+	{demo.Second, "demo -C % clear % lamp --place %"},
+	{demo.Second, "demo clear https://%@% lamp:%"},
+	{demo.Second, "demo clear https://%@% lamp %"},
 }
 
 // ago are the moments that a random command is asked for, "" for none.

@@ -89,7 +89,15 @@ func everyCatalogue() []called {
 			"terraform state rm": {
 				"terraform state rm aws_instance.web", "terraform state rm -lock=true -var size=1 module.a 'module.b[0]'",
 			},
-			"terraform destroy": {"terraform destroy", "terraform destroy -auto-approve -target=aws_instance.web -var size=1"},
+			"terraform destroy":      {"terraform destroy", "terraform destroy -auto-approve -target=aws_instance.web -var size=1"},
+			"gcloud projects delete": {"gcloud projects delete my-project", "gcloud projects delete my-project --quiet --account=ci"},
+			"gcloud secrets delete":  {"gcloud secrets delete db --location europe-west1", "gcloud secrets delete projects/a/secrets/db -q"},
+			"az keyvault delete":     {"az keyvault delete --name prod", "az keyvault delete -n prod -g web --subscription main"},
+			"az keyvault secret delete": {
+				"az keyvault secret delete --vault-name prod --name db", "az keyvault secret delete --vault-name=prod -n db --subscription main",
+				"az keyvault secret delete --name db",
+			},
+			"az group delete": {"az group delete --name web --yes", "az group delete -g web -f Microsoft.Compute/virtualMachines"},
 		}},
 		{"demo.First", demo.First(), map[string][]string{
 			"demo delete": {

@@ -77,7 +77,40 @@ func openCalls() []openCall {
 		rdsRule    = "aws rds delete-db-instance"
 		window     = " --recovery-window-in-days "
 	)
+	// google and azure make the call for a rule with the options of the tool. One
+	// value has at most one place that the commands carry over.
+	google := func(command string, more ...realValue) openCall {
+		return openCall{"shipped", command, command + " VALUE", single, append([]realValue{
+			{"a name", "a", ""}, {"a name", "", Incomplete}, {"a name", "a b", UnexpectedWord}, {"a name", "a:b", ValueNotAccepted},
+			{"a name", "a --account x", ""}, {"a name", "a --impersonate-service-account x", ""}, {"a name", "a --configuration x", ""},
+			{"a name", "a --project x", ""}, {"a name", "a --billing-project x --verbosity error --format json --flatten x", ""},
+			{"a name", "a --quiet --log-http --user-output-enabled --no-user-output-enabled", ""},
+		}, more...)}
+	}
+	azure := func(rule, call string, more ...realValue) openCall {
+		return openCall{"shipped", rule, call + " --name VALUE", single, append([]realValue{
+			{"a name", "a", ""}, {"a name", "", Incomplete}, {"a name", "a b", UnexpectedWord}, {"a name", "a --name b", RepeatedOption},
+			{"a name", "a --subscription x", ""}, {"a name", "a --output json --query x --change-reference x", ""},
+			{"a name", "a --debug --verbose --only-show-errors --acquire-policy-token", ""},
+		}, more...)}
+	}
 	return []openCall{
+		google("gcloud projects delete"),
+		google("gcloud secrets delete", realValue{"a name", "projects/a/secrets/b", ""}, realValue{"a name", "a --etag x --location y", ""}),
+		azure("az keyvault delete", "az keyvault delete", realValue{"a name", "a --resource-group x --no-wait", ""}),
+		azure("az group delete", "az group delete",
+			realValue{"a name", "a --yes --no-wait --force-deletion-types Microsoft.Compute/virtualMachines", ""}),
+		azure("az keyvault secret delete", "az keyvault secret delete --vault-name prod", realValue{"a name", "a --vault-name b", RepeatedOption}),
+		{"shipped", "az keyvault secret delete", "az keyvault secret delete --name VALUE", single, []realValue{
+			{"no vault", "a", ""}, {"a vault", "a --vault-name prod", ""}, {"a vault", "", Incomplete},
+		}},
+		{"shipped", "az keyvault secret delete", "az keyvault secret delete --name db --vault-name VALUE", quoted, []realValue{
+			{"a vault", "prod", ""}, {"a vault", "''", Incomplete},
+		}},
+		{"shipped", "az group delete", "az group delete --name web --force-deletion-types VALUE", quoted, []realValue{
+			{"a type", "Microsoft.Compute/virtualMachines", ""}, {"a type", "Microsoft.Compute/virtualMachineScaleSets", ""},
+			{"a type", "Microsoft.Databricks/workspaces", ValueNotAccepted}, {"a type", "other", ValueNotAccepted},
+		}},
 		aws("aws dynamodb delete-table", "--table-name", "orders", realValue{"a name", "arn:aws:dynamodb:eu:1:table/orders", ValueNotAccepted}),
 		aws("aws ec2 terminate-instances", "--instance-ids", "i-1",
 			realValue{"a name", "i-1 --force --no-force", ""}, realValue{"a name", "i-1 --skip-os-shutdown --no-skip-os-shutdown", ""}),
@@ -295,7 +328,10 @@ func fitsStep(a, b Shown) bool {
 		return false
 	}
 	// The options for the place come from the real value itself.
-	for _, option := range []string{" --region ", " --profile ", " --place "} {
+	for _, option := range []string{
+		" --region ", " --profile ", " --place ",
+		" --account ", " --impersonate-service-account ", " --configuration ", " --project ", " --subscription ",
+	} {
 		if strings.Contains(a.Command, option) != strings.Contains(b.Command, option) {
 			before, _, _ := strings.Cut(a.Command, option)
 			other, _, _ := strings.Cut(b.Command, option)

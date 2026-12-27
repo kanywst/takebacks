@@ -21,6 +21,10 @@ var takesSecrets = []struct{ call, option string }{
 	{"kubectl delete ns web", "--password"},
 	{"helm uninstall web", "--kube-token"},
 	{"helm uninstall web --keep-history", "--kube-token"},
+	{"gcloud projects delete my-project", "--trace-token"},
+	{"gcloud projects delete my-project", "--access-token-file"},
+	{"gcloud secrets delete db", "--trace-token"},
+	{"gcloud secrets delete db", "--access-token-file"},
 }
 
 const secret = "s3cret-value"

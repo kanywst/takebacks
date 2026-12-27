@@ -1,0 +1,71 @@
+{
+  "stage": "functional-design",
+  "unit": "u6-more-rules",
+  "upstream_ids": [
+    "AC2.9.1",
+    "AC2.9.2",
+    "AC2.9.3",
+    "AC5.4.1",
+    "AC5.4.2",
+    "AC5.4.3"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.9.1",
+      "status": "OK",
+      "target": "BR31.1"
+    },
+    {
+      "id": "AC2.9.2",
+      "status": "OK",
+      "target": "BR26.1, BR27.1, BR27.2, BR27.3, BR28.1, BR28.2, BR28.3, BR28.4, BR28.5, BR29.1, BR30.1"
+    },
+    {
+      "id": "AC2.9.3",
+      "status": "OK",
+      "target": "BR26.1"
+    },
+    {
+      "id": "AC5.4.1",
+      "status": "OK",
+      "target": "BR26.4"
+    },
+    {
+      "id": "AC5.4.2",
+      "status": "OK",
+      "target": "BR26.4"
+    },
+    {
+      "id": "AC5.4.3",
+      "status": "OK",
+      "target": "BR26.4"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR26.2",
+      "status": "N/A",
+      "target": "needed by BR28.2, BR28.5 and BR30.1"
+    },
+    {
+      "id": "BR26.3",
+      "status": "N/A",
+      "target": "needed by BR30.1"
+    },
+    {
+      "id": "BR19.2",
+      "status": "N/A",
+      "target": "a rule of u4-release-rules that this file only refers to"
+    },
+    {
+      "id": "BR19.7",
+      "status": "N/A",
+      "target": "a rule of u4-release-rules that this file only refers to"
+    },
+    {
+      "id": "BR25.4",
+      "status": "N/A",
+      "target": "a rule of u4-release-rules that this file only refers to"
+    }
+  ]
+}

@@ -48,6 +48,7 @@ func gcloudIAMServiceAccountsDelete() Rule {
 				Evidence: []Evidence{
 					onDecember28(undeleting, "When you undelete a service account, you must provide its numeric ID."),
 					onDecember28(undeleting, "The numeric ID is appended to the name of the deleted service account."),
+					onDecember28(undeleting, "Alternatively, you can search your audit logs for the DeleteServiceAccount operation that deleted the service account:"),
 					onDecember28(reference+"undelete", "The deleted service account's unique ID must be provided when using the undelete command."),
 				},
 			},
@@ -78,7 +79,7 @@ func gcloudIAMServiceAccountsDelete() Rule {
 			},
 			{Text: "Google Cloud says that the undo does not always work, so do it as soon as you can", ShownWhen: NoteUntilOver},
 			{
-				Text:      "after the run, the number still stands behind the name of the deleted account in every allow policy that has it",
+				Text:      "after the run, the number still stands behind the name of the deleted account in every allow policy that has it, and in the audit logs, in the entry for DeleteServiceAccount",
 				ShownWhen: NoteUntilOver,
 			},
 			{

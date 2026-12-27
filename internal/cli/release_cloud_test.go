@@ -226,7 +226,7 @@ func serviceAccount() cloudCase {
 		ahead:  []string{`note: before the run, write down the "uniqueId" that this shows. It is the number that the undo needs:` + describe},
 		notes: []string{
 			"note: Google Cloud says that the undo does not always work, so do it as soon as you can",
-			"note: after the run, the number still stands behind the name of the deleted account in every allow policy that has it",
+			"note: after the run, the number still stands behind the name of the deleted account in every allow policy that has it, and in the audit logs, in the entry for DeleteServiceAccount",
 			"note: if this finds an account after the run, a new one has taken the name, and has to be deleted before the undo. Ask with the email address, because the number belongs to the old account:" + describe,
 			"note: a role that somebody took away from the deleted account in the meantime does not come back",
 		},
@@ -252,15 +252,16 @@ func storedObject() cloudCase {
 		command: "gcloud storage rm gs://photos/2026/a.jpg", first: "IF soft delete was on for the bucket, until at least ",
 		lost:   []string{"lost: the object, if soft delete and Object Versioning were both off"},
 		before: []string{`before: is the time in "soft_delete_policy" above 0? | gcloud storage buckets describe gs://photos`},
-		after:  []string{"after: is the object in the list? | gcloud storage ls --soft-deleted gs://photos/2026/a.jpg"},
+		after:  []string{"after: is the object in the list, deleted at the time of this run? An older one is not what you want back | gcloud storage ls --soft-deleted --exhaustive --full gs://photos/2026/a.jpg"},
 		undo:   []string{"undo: | gcloud storage restore gs://photos/2026/a.jpg"},
 		ahead:  []string{`note: "soft_delete_policy" in the check before the run also shows how long, which is 7 days unless somebody changed it`},
 		notes: []string{
 			withVersioning + " | gcloud storage buckets describe gs://photos",
 			olderVersions + " | gcloud storage ls --all-versions gs://photos/2026/a.jpg",
 			"note: the undo brings back the version that was deleted last, and overwrites an object that has the name by then",
-			"note: the list can be empty although the object is still there, so try the undo even then",
-			"note: the object comes back with a new generation number and in the Standard storage class",
+			"note: if the undo finds nothing but the check after the run lists the object, add a # sign and the generation number from the list to the object in the undo, all in single quotes",
+			"note: the object comes back with a new generation number, in the Standard storage class and with the default access list of the bucket instead of its own",
+			"note: pausing hard deletions for the bucket gives more time. Bring the object back before they are resumed",
 			"note: a lifecycle rule of the bucket can delete the object again after the undo",
 			"note: if the bucket was deleted too, it has to be restored before the object",
 			"note: if the project is deleted too, the time can be shorter",
@@ -347,11 +348,12 @@ func sqlInstance(asksForBackup bool) cloudCase {
 		undo:   []string{"undo: | gcloud sql backups restore <backup-name> --restore-instance <new-instance>"},
 		ahead:  []string{`note: "retentionDays" in the check before the run is the number of days, which is 30 unless somebody changed it`},
 		notes: []string{
-			"note: the undo needs the name of the backup from the list, and not its ID",
+			"note: the undo needs the name of the backup from the list, and not its ID. Only an enhanced backup needs its ID",
 			"note: the undo overwrites everything in an instance that has the name you give. Take a new name, or the old one only while this finds nothing: | gcloud sql instances describe orders",
 			"note: somebody can delete the backup or shorten its time at any moment. This shows the backups that are left:" + list,
 			"note: if there is no backup, ask Google Cloud Customer Care within 4 days of the run. That is a chance and no promise",
-			sqlOtherBackups, sqlReplica,
+			"note: somebody can also give the final backup more time",
+			sqlOtherBackups, sqlEnhanced, sqlKey, sqlReplica,
 		},
 	}
 	if asksForBackup {
@@ -366,7 +368,9 @@ const (
 	sqlAlwaysLost   = "lost: its IP address, its database flags, its backup settings, and its earlier backups unless it was set to keep them"
 	sqlOtherBackups = "note: an instance can also be set to keep its other backups. This shows them: | gcloud sql backups list"
 	sqlReplica      = "note: a replica has no backups of its own. Those of its primary instance have its data"
-	sqlOver         = "lost: the instance and its data, unless another backup was kept"
+	sqlEnhanced     = `note: an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. "gcloud backup-dr backups list" in that project shows them`
+	sqlKey          = "note: if the instance had a key of its own in Cloud KMS, keep every version of that key. Without it the backups are lost too"
+	sqlOver         = "lost: the instance and its data, unless another backup was kept or the final one got more time"
 )
 
 func TestExpectedAnswersForASQLInstance(t *testing.T) {
@@ -384,7 +388,7 @@ func TestExpectedAnswersForASQLInstance(t *testing.T) {
 	} {
 		test.check(t)
 	}
-	over := []string{sqlAlwaysLost, sqlOver, sqlOtherBackups, sqlReplica}
+	over := []string{sqlAlwaysLost, sqlOver, sqlOtherBackups, sqlEnhanced, sqlKey, sqlReplica}
 	atTheEnd{withBackup.command, "2026-11-26", 3, withBackup.first, withBackup.rows(true, ""), over}.check(t)
 	atTheEnd{withBackup.command + " --final-backup-retention-days 1", "2026-12-25", 3, withBackup.first, withBackup.rows(true, ""), over}.check(t)
 	atTheEnd{withBackup.command + " --final-backup-retention-days 365", "2025-12-26", 3, withBackup.first, withBackup.rows(true, ""), over}.check(t)
@@ -415,6 +419,10 @@ func bigQueryTable(before string) cloudCase {
 			"note: the new table can have the old name, as long as no table has it",
 			"note: if the table had row-level access policies, only somebody with a special right can restore it",
 			"note: if the dataset deletes its tables after a set time, it deletes the new table too, unless that one gets a time of its own",
+			"note: if its dataset was deleted too, first try to bring back the whole dataset. A new dataset with the same name ends that way",
+			"note: a dataset in AWS or Azure keeps nothing for this undo, so its tables cannot be restored",
+			"note: rows that were streamed into the table in the 90 minutes before the run can be missing from the new table",
+			`note: if the table had a key of its own in Cloud KMS, give the undo the same key with "--destination_kms_key". Without it the new table can get the default encryption`,
 		},
 	}
 }
@@ -422,14 +430,16 @@ func bigQueryTable(before string) cloudCase {
 func bigQueryDataset(before string) cloudCase {
 	show := " | bq" + before + " show --format=prettyjson shop"
 	return cloudCase{
-		command: deleteDataset, first: "IF no new dataset has its name yet, until at least ",
+		command: deleteDataset, first: "IF it was an ordinary dataset, not a linked one or one in AWS or Azure, until at least ",
 		lost: []string{
 			datasetLinks,
-			"lost: the dataset and everything in it, if a new dataset has its name",
+			"lost: all of it, if it was a dataset in AWS or Azure. A linked dataset has to be subscribed to again",
+			"lost: the dataset as a whole, if a new dataset has its name",
 		},
-		after: []string{"after: does this say that there is no such dataset?" + show},
-		undo:  []string{`undo: run the SQL statement "UNDROP SCHEMA" with the name of the dataset, in the location where the dataset was`},
-		ahead: []string{`note: before the run, "maxTimeTravelHours" in this is the time in hours. That is 168, which are 7 days, unless somebody changed it:` + show},
+		before: []string{`before: is "type" "DEFAULT", and is "location" not one of AWS or Azure?` + show},
+		after:  []string{"after: does this say that there is no such dataset?" + show},
+		undo:   []string{`undo: run the SQL statement "UNDROP SCHEMA" with the name of the dataset, in the location where the dataset was`},
+		ahead:  []string{`note: before the run, "maxTimeTravelHours" in this is the time in hours. That is 168, which are 7 days, unless somebody changed it:` + show},
 		notes: []string{
 			"note: if this finds a dataset after the run, a new one has the name, and the old one cannot be restored as a whole any more:" + show,
 			"note: if a new dataset had the name and was deleted too, the undo brings back that one. Perhaps single tables of the old one can still be recovered",
@@ -480,12 +490,15 @@ func TestBothEndsOfTheGoogleCloudPeriods(t *testing.T) {
 		lastDay  string // the day of the run whose longest period ends now
 		over     []string
 	}{
-		{object, "2026-12-23", "2027-03-23", "2026-09-27", []string{"lost: the object, unless Object Versioning was on", object.notes[0], object.notes[1]}},
+		{object, "2026-12-23", "2027-03-23", "2026-09-27", []string{
+			"lost: the object, unless Object Versioning was on or hard deletions were paused", object.notes[0], object.notes[1],
+			"note: if hard deletions were paused for the bucket, the object can still be there, and can be restored until they are resumed. This shows it: | gcloud storage ls --soft-deleted --exhaustive --full gs://photos/2026/a.jpg",
+		}},
 		{version, "2026-12-25", "2027-04-24", "2026-08-28", []string{
 			version.lost[0], "lost: the version and everything encrypted with it",
 			"note: an imported version can be imported again, if you still have its key material",
 		}},
-		{sqlInstance(false), "2026-12-25", "2036-12-25", "2016-12-25", []string{sqlAlwaysLost, sqlOver, sqlOtherBackups, sqlReplica}},
+		{sqlInstance(false), "2026-12-25", "2036-12-25", "2016-12-25", []string{sqlAlwaysLost, sqlOver, sqlOtherBackups, sqlEnhanced, sqlKey, sqlReplica}},
 		{bigQueryTable(""), "2026-12-24", "2026-12-31", "2026-12-19", []string{bigQueryTable("").lost[0], "lost: the table", bqSupport + "it"}},
 		{bigQueryDataset(""), "2026-12-24", "2026-12-31", "2026-12-19", []string{datasetLinks, "lost: the dataset and everything in it", bqSupport + "single tables of it"}},
 	} {

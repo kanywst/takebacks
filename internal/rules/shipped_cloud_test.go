@@ -175,6 +175,8 @@ const (
 	sqlCLI        = googleCLI + "sql/"
 	bigQueryGuide = googleDocs + "bigquery/docs/"
 	bigQueryCLI   = bigQueryGuide + "reference/bq-cli-reference"
+	linkedSets    = bigQueryGuide + "analytics-hub-view-subscribe-listings"
+	hardDeletions = googleDocs + "storage/docs/pause-hard-deletions"
 	tableUndo     = bigQueryGuide + "restore-deleted-tables"
 	datasetUndo   = bigQueryGuide + "restore-deleted-datasets"
 	timeTravel    = bigQueryGuide + "time-travel"
@@ -195,6 +197,11 @@ const (
 	hoursOfWindow = "The value can be from 48 to 168 hours (2 to 7 days). The default value is 168 hours if this is not set."
 	readsTables   = "bq show [FLAGS] [RESOURCE]"
 	describesKey  = "gcloud kms keys versions describe VERSION [--attestation-file=ATTESTATION_FILE] [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]"
+	keptForever   = "When you pause hard deletions for a bucket, soft-deleted objects are instead retained in a soft-deleted state indefinitely, regardless of their soft delete retention durations."
+	losesUndo     = "If you delete a dataset and then create a new dataset with the same ID, you lose the ability to undelete the original dataset."
+	noOmni        = "Because time travel and fail-safe aren't supported in BigQuery Omni regions, you are billed only for active and long-term physical storage."
+	noLinkedBack  = "You can't retrieve a linked dataset after you delete it. However, you can recreate the deleted linked dataset at any time by subscribing to the listing again."
+	typesOfSets   = "The type of the dataset, one of: DEFAULT - only accessible by owner and authorized accounts, PUBLIC - accessible by everyone, LINKED - linked dataset, EXTERNAL - dataset with definition in external metadata catalog"
 	listsObjects  = "gcloud storage ls [PATH …] [--additional-headers=HEADER=VALUE] [--all-versions, -a]"
 )
 
@@ -217,6 +224,13 @@ var sqlShared = [][3]string{
 	{"without a backup", "you can request to recover the instance by contacting Cloud Customer Care within 4 days from the time that the instance is deleted.", sqlDeleting},
 	{"without a backup", "If the instance can be recovered,", sqlDeleting},
 	{"other backups that are kept", "Retained backups are backups that are retained by Cloud SQL after an instance is deleted.", sqlBackups},
+	{"enhanced backups", "any backups created when the plan is active on your Cloud SQL instance are stored in the backup vault in the backups project.", sqlGuide + "backup-recovery/backup-options"},
+	{"enhanced backups", "If you delete your instance, then all of your instance's backups that were created when your instance was live are retained automatically and follow the same retention settings set by the backup plan when the instance was live.", sqlGuide + "backup-recovery/backup-options"},
+	{"enhanced backups", "If your instance is using enhanced backups, see List all backups in a backup vault.", sqlGuide + "backup-recovery/restoring"},
+	{"enhanced backups", "To restore using a backupDR backup, use the backupDR ID.", sqlCLI + "backups/restore"},
+	{"enhanced backups", "gcloud backup-dr backups list - list Backups", googleCLI + "backup-dr/backups/list"},
+	{"the key of the instance", "If you destroy it, you also destroy the backups created from the instance, because the key is used to decrypt the backup.", sqlGuide + "cmek"},
+	{"more time for the backup", "Update a backup's description or extend a final backup's retention", sqlLeft},
 	{"a replica has no backups", "Since replica instances are copies of primary instances, backups are maintained with the primary instance.", sqlBackups},
 	{"a replica has no backups", "Final backups aren't supported for replica instances.", sqlBackups},
 	{"gcloud sql backups restore", "gcloud sql backups restore ID --restore-instance=RESTORE_INSTANCE", sqlCLI + "backups/restore"},
@@ -240,6 +254,7 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"lost if Google Cloud does not allow it", mightNot, accountREST + "/delete"},
 		{"the number that the undo needs", "When you undelete a service account, you must provide its numeric ID.", accountGuide},
 		{"the number that the undo needs", "The numeric ID is appended to the name of the deleted service account.", accountGuide},
+		{"the number that the undo needs", "Alternatively, you can search your audit logs for the DeleteServiceAccount operation that deleted the service account:", accountGuide},
 		{"the number that the undo needs", "The deleted service account's unique ID must be provided when using the undelete command.", accountCLI + "undelete"},
 		{"what comes back", "the service account's identity does not change, and the service account retains its roles.", accountGuide},
 		{"what comes back", "If you remove a deleted principal from a role binding, then undelete the principal, the principal is not added back to the role binding.", googleDocs + "iam/docs/allow-policies"},
@@ -266,7 +281,14 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"what the undo does", "all restored objects are written to the Standard storage class", bucketGuide},
 		{"what the undo does", "the restored object will overwrite the existing live version.", bucketGuide},
 		{"what the undo does", "The overwritten object that was formerly live is then automatically soft-deleted.", bucketGuide},
-		{"the list can be empty", "For features like soft delete, the API may return an empty list.", googleCLI + "storage/ls"},
+		{"the list can be empty", "For features like soft delete, the API may return an empty list. If present, continue querying.", googleCLI + "storage/ls"},
+		{"the list can be empty", "Restore a specific soft-deleted version of object in a bucket by specifying the generation.", googleCLI + "storage/restore"},
+		{"an older one can be in the list", "The soft delete feature preserves objects and buckets that get deleted or overwritten by retaining them in a soft-deleted state for a specified period of time.", bucketGuide},
+		{"the access list", "The restored object inherits the bucket's default object ACL, unless copySourceAcl is true.", googleDocs + "storage/docs/json_api/v1/objects/restore"},
+		{"more time", keptForever, hardDeletions},
+		{"more time", "If any objects have passed their retention duration, they're permanently deleted when you resume hard deletions.", hardDeletions},
+		{"when hard deletions were paused", keptForever, hardDeletions},
+		{"the output of gcloud storage ls", "List all available metadata about items in rows.", googleCLI + "storage/ls"},
 		{"a lifecycle rule", "When an object meets the criteria of one of the rules, Cloud Storage automatically performs a specified action on the object.", googleDocs + "storage/docs/lifecycle"},
 		{"when the bucket or the project is deleted too", "After a bucket is soft deleted, you must restore the bucket before you can list or restore the soft-deleted objects in it.", googleDocs + "storage/docs/use-soft-deleted-buckets"},
 		{"when the bucket or the project is deleted too", projectWindow, bucketGuide},
@@ -333,6 +355,11 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"what the undo does", "To disallow overwriting the destination table, if it exists, set to true.", bigQueryCLI},
 		{"who can undo it", "If a table has, or has had, row-level access policies, only a principal that is granted the bigquery.rowAccessPolicies.overrideTimeTravelRestrictions permission can access historical data for the table.", timeTravel},
 		{"the new table can go by itself", "If you set the expiration when the table is created, the dataset's default table expiration is ignored.", bigQueryGuide + "managing-tables"},
+		{"when the dataset is deleted too", "If you are restoring a table from a deleted dataset, you must recreate the dataset in the same region where it was originally stored.", tableUndo},
+		{"when the dataset is deleted too", losesUndo, datasetUndo},
+		{"a dataset in AWS or Azure", noOmni, timeTravel},
+		{"rows that were streamed", "Some recently streamed rows might not be available for table copy typically for a few minutes. In rare cases, this can take up to 90 minutes.", bigQueryGuide + "write-api-rest"},
+		{"the key of the table", "If you want to change a table from Cloud KMS protection to default encryption, copy the file to itself by running bq cp without using the --destination_kms_key flag.", bigQueryGuide + "customer-managed-encryption"},
 		{"what is lost when the time is over", "Once the fail-safe period has passed, it isn't possible to restore a table using any method, including opening a support ticket.", tableUndo},
 		{"what support can do", "After the time travel window has passed, BigQuery provides a fail-safe period where the deleted data is automatically retained for an additional seven days.", tableUndo},
 		{"what support can do", "Data is recoverable at the table level from the point in time represented by the timestamp of when that data was deleted.", timeTravel},
@@ -341,9 +368,14 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"bq show", readsTables, bigQueryCLI},
 		{"the output of bq show", "VIEW: A virtual table defined by a SQL query.", bigQueryGuide + "reference/rest/v2/tables"},
 
-		{"it can be undone", "You can only restore datasets that are within your time travel window.", datasetUndo},
-		{"it can be undone", "To delete a dataset and any tables, table data, or models in it, set to true.", bigQueryCLI},
-		{"a new dataset with its name ends it", "If you delete a dataset and then create a new dataset with the same ID, you lose the ability to undelete the original dataset.", datasetUndo},
+		{"it can be undone if it was an ordinary dataset", "You can only restore datasets that are within your time travel window.", datasetUndo},
+		{"it can be undone if it was an ordinary dataset", noLinkedBack, linkedSets},
+		{"it can be undone if it was an ordinary dataset", noOmni, timeTravel},
+		{"lost if it was another kind", noLinkedBack, linkedSets},
+		{"lost if it was another kind", noOmni, timeTravel},
+		{"the output of bq show", typesOfSets, datasetREST},
+		{"it can be undone if it was an ordinary dataset", "To delete a dataset and any tables, table data, or models in it, set to true.", bigQueryCLI},
+		{"a new dataset with its name ends it", losesUndo, datasetUndo},
 		{"a new dataset with its name ends it", "Only the most recent dataset for a given dataset ID can be restored.", datasetUndo},
 		{"what is always lost", "Business tags aren't restored when you perform this action. You must manually refresh materialized views and reauthorize authorized views, authorized datasets, and authorized routines.", datasetUndo},
 		{"what is always lost", "References to a deleted dataset in linked datasets aren't restored when you perform this action.", datasetUndo},

@@ -198,7 +198,7 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 		{
 			"gcloud storage rm gs://my-photos/" + longKey,
 			[]string{
-				"gcloud storage buckets describe gs://my-photos", "gcloud storage ls --soft-deleted gs://my-photos/" + longKey,
+				"gcloud storage buckets describe gs://my-photos", "gcloud storage ls --soft-deleted --exhaustive --full gs://my-photos/" + longKey,
 				"gcloud storage restore gs://my-photos/" + longKey,
 				"gcloud storage buckets describe gs://my-photos", "gcloud storage ls --all-versions gs://my-photos/" + longKey,
 			},
@@ -228,7 +228,7 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 		},
 		{
 			"bq rm -r shop",
-			[]string{"bq show --format=prettyjson shop", "bq show --format=prettyjson shop", "bq show --format=prettyjson shop"},
+			slices.Repeat([]string{"bq show --format=prettyjson shop"}, 4),
 		},
 		{
 			"az keyvault delete -n my-vault -g web --subscription main",

@@ -121,6 +121,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 	const (
 		left      = cloudSQLGuide + "backup-recovery/manage-backups-deleted-instance"
 		restoring = cloudSQLGuide + "backup-recovery/restore"
+		options   = cloudSQLGuide + "backup-recovery/backup-options"
 		undoing   = cloudSQLReference + "backups/restore"
 	)
 	list := readingWith(
@@ -177,6 +178,26 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			Evidence: []Evidence{onDecember28(cloudSQLBackups, "Retained backups are backups that are retained by Cloud SQL after an instance is deleted.")},
 		},
 		{
+			Kind: WayBackClaim, SourceHeading: "enhanced backups", AppliesWhen: Always,
+			Evidence: []Evidence{
+				onDecember28(options, "any backups created when the plan is active on your Cloud SQL instance are stored in the backup vault in the backups project."),
+				onDecember28(options, "If you delete your instance, then all of your instance's backups that were created when your instance was live are retained automatically and follow the same retention settings set by the backup plan when the instance was live."),
+				onDecember28(cloudSQLGuide+"backup-recovery/restoring", "If your instance is using enhanced backups, see List all backups in a backup vault."),
+				onDecember28(undoing, "To restore using a backupDR backup, use the backupDR ID."),
+				onDecember28(gcloudReference+"backup-dr/backups/list", "gcloud backup-dr backups list - list Backups"),
+			},
+		},
+		{
+			Kind: WayBackClaim, SourceHeading: "the key of the instance", AppliesWhen: Always,
+			Evidence: []Evidence{
+				onDecember28(cloudSQLGuide+"cmek", "If you destroy it, you also destroy the backups created from the instance, because the key is used to decrypt the backup."),
+			},
+		},
+		{
+			Kind: WayBackClaim, SourceHeading: "more time for the backup", AppliesWhen: Always,
+			Evidence: []Evidence{onDecember28(left, "Update a backup's description or extend a final backup's retention")},
+		},
+		{
 			Kind: WayBackClaim, SourceHeading: "a replica has no backups", AppliesWhen: Always,
 			Evidence: []Evidence{
 				onDecember28(cloudSQLBackups, "Since replica instances are copies of primary instances, backups are maintained with the primary instance."),
@@ -184,7 +205,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			},
 		},
 		{
-			Kind: Loss, Wording: "the instance and its data, unless another backup was kept",
+			Kind: Loss, Wording: "the instance and its data, unless another backup was kept or the final one got more time",
 			SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 			Evidence: []Evidence{onDecember28(cloudSQLBackups, "You can then restore the instance from the backup as long as it's available.")},
 		},
@@ -203,7 +224,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 	})
 	own.Notes = append(
 		own.Notes,
-		Note{Text: "the undo needs the name of the backup from the list, and not its ID", ShownWhen: NoteUntilOver},
+		Note{Text: "the undo needs the name of the backup from the list, and not its ID. Only an enhanced backup needs its ID", ShownWhen: NoteUntilOver},
 		Note{
 			Text:      "the undo overwrites everything in an instance that has the name you give. Take a new name, or the old one only while this finds nothing:",
 			ShownWhen: NoteUntilOver,
@@ -219,7 +240,16 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			Text:      "if there is no backup, ask Google Cloud Customer Care within 4 days of the run. That is a chance and no promise",
 			ShownWhen: NoteUntilOver,
 		},
+		Note{Text: "somebody can also give the final backup more time", ShownWhen: NoteUntilOver},
 		Note{Text: "an instance can also be set to keep its other backups. This shows them:", ShownWhen: NoteAlways, Command: list},
+		Note{
+			Text:      `an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. "gcloud backup-dr backups list" in that project shows them`,
+			ShownWhen: NoteAlways,
+		},
+		Note{
+			Text:      "if the instance had a key of its own in Cloud KMS, keep every version of that key. Without it the backups are lost too",
+			ShownWhen: NoteAlways,
+		},
 		Note{Text: "a replica has no backups of its own. Those of its primary instance have its data", ShownWhen: NoteAlways},
 	)
 	own.Tried = Tried{State: NotOnARealAccount}

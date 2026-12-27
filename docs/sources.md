@@ -745,6 +745,8 @@ The sentences about most resources, the permission, the discounts, the 7 days, t
 >
 > The numeric ID is appended to the name of the deleted service account.
 >
+> Alternatively, you can search your audit logs for the DeleteServiceAccount operation that deleted the service account:
+>
 > the service account's identity does not change, and the service account retains its roles.
 
 "Usually" is not a promise, and the pages of the API are more careful still:
@@ -800,6 +802,16 @@ All were read on 2026-12-28.
 > Resources that were deleted before the new policy took effect are retained for the retention period that was active at their time of deletion.
 >
 > The soft delete policy includes a retention duration that defines how long soft-deleted resources are retained before they're permanently deleted.
+>
+> The soft delete feature preserves objects and buckets that get deleted or overwritten by retaining them in a soft-deleted state for a specified period of time.
+
+An overwritten object is kept too, so the list can have an older one. Pausing changes the end:
+
+<https://docs.cloud.google.com/storage/docs/pause-hard-deletions>
+
+> When you pause hard deletions for a bucket, soft-deleted objects are instead retained in a soft-deleted state indefinitely, regardless of their soft delete retention durations.
+>
+> If any objects have passed their retention duration, they're permanently deleted when you resume hard deletions.
 
 So only 3 days are certain, and only when soft delete is on:
 
@@ -822,6 +834,12 @@ The undo, and what it does. On the page about soft delete:
 > `gcloud storage restore [URLS …]`
 >
 > Restore latest soft-deleted version of object in a bucket.
+>
+> Restore a specific soft-deleted version of object in a bucket by specifying the generation.
+
+<https://docs.cloud.google.com/storage/docs/json_api/v1/objects/restore>
+
+> The restored object inherits the bucket's default object ACL, unless copySourceAcl is true.
 
 With Object Versioning on, the undo is another one, a copy of the noncurrent version. On the page about soft delete:
 
@@ -877,7 +895,9 @@ What shows the settings and the object:
 >
 > Include noncurrent object versions in the listing.
 >
-> For features like soft delete, the API may return an empty list.
+> For features like soft delete, the API may return an empty list. If present, continue querying.
+>
+> List all available metadata about items in rows.
 
 The sentence about the copy of a noncurrent version and the one about a deleted project were read on 2026-12-27, all others on 2026-12-28.
 
@@ -1036,6 +1056,30 @@ A backup can go early:
 > Once you manually delete a retained or final backup, it can't be recovered.
 >
 > To shorten the retention period of a final backup (set an expiration time that's earlier than the current one), you need the
+>
+> Update a backup's description or extend a final backup's retention
+
+It also goes with its key:
+
+<https://docs.cloud.google.com/sql/docs/mysql/cmek>
+
+> If you destroy it, you also destroy the backups created from the instance, because the key is used to decrypt the backup.
+
+Enhanced backups are in another place, and no page says that the list of backups below has them:
+
+<https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/backup-options>
+
+> any backups created when the plan is active on your Cloud SQL instance are stored in the backup vault in the backups project.
+>
+> If you delete your instance, then all of your instance's backups that were created when your instance was live are retained automatically and follow the same retention settings set by the backup plan when the instance was live.
+
+<https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/restoring>
+
+> If your instance is using enhanced backups, see List all backups in a backup vault.
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/backup-dr/backups/list>
+
+> `gcloud backup-dr backups list - list Backups`
 
 The undo, and what it does not bring back:
 
@@ -1054,6 +1098,8 @@ The undo, and what it does not bring back:
 > The ID of the backup run to restore from or the backup NAME for restore to existing/new instance.
 >
 > When backup Name is used to restore it lets you restore to an existing instance or a new instance.
+>
+> To restore using a backupDR backup, use the backupDR ID.
 
 What shows the settings and the backups:
 
@@ -1092,12 +1138,16 @@ All but the first were read on 2026-12-28.
 > Data is recoverable at the table level from the point in time represented by the timestamp of when that data was deleted.
 >
 > To recover a table from fail-safe storage, contact Cloud Customer Care to request fail-safe recovery access for your dataset
+>
+> Because time travel and fail-safe aren't supported in BigQuery Omni regions, you are billed only for active and long-term physical storage.
 
 The seven days are only the default. The setting is in the dataset:
 
 <https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/datasets>
 
 > The value can be from 48 to 168 hours (2 to 7 days). The default value is 168 hours if this is not set.
+>
+> The type of the dataset, one of: DEFAULT - only accessible by owner and authorized accounts, PUBLIC - accessible by everyone, LINKED - linked dataset, EXTERNAL - dataset with definition in external metadata catalog
 
 A table:
 
@@ -1120,6 +1170,16 @@ A table:
 > where TIME is the number of milliseconds since the Unix epoch.
 >
 > If you delete a table and then create a new table with the same name, you can restore data from the original deleted table
+>
+> If you are restoring a table from a deleted dataset, you must recreate the dataset in the same region where it was originally stored.
+
+<https://docs.cloud.google.com/bigquery/docs/write-api-rest>
+
+> Some recently streamed rows might not be available for table copy typically for a few minutes. In rare cases, this can take up to 90 minutes.
+
+<https://docs.cloud.google.com/bigquery/docs/customer-managed-encryption>
+
+> If you want to change a table from Cloud KMS protection to default encryption, copy the file to itself by running bq cp without using the --destination_kms_key flag.
 
 <https://docs.cloud.google.com/bigquery/docs/managing-tables>
 
@@ -1164,6 +1224,12 @@ A dataset:
 > A BigQuery CDC-enabled table doesn't resume background apply jobs when restored as part of an undeleted dataset.
 >
 > Once a dataset is undeleted it cannot be deleted within the next seven days.
+
+A linked dataset does not come back, but can be made again:
+
+<https://docs.cloud.google.com/bigquery/docs/analytics-hub-view-subscribe-listings>
+
+> You can't retrieve a linked dataset after you delete it. However, you can recreate the deleted linked dataset at any time by subscribing to the listing again.
 
 <https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language>
 

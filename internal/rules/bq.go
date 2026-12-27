@@ -92,6 +92,14 @@ func bqSupportClaim() Claim {
 	}
 }
 
+func bqNoTimeTravel() Evidence {
+	return onDecember28(bigQueryTimeTravel, "Because time travel and fail-safe aren't supported in BigQuery Omni regions, you are billed only for active and long-term physical storage.")
+}
+
+func bqNameTaken() Evidence {
+	return onDecember28(bigQueryDatasets, "If you delete a dataset and then create a new dataset with the same ID, you lose the ability to undelete the original dataset.")
+}
+
 func bqTable() Outcome {
 	name := wholeName("<table>")
 	noExternal := onDecember28(bigQueryTables, "You can't restore a deleted external table directly.")
@@ -148,6 +156,29 @@ func bqTable() Outcome {
 				},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "when the dataset is deleted too", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(bigQueryTables, "If you are restoring a table from a deleted dataset, you must recreate the dataset in the same region where it was originally stored."),
+					bqNameTaken(),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "a dataset in AWS or Azure", AppliesWhen: UntilOver,
+				Evidence: []Evidence{bqNoTimeTravel()},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "rows that were streamed", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(bigQueryDocs+"write-api-rest", "Some recently streamed rows might not be available for table copy typically for a few minutes. In rare cases, this can take up to 90 minutes."),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "the key of the table", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(bigQueryDocs+"customer-managed-encryption", "If you want to change a table from Cloud KMS protection to default encryption, copy the file to itself by running bq cp without using the --destination_kms_key flag."),
+				},
+			},
+			{
 				Kind: Loss, Wording: "the table", SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
 					onDecember28(bigQueryTables, "Once the fail-safe period has passed, it isn't possible to restore a table using any method, including opening a support ticket."),
@@ -187,6 +218,16 @@ func bqTable() Outcome {
 				Text:      "if the dataset deletes its tables after a set time, it deletes the new table too, unless that one gets a time of its own",
 				ShownWhen: NoteUntilOver,
 			},
+			{
+				Text:      "if its dataset was deleted too, first try to bring back the whole dataset. A new dataset with the same name ends that way",
+				ShownWhen: NoteUntilOver,
+			},
+			{Text: "a dataset in AWS or Azure keeps nothing for this undo, so its tables cannot be restored", ShownWhen: NoteUntilOver},
+			{Text: "rows that were streamed into the table in the 90 minutes before the run can be missing from the new table", ShownWhen: NoteUntilOver},
+			{
+				Text:      `if the table had a key of its own in Cloud KMS, give the undo the same key with "--destination_kms_key". Without it the new table can get the default encryption`,
+				ShownWhen: NoteUntilOver,
+			},
 			{Text: "in the 7 days after that, Google Cloud Customer Care can perhaps still help to restore it", ShownWhen: NoteWhenOver},
 		},
 		Tried: Tried{State: NotOnARealAccount},
@@ -195,12 +236,11 @@ func bqTable() Outcome {
 
 func bqDataset(caseName string) Outcome {
 	const definitions = bigQueryDocs + "reference/standard-sql/data-definition-language"
-	show := readingWith(
-		"bq show --format=prettyjson <dataset>", onDecember28(bigQueryReference, bqShowUsage),
-		onDecember28(bigQueryDocs+"listing-datasets", "The output displays the dataset's information such as access control, labels, and location."),
-		wholeName("<dataset>"),
-	)
-	losesTheUndo := onDecember28(bigQueryDatasets, "If you delete a dataset and then create a new dataset with the same ID, you lose the ability to undelete the original dataset.")
+	showing := func(output Evidence) *CommandTemplate {
+		return readingWith("bq show --format=prettyjson <dataset>", onDecember28(bigQueryReference, bqShowUsage), output, wholeName("<dataset>"))
+	}
+	show := showing(onDecember28(bigQueryDocs+"listing-datasets", "The output displays the dataset's information such as access control, labels, and location."))
+	noLinkedBack := onDecember28(bigQueryDocs+"analytics-hub-view-subscribe-listings", "You can't retrieve a linked dataset after you delete it. However, you can recreate the deleted linked dataset at any time by subscribing to the listing again.")
 	onlyWithin := onDecember28(bigQueryDatasets, "You can only restore datasets that are within your time travel window.")
 	undrop := onDecember28(definitions, "UNDROP SCHEMA [IF NOT EXISTS] [project_name.]dataset_name")
 	return Outcome{
@@ -208,16 +248,18 @@ func bqDataset(caseName string) Outcome {
 		WayBack:  OnlyIf,
 		Claims: []Claim{
 			{
-				Kind: WayBackClaim, SourceHeading: "it can be undone", AppliesWhen: UntilOver,
+				// The pages say nothing about the other types, so the check asks for this one.
+				Kind: SetupCondition, Wording: "it was an ordinary dataset, not a linked one or one in AWS or Azure",
+				SourceHeading: "it can be undone if it was an ordinary dataset", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onlyWithin,
+					onlyWithin, noLinkedBack, bqNoTimeTravel(),
 					onDecember28(bigQueryReference, "To delete a dataset and any tables, table data, or models in it, set to true."),
 				},
 			},
 			{
 				Kind: EarlyEndCondition, Wording: "no new dataset has its name yet", SourceHeading: "a new dataset with its name ends it", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					losesTheUndo,
+					bqNameTaken(),
 					onDecember28(bigQueryDatasets, "Only the most recent dataset for a given dataset ID can be restored."),
 				},
 			},
@@ -232,10 +274,15 @@ func bqDataset(caseName string) Outcome {
 				},
 			},
 			{
-				Kind: Loss, Wording: "the dataset and everything in it, if a new dataset has its name",
+				Kind: Loss, Wording: "all of it, if it was a dataset in AWS or Azure. A linked dataset has to be subscribed to again",
+				SourceHeading: "lost if it was another kind", AppliesWhen: IfConditionFails,
+				Evidence: []Evidence{noLinkedBack, bqNoTimeTravel()},
+			},
+			{
+				Kind: Loss, Wording: "the dataset as a whole, if a new dataset has its name",
 				SourceHeading: "lost if a new dataset has its name", AppliesWhen: IfConditionFails,
 				Evidence: []Evidence{
-					losesTheUndo,
+					bqNameTaken(),
 					onDecember28(bigQueryDatasets, "However, you still might be able to recover specific tables from the deleted dataset"),
 				},
 			},
@@ -261,7 +308,16 @@ func bqDataset(caseName string) Outcome {
 			Sentence:      `run the SQL statement "UNDROP SCHEMA" with the name of the dataset, in the location where the dataset was`,
 			SourceHeading: "the undo", Evidence: &undrop,
 		}},
-		Checks: []Check{{Text: "does this say that there is no such dataset?", Moment: AfterRun, Command: show}},
+		Checks: []Check{
+			{
+				Text: `is "type" "DEFAULT", and is "location" not one of AWS or Azure?`, Moment: BeforeRun,
+				Command: showing(onDecember28(
+					bigQueryDocs+"reference/rest/v2/datasets",
+					"The type of the dataset, one of: DEFAULT - only accessible by owner and authorized accounts, PUBLIC - accessible by everyone, LINKED - linked dataset, EXTERNAL - dataset with definition in external metadata catalog",
+				)),
+			},
+			{Text: "does this say that there is no such dataset?", Moment: AfterRun, Command: show},
+		},
 		Notes: []Note{
 			{
 				Text:      `before the run, "maxTimeTravelHours" in this is the time in hours. That is 168, which are 7 days, unless somebody changed it:`,

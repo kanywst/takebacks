@@ -14,6 +14,13 @@ func gcloudStorageRm() Rule {
 	)
 	object := wholeName("<object>")
 	bucket := Placeholder{Name: "<bucket>", FilledFrom: ThingPart, Source: "bucket"}
+	keptForever := onDecember28(storageDocs+"pause-hard-deletions", "When you pause hard deletions for a bucket, soft-deleted objects are instead retained in a soft-deleted state indefinitely, regardless of their soft delete retention durations.")
+	softDeleted := func(output string) *CommandTemplate {
+		return readingWith(
+			"gcloud storage ls --soft-deleted --exhaustive --full <object>", onDecember28(reference+"ls", listUsage),
+			onDecember28(reference+"ls", output), object,
+		)
+	}
 
 	// The options for whole folders, older versions and names from a file are left
 	// out, because they remove more than the objects that are named.
@@ -71,7 +78,33 @@ func gcloudStorageRm() Rule {
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the list can be empty", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember28(reference+"ls", "For features like soft delete, the API may return an empty list.")},
+				Evidence: []Evidence{
+					onDecember28(reference+"ls", "For features like soft delete, the API may return an empty list. If present, continue querying."),
+					onDecember28(reference+"restore", "Restore a specific soft-deleted version of object in a bucket by specifying the generation."),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "an older one can be in the list", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(softDelete, "The soft delete feature preserves objects and buckets that get deleted or overwritten by retaining them in a soft-deleted state for a specified period of time."),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "the access list", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(storageDocs+"json_api/v1/objects/restore", "The restored object inherits the bucket's default object ACL, unless copySourceAcl is true."),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "more time", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					keptForever,
+					onDecember28(storageDocs+"pause-hard-deletions", "If any objects have passed their retention duration, they're permanently deleted when you resume hard deletions."),
+				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "when hard deletions were paused", AppliesWhen: WhenOver,
+				Evidence: []Evidence{keptForever},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a lifecycle rule", AppliesWhen: UntilOver,
@@ -87,7 +120,7 @@ func gcloudStorageRm() Rule {
 				},
 			},
 			{
-				Kind: Loss, Wording: "the object, unless Object Versioning was on", SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
+				Kind: Loss, Wording: "the object, unless Object Versioning was on or hard deletions were paused", SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
 					onDecember28(softDelete, "The soft delete policy includes a retention duration that defines how long soft-deleted resources are retained before they're permanently deleted."),
 				},
@@ -108,11 +141,8 @@ func gcloudStorageRm() Rule {
 				),
 			},
 			{
-				Text: "is the object in the list?", Moment: AfterRun,
-				Command: readingWith(
-					"gcloud storage ls --soft-deleted <object>", onDecember28(reference+"ls", listUsage),
-					onDecember28(reference+"ls", "Displays soft-deleted resources only."), object,
-				),
+				Text: "is the object in the list, deleted at the time of this run? An older one is not what you want back", Moment: AfterRun,
+				Command: softDeleted("Displays soft-deleted resources only."),
 			},
 		},
 		Notes: []Note{
@@ -139,8 +169,19 @@ func gcloudStorageRm() Rule {
 				),
 			},
 			{Text: "the undo brings back the version that was deleted last, and overwrites an object that has the name by then", ShownWhen: NoteUntilOver},
-			{Text: "the list can be empty although the object is still there, so try the undo even then", ShownWhen: NoteUntilOver},
-			{Text: "the object comes back with a new generation number and in the Standard storage class", ShownWhen: NoteUntilOver},
+			{
+				Text:      "if the undo finds nothing but the check after the run lists the object, add a # sign and the generation number from the list to the object in the undo, all in single quotes",
+				ShownWhen: NoteUntilOver,
+			},
+			{
+				Text:      "the object comes back with a new generation number, in the Standard storage class and with the default access list of the bucket instead of its own",
+				ShownWhen: NoteUntilOver,
+			},
+			{Text: "pausing hard deletions for the bucket gives more time. Bring the object back before they are resumed", ShownWhen: NoteUntilOver},
+			{
+				Text:      "if hard deletions were paused for the bucket, the object can still be there, and can be restored until they are resumed. This shows it:",
+				ShownWhen: NoteWhenOver, Command: softDeleted("List all available metadata about items in rows."),
+			},
 			{Text: "a lifecycle rule of the bucket can delete the object again after the undo", ShownWhen: NoteUntilOver},
 			{Text: "if the bucket was deleted too, it has to be restored before the object", ShownWhen: NoteUntilOver},
 			{Text: "if the project is deleted too, the time can be shorter", ShownWhen: NoteUntilOver},

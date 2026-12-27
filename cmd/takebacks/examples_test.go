@@ -77,7 +77,7 @@ var examples = []struct {
 		"bq rm -f -t shop.orders",
 		"IF it was a standard table, not a view or an external table, until at least 2 days after you run it", 3,
 	},
-	{"bq rm -r -f shop", "IF no new dataset has its name yet, until at least 2 days after you run it", 3},
+	{"bq rm -r -f shop", "IF it was an ordinary dataset, not a linked one or one in AWS or Azure, until at least 2 days after you run it", 3},
 	{"bq rm shop.orders", `DON'T KNOW the rule does not cover "shop.orders"`, 5},
 	{"az keyvault delete --name prod", "IF soft-delete was on for the vault and nobody purges it, until at least 7 days after you run it", 3},
 }

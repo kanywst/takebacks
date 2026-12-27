@@ -41,7 +41,13 @@ func kubectlDeletePvc() Rule {
 					Evidence: []Evidence{
 						onDecember27(reclaimPage, "Instead, it is moved to the Released phase, where all of its data can be manually recovered."),
 						onDecember27(volumes, "But it is not yet available for another claim because the previous claimant's data remains on the volume."),
+						onDecember28(volumes, "However, if you want a PVC to bind to a specific PV, you need to pre-bind them."),
+						onDecember28(volumes, "By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC."),
 					},
+				},
+				{
+					Kind: WayBackClaim, SourceHeading: "steps that would delete the data", AppliesWhen: Always,
+					Evidence: []Evidence{onDecember28(volumes, "Manually clean up the data on the associated storage asset accordingly. Manually delete the associated storage asset.")},
 				},
 				{
 					Kind:               Loss,
@@ -56,14 +62,18 @@ func kubectlDeletePvc() Rule {
 				},
 			},
 			UndoSteps: []UndoStep{{
-				Sentence:      "make a new PersistentVolume with the same storage asset, and a new claim",
+				Sentence:      "make a new PersistentVolume with the same storage asset, and a new claim that names this volume",
 				SourceHeading: "the undo",
 				Evidence:      &newVolume,
 			}},
 			Checks: []Check{policy(BeforeRun), policy(AfterRun)},
-			Notes: []Note{{
-				Text: `after the run, a kept volume is "Released". When it is not in the list, it is gone`, ShownWhen: NoteAlways,
-			}},
+			Notes: []Note{
+				{
+					Text:      "do not clean up the data and do not delete the storage asset. The page has both as steps right before the undo, and they would delete what you want back",
+					ShownWhen: NoteAlways,
+				},
+				{Text: `after the run, a kept volume is "Released". When it is not in the list, it is gone`, ShownWhen: NoteAlways},
+			},
 			Tried: Tried{State: NotOnARealAccount},
 		}},
 	}

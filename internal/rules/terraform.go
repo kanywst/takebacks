@@ -13,11 +13,13 @@ func terraformOptions(own ...Option) []Option {
 		},
 		harmlessValue("-var"),
 		harmlessValue("-var-file"),
-		trueOrFalse("-lock"),
 		harmlessValue("-lock-timeout"),
 	)
 }
 
+// trueOrFalse is an option whose value stands after =. After a space, as in
+// "-input false", terraform reads the value as an argument and stops with an error,
+// so nothing is deleted that the answer does not name.
 func trueOrFalse(name string) Option {
 	option := harmlessValue(name)
 	option.Allowed = Allowed{Words: []string{"true", "false"}}

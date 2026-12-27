@@ -11,7 +11,7 @@ func TestExpectedAnswersForKubectlDeleteNamespace(t *testing.T) {
 	rows := func(lost string) []string {
 		return []string{
 			"lost: everything in the " + lost,
-			"note: volumes with the reclaim policy Retain are kept",
+			"note: the volumes of the deleted claims go too, unless their reclaim policy is Retain",
 			"page: https://kubernetes.io/docs/tasks/administer-cluster/namespaces/",
 			"page: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/",
 			"page: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_delete/",
@@ -39,7 +39,8 @@ func claimRows(ranGiven bool, lost, place string) []string {
 	return append(
 		rows,
 		"after:"+question+place,
-		"undo: make a new PersistentVolume with the same storage asset, and a new claim",
+		"undo: make a new PersistentVolume with the same storage asset, and a new claim that names this volume",
+		"note: do not clean up the data and do not delete the storage asset. The page has both as steps right before the undo, and they would delete what you want back",
 		`note: after the run, a kept volume is "Released". When it is not in the list, it is gone`,
 		notOnARealAccount,
 	)
@@ -63,12 +64,15 @@ func TestExpectedAnswersForKubectlDeletePvc(t *testing.T) {
 }
 
 func TestExpectedAnswersForHelmUninstall(t *testing.T) {
-	const first = "IF you can do without the data in the volumes it removed"
+	const (
+		notFromTheChart = "everything in the removed resources that did not come from the chart, such as data in volumes and custom objects"
+		first           = "IF you can do without " + notFromTheChart
+	)
 	kept := []string{
-		"lost: the data in the volumes it removed",
+		"lost: " + notFromTheChart,
 		"undo: | helm rollback web <revision>",
 		"note: if the release was installed again since, this replaces the new one",
-		"note: use the last revision in this list, because without a number Helm goes to the one before it: | helm history web",
+		"note: name the last revision from before the uninstall, because without a number Helm goes to the one before it. It is the last in this list, unless the release was installed again: | helm history web",
 		notOnARealAccount,
 	}
 	placed := append([]string{}, kept...)
@@ -80,6 +84,7 @@ func TestExpectedAnswersForHelmUninstall(t *testing.T) {
 	for _, test := range []expected{
 		{"helm uninstall web", "", 4, isDocumented, []string{"lost: the release web, its resources and its history"}},
 		{"helm uninstall web db --wait", "2h", 4, isDocumented, []string{"lost: the releases web and db, their resources and their history"}},
+		{"helm uninstall web --wait legacy", "", 4, isDocumented, []string{"lost: the releases web and legacy, their resources and their history"}},
 		{"helm uninstall web --cascade foreground", "", 4, isDocumented, []string{"lost: the release web, its resources and its history"}},
 		{"helm uninstall web --keep-history", "", 3, first, kept},
 		{"helm uninstall --keep-history web", "400d", 3, first, kept},
@@ -94,27 +99,26 @@ func TestExpectedAnswersForTerraform(t *testing.T) {
 		"lost: every change of the state since then, if you use the undo",
 		`after: is this the same as the backup file, apart from what you removed and the number "serial"? | terraform state pull`,
 		"undo: | terraform state push -force <backup-file>",
-		`note: the command writes a backup to disk. In a trial with local state it was next to the state, and its name ended in ".backup"`,
+		`note: the command writes a new backup file. In a trial with local state it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
+		`note: do not take "terraform.tfstate.backup". In the trial it was older, and the check did not show that`,
+		"note: do the check above first, and the undo in the same folder and workspace. -force also turns off the check that the file belongs to this state",
 		"note: the undo discards every change of the state since, so do not use it when something has changed",
 		"note: run no apply until it is undone, because it would create the objects again",
 		"note: when the state has changed, import the objects one at a time instead",
 		"tried: yes 2026-12-28 terraform 1.17.3",
 	}
 	destroyed := []string{
-		"lost: every object that this configuration manages, or with -target only the chosen ones and their dependencies",
+		"lost: every object that this configuration manages, or with -target the chosen ones and also objects that are connected to them",
+		"note: in a trial, -target also destroyed the objects that depend on the chosen one",
 		"note: some vendors keep a deleted object for a while. Ask about the vendor's own delete command",
-		"page: https://developer.hashicorp.com/terraform/cli/commands/destroy",
-		"page: https://developer.hashicorp.com/terraform/cli/commands/apply",
-		"page: https://developer.hashicorp.com/terraform/cli/commands/plan",
-		"page: https://developer.hashicorp.com/terraform/cli/state/recover",
 	}
 	const first = "IF you have the backup file and nothing has changed the state since"
 	for _, test := range []expected{
 		{"terraform state rm aws_instance.web", "", 3, first, removed},
-		{`terraform state rm -lock=false 'module.a["b"].aws_instance.web' module.c`, "400d", 3, first, removed},
-		{"terraform destroy", "", 4, notMentioned, destroyed},
-		{"terraform destroy -auto-approve -target=aws_instance.web -lock=false", "2h", 4, notMentioned, destroyed},
-		{"terraform destroy -var 'size=1' -input=false -no-color", "", 4, notMentioned, destroyed},
+		{`terraform state rm -lock=true 'module.a["b"].aws_instance.web' module.c`, "400d", 3, first, removed},
+		{"terraform destroy", "", 4, isDocumented, destroyed},
+		{"terraform destroy -auto-approve -target=aws_instance.web -lock=false", "2h", 4, isDocumented, destroyed},
+		{"terraform destroy -var 'size=1' -input=false -no-color", "", 4, isDocumented, destroyed},
 	} {
 		test.check(t)
 	}
@@ -129,6 +133,11 @@ func TestClusterCommandsWithoutAnAnswer(t *testing.T) {
 		"kubectl delete pvc $CLAIM":                          "$CLAIM has no quotes and could add options",
 		"kubectl delete pvc/data":                            `no rule for "kubectl delete pvc/data"`,
 		"kubectl delete pod web":                             `no rule for "kubectl delete pod"`,
+		"kubectl delete pvc a --cascade b":                   `the option --cascade is not in the rule for "kubectl delete pvc"`,
+		"kubectl delete ns web --cascade=background":         `the option --cascade is not in the rule for "kubectl delete ns"`,
+		"helm uninstall web --wait=legacy":                   `the option --wait=legacy is not in the rule for "helm uninstall"`,
+		"terraform state rm -lock=false aws_instance.web":    `"false" is not a value that -lock accepts`,
+		"terraform state rm -lock aws_instance.web":          `"aws_instance.web" is not a value that -lock accepts`,
 		"kubectl delete ns web --dry-run=client":             `the option --dry-run is not in the rule for "kubectl delete ns"`,
 		"kubectl --context prod delete ns web":               `the option --context is not in any rule for "kubectl"`,
 		"sudo kubectl delete ns web":                         "sudo may make kubectl act on another account",

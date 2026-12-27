@@ -28,9 +28,14 @@ func kubectlDeleteNamespace() Rule {
 					WordingWithoutName: "everything in the deleted namespaces",
 					SourceHeading:      "what is lost", AppliesWhen: Always, Evidence: []Evidence{everything},
 				},
-				{Kind: WayBackClaim, SourceHeading: "volumes that are kept", AppliesWhen: Always, Evidence: []Evidence{keptWithRetain()}},
+				{
+					Kind: WayBackClaim, SourceHeading: "the volumes of its claims", AppliesWhen: Always,
+					Evidence: []Evidence{deletedWithItsClaim(), keptWithRetain()},
+				},
 			},
-			Notes: []Note{{Text: "volumes with the reclaim policy Retain are kept", ShownWhen: NoteAlways}},
+			Notes: []Note{{
+				Text: "the volumes of the deleted claims go too, unless their reclaim policy is Retain", ShownWhen: NoteAlways,
+			}},
 			PagesRead: []PageRead{
 				{Page: page, ReadOn: december27()},
 				{Page: kubernetes + "concepts/overview/working-with-objects/namespaces/", ReadOn: december27()},

@@ -58,7 +58,7 @@ func openCalls() []openCall {
 			{"namespaces", "a", ""}, {"namespaces", "a b", ""}, {"namespaces", "", Incomplete}, {"namespaces", "a/b", ValueNotAccepted},
 			{"namespaces", "a --namespace x --context x --cluster x --user x --kubeconfig x --server x", ""},
 			{"namespaces", "a --as x --as-group x --as-uid x", ""},
-			{"namespaces", "a --cascade orphan --timeout 1m --output name --grace-period 0 --request-timeout 1m --cache-dir x", ""},
+			{"namespaces", "a --timeout 1m --output name --grace-period 0 --request-timeout 1m --cache-dir x", ""},
 			{"namespaces", "a --ignore-not-found --wait --interactive --now --disable-compression", ""},
 			{"namespaces", "a --match-server-version --warnings-as-errors", ""},
 		}}
@@ -79,6 +79,9 @@ func openCalls() []openCall {
 		}},
 		{"shipped", "terraform state rm", `terraform state rm "module.VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
 			{"an address", "a", ""}, {"an address", `'a["b/c"].d'`, ""},
+		}},
+		{"shipped", "terraform state rm", "terraform state rm module.a -lock=VALUE", quoted, []realValue{
+			{"a lock", "true", ""}, {"a lock", "false", ValueNotAccepted},
 		}},
 		{"shipped", kmsRule, kmsRule + " --key-id VALUE", quoted, oneKey},
 		{"shipped", kmsRule, kmsRule + " --key-id VALUE" + wait + "7", quoted, oneKey},

@@ -8,12 +8,15 @@ func terraformStateRm() Rule {
 		push  = state + "/push"
 		pull  = state + "/pull"
 	)
+	lock := harmlessValue("-lock")
+	// Without the lock somebody else can change the state at the same time.
+	lock.Allowed = Allowed{Words: []string{"true"}}
 	return Rule{
 		CommandName: "terraform state rm",
 		VendorTool:  "terraform",
 		VendorName:  "Terraform",
 		ActsOnline:  Yes,
-		Options:     terraformOptions(harmlessSwitch("-ignore-remote-version")),
+		Options:     terraformOptions(lock, harmlessSwitch("-ignore-remote-version")),
 		Things: ThingSource{
 			Kind: "address", TakenFrom: Words, Min: 1, Max: 0, Patterns: []string{"<address...>"},
 		},
@@ -41,6 +44,8 @@ func terraformStateRm() Rule {
 					SourceHeading: "what the undo discards", AppliesWhen: IfConditionFails,
 					Evidence: []Evidence{
 						onDecember27(push, "-force - Disable the safety checks for differing lineage and higher remote serial."),
+						onDecember28(push, "Both of these safety checks can be disabled with the -force flag. This is not recommended."),
+						onDecember28(push, "A differing lineage suggests that the states are completely different and you may lose data."),
 						onDecember27(push, "If you disable the safety checks and are pushing state, the destination state will be overwritten."),
 						onDecember27(push, "A higher serial suggests that data is in the destination state that isn't accounted for in the local state being pushed."),
 					},
@@ -69,7 +74,12 @@ func terraformStateRm() Rule {
 			}},
 			Notes: []Note{
 				{
-					Text:      `the command writes a backup to disk. In a trial with local state it was next to the state, and its name ended in ".backup"`,
+					Text:      `the command writes a new backup file. In a trial with local state it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
+					ShownWhen: NoteAlways,
+				},
+				{Text: `do not take "terraform.tfstate.backup". In the trial it was older, and the check did not show that`, ShownWhen: NoteAlways},
+				{
+					Text:      "do the check above first, and the undo in the same folder and workspace. -force also turns off the check that the file belongs to this state",
 					ShownWhen: NoteAlways,
 				},
 				{Text: "the undo discards every change of the state since, so do not use it when something has changed", ShownWhen: NoteAlways},

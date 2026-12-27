@@ -165,9 +165,6 @@ func TestShippedPagesRead(t *testing.T) {
 			PageUse{PageRead{Page: kubernetesDocs + "reference/kubectl/generated/kubectl_delete/", ReadOn: checkDate}, name},
 		)
 	}
-	for _, page := range []string{"commands/destroy", "commands/apply", "commands/plan", "state/recover"} {
-		want = append(want, PageUse{PageRead{Page: terraformDocs + page, ReadOn: checkDate}, "terraform destroy"})
-	}
 	if got := Shipped().PagesRead(); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}

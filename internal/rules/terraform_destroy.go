@@ -11,6 +11,7 @@ func terraformDestroy() Rule {
 		Options: terraformOptions(
 			harmlessValue("-target"),
 			harmlessSwitch("-auto-approve"),
+			trueOrFalse("-lock"),
 			trueOrFalse("-input"),
 			harmlessSwitch("-compact-warnings"),
 			harmlessSwitch("-no-color"),
@@ -26,12 +27,18 @@ func terraformDestroy() Rule {
 		WorseOption:        None,
 		Outcomes: []Outcome{{
 			CaseName: "any configuration",
-			WayBack:  NotMentioned,
+			WayBack:  Documented,
 			Claims: []Claim{
-				{Kind: WayBackClaim, SourceHeading: "what the command does", AppliesWhen: Always, Evidence: []Evidence{allObjects}},
+				{ // the prompt of the command itself, as the tutorial shows it
+					Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
+					Evidence: []Evidence{onDecember28(
+						"https://developer.hashicorp.com/terraform/tutorials/state/resource-targeting",
+						"Terraform will destroy all your managed infrastructure, as shown above. There is no undo.",
+					)},
+				},
 				{
 					Kind:          Loss,
-					Wording:       "every object that this configuration manages, or with -target only the chosen ones and their dependencies",
+					Wording:       "every object that this configuration manages, or with -target the chosen ones and also objects that are connected to them",
 					SourceHeading: "what is lost", AppliesWhen: Always,
 					Evidence: []Evidence{
 						allObjects,
@@ -39,14 +46,9 @@ func terraformDestroy() Rule {
 					},
 				},
 			},
-			Notes: []Note{{
-				Text: "some vendors keep a deleted object for a while. Ask about the vendor's own delete command", ShownWhen: NoteAlways,
-			}},
-			PagesRead: []PageRead{
-				{Page: page, ReadOn: december27()},
-				{Page: terraformManual + "commands/apply", ReadOn: december27()},
-				{Page: terraformManual + "commands/plan", ReadOn: december27()},
-				{Page: terraformManual + "state/recover", ReadOn: december27()},
+			Notes: []Note{
+				{Text: "in a trial, -target also destroyed the objects that depend on the chosen one", ShownWhen: NoteAlways},
+				{Text: "some vendors keep a deleted object for a while. Ask about the vendor's own delete command", ShownWhen: NoteAlways},
 			},
 		}},
 	}

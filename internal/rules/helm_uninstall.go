@@ -25,11 +25,16 @@ func helmUninstall() Rule {
 				},
 			},
 			{
-				Kind: Loss, Wording: "the data in the volumes it removed",
+				Kind:          Loss,
+				Wording:       "everything in the removed resources that did not come from the chart, such as data in volumes and custom objects",
 				SourceHeading: "what is always lost", AppliesWhen: Always,
 				Evidence: []Evidence{
 					onDecember27(uninstalling, "remove all associated resources and mark the release as deleted, but retain the release history"),
 					deletedWithItsClaim(),
+					onDecember28(
+						kubernetes+"tasks/extend-kubernetes/custom-resources/custom-resource-definitions/",
+						"When you delete a CustomResourceDefinition, the server will uninstall the RESTful API endpoint and delete all custom objects stored in it.",
+					),
 				},
 			},
 			{
@@ -38,7 +43,10 @@ func helmUninstall() Rule {
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the revision to name", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(rollback, "If this argument is omitted or set to 0, it will roll back to the previous release.")},
+				Evidence: []Evidence{
+					onDecember27(rollback, "If this argument is omitted or set to 0, it will roll back to the previous release."),
+					onDecember28(docs+"helm/helm_install/", "reuse the given name, only if that name is a deleted release which remains in the history. This is unsafe in production"),
+				},
 			},
 		},
 		UndoSteps: []UndoStep{{Command: &CommandTemplate{
@@ -50,7 +58,8 @@ func helmUninstall() Rule {
 		Notes: []Note{
 			{Text: "if the release was installed again since, this replaces the new one", ShownWhen: NoteAlways},
 			{
-				Text: "use the last revision in this list, because without a number Helm goes to the one before it:", ShownWhen: NoteAlways,
+				Text:      "name the last revision from before the uninstall, because without a number Helm goes to the one before it. It is the last in this list, unless the release was installed again:",
+				ShownWhen: NoteAlways,
 				Command: readingWith("helm history <release>",
 					onDecember27(docs+"helm/helm_history/", "helm history RELEASE_NAME [flags]"),
 					onDecember27(rollback, "To see revision numbers, run 'helm history RELEASE'."), release),

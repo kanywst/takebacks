@@ -6,7 +6,8 @@ const (
 )
 
 // kubectlOptions gives the options of every rule for kubectl. Left out are those
-// that name other things, such as --all, and those that take a secret.
+// that name other things, such as --all, and those that take a secret. --cascade is
+// left out too: its value stands only after =, so in "--cascade b" the b is a name.
 func kubectlOptions() []Option {
 	namespace := carriedPlace("--namespace", "-n")
 	namespace.Position = Anywhere // the pages show only this one before the subcommand
@@ -20,7 +21,6 @@ func kubectlOptions() []Option {
 		carriedPlace("--as"),
 		carriedPlace("--as-group"),
 		carriedPlace("--as-uid"),
-		harmlessValue("--cascade"),
 		harmlessValue("--timeout"),
 		harmlessValue("--output", "-o"),
 		harmlessValue("--grace-period"),

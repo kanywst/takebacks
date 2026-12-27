@@ -66,7 +66,7 @@ func everyCatalogue() []called {
 				"helm uninstall web db --keep-history --kube-context prod",
 			},
 			"terraform state rm": {
-				"terraform state rm aws_instance.web", "terraform state rm -lock=false -var size=1 module.a 'module.b[0]'",
+				"terraform state rm aws_instance.web", "terraform state rm -lock=true -var size=1 module.a 'module.b[0]'",
 			},
 			"terraform destroy": {"terraform destroy", "terraform destroy -auto-approve -target=aws_instance.web -var size=1"},
 		}},

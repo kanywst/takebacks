@@ -110,6 +110,7 @@ var aDayLater = []string{
 	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
 	branchReflog, composeContainers, composeImages, patternSetting, assumeUnchanged,
 	helmRollsBack, targetOption,
+	helmReplace, customObjects, cleanUpVolume, preBind, bindsTheVolume, forceNotRecommended, otherState, noUndo,
 }
 
 const (

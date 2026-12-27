@@ -234,6 +234,8 @@ Read on 2026-12-27.
 
 > This deletes everything under the namespace!
 
+What happens to the volumes of its claims is in the entry for `kubectl delete pvc`.
+
 ### The names of the kinds for kubectl delete
 
 <https://kubernetes.io/docs/reference/kubectl/>
@@ -257,6 +259,14 @@ The last two are rows of a table. Read on 2026-12-27.
 > But it is not yet available for another claim because the previous claimant's data remains on the volume.
 >
 > If you want to reuse the same storage asset, create a new PersistentVolume with the same storage asset definition.
+>
+> However, if you want a PVC to bind to a specific PV, you need to pre-bind them.
+>
+> By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC.
+>
+> Manually clean up the data on the associated storage asset accordingly. Manually delete the associated storage asset.
+
+The last one is two steps of a list. They stand right before the sentence about reusing the storage asset, and they would delete the data.
 
 <https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/>
 
@@ -272,7 +282,7 @@ The last two are rows of a table. Read on 2026-12-27.
 >
 > In the preceding output, you can see that the volume bound to claim default/claim3 has reclaim policy Retain.
 
-All after the first were read on 2026-12-27.
+The two about binding and the two steps were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### helm uninstall
 
@@ -308,7 +318,19 @@ With `--keep-history`, the way back is there:
 
 > `helm history RELEASE_NAME [flags]`
 
-The sentence "This command rolls back a release to a previous revision." was read on 2026-12-28, the others after the first on 2026-12-27.
+A new install with `--replace` goes on in the same history:
+
+<https://helm.sh/docs/helm/helm_install/>
+
+> reuse the given name, only if that name is a deleted release which remains in the history. This is unsafe in production
+
+What the chart did not bring, such as custom objects, does not come back:
+
+<https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/>
+
+> When you delete a CustomResourceDefinition, the server will uninstall the RESTful API endpoint and delete all custom objects stored in it.
+
+The last two and the sentence "This command rolls back a release to a previous revision." were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### terraform destroy
 
@@ -318,7 +340,15 @@ The sentence "This command rolls back a release to a previous revision." was rea
 >
 > You can use the -target option to destroy a particular resource and its dependencies.
 
-The last one was read on 2026-12-28.
+In a trial with terraform 1.17.3 on 2026-12-28, `-target` also destroyed the objects that depend on the chosen one, and left those that the chosen one depends on.
+
+The prompt of the command, as a tutorial shows it:
+
+<https://developer.hashicorp.com/terraform/tutorials/state/resource-targeting>
+
+> Terraform will destroy all your managed infrastructure, as shown above. There is no undo.
+
+The last two were read on 2026-12-28.
 
 ### terraform state rm
 
@@ -344,7 +374,11 @@ The command itself raises the number "serial" of the state, so the undo needs `-
 >
 > `-force - Disable the safety checks for differing lineage and higher remote serial.`
 >
+> A differing lineage suggests that the states are completely different and you may lose data.
+>
 > A higher serial suggests that data is in the destination state that isn't accounted for in the local state being pushed.
+>
+> Both of these safety checks can be disabled with the -force flag. This is not recommended.
 >
 > If you disable the safety checks and are pushing state, the destination state will be overwritten.
 
@@ -358,7 +392,7 @@ The command itself raises the number "serial" of the state, so the undo needs `-
 
 > Import will find the existing resource from ID and import it into your Terraform state at the given ADDRESS.
 
-All after the first were read on 2026-12-27.
+The sentences about a differing lineage and about what is not recommended were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ## git, GitHub, npm, Docker, files
 

@@ -22,7 +22,7 @@ var shippedCommands = []string{
 	"kubectl delete namespace web", "kubectl delete namespaces web --wait", "kubectl delete ns web db --context prod",
 	"kubectl -n prod delete pvc data", "kubectl delete persistentvolumeclaim data", "kubectl delete persistentvolumeclaims data logs",
 	"helm uninstall web --keep-history -n prod",
-	"terraform state rm -lock=false aws_instance.web", "terraform destroy -auto-approve",
+	"terraform state rm -lock=true aws_instance.web", "terraform destroy -auto-approve",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,

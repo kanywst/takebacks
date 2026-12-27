@@ -115,7 +115,7 @@ func openCalls() []openCall {
 		{"shipped", "rm", "rm VALUE", single, []realValue{
 			{"paths", "a", ""}, {"paths", "a b", ""}, {"paths", "", Incomplete}, {"paths", "-rf a", ""}, {"paths", "-- -a", ""},
 			{"paths", "--recursive --dir --force a", ""}, {"paths", "-i -I --interactive --verbose a", ""},
-			{"paths", "--one-file-system --preserve-root --no-preserve-root a", ""}, {"paths", "-x -P a", ""},
+			{"paths", "--one-file-system --preserve-root --no-preserve-root a", ""}, {"paths", "-x a", ""},
 		}},
 
 		{"demo.First", "demo delete", "demo delete a/b --mode VALUE", quoted, []realValue{

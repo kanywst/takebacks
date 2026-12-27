@@ -65,7 +65,7 @@ func ghRepoDelete() Rule {
 			{Text: "this is about github.com. A server of your own can have other rules", ShownWhen: NoteAlways},
 			{Text: "it can take up to an hour until it can be restored", ShownWhen: NoteUntilOver},
 			{Text: "in an organization, only an owner can restore it", ShownWhen: NoteUntilOver},
-			{Text: "deleting a private repository also deletes its forks", ShownWhen: NoteAlways},
+			{Text: "deleting a private repository that is not itself a fork also deletes its forks", ShownWhen: NoteAlways},
 		},
 		Tried: Tried{State: NotOnARealAccount},
 	}

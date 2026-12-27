@@ -36,9 +36,11 @@ func everyCatalogue() []called {
 			},
 			"aws sqs purge-queue": {"aws sqs purge-queue --queue-url https://sqs.example/orders --region=eu-west-1"},
 			"docker volume rm":    {"docker volume rm pgdata", "docker volume rm --force pgdata cache"},
-			"docker compose down": {"docker compose down -v", "docker compose down web --volumes --rmi local -t 5", "docker compose down --remove-orphans"},
-			"gh repo archive":     {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
-			"gh repo delete":      {"gh repo delete octo/demo", "gh repo delete --yes", "gh repo delete https://github.com/octo/demo"},
+			"docker compose down": {
+				"docker compose down -v", "docker compose down web --volumes --rmi local -t 5", "docker compose down -v --rmi=all", "docker compose down --remove-orphans",
+			},
+			"gh repo archive": {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
+			"gh repo delete":  {"gh repo delete octo/demo", "gh repo delete --yes", "gh repo delete https://github.com/octo/demo"},
 			"git branch": {
 				"git branch -D topic", "git branch -d -f topic fix/a", "git -C ../site branch --delete --force topic", "git branch -d topic",
 				"git branch topic main",

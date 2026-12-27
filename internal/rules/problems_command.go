@@ -43,6 +43,9 @@ func (c *checker) command(o Outcome, t CommandTemplate) {
 func (c *checker) placeholdersIn(text string) []string {
 	var found []string
 	for _, word := range strings.Split(text, " ") {
+		if isOptionWithValue(word) {
+			continue
+		}
 		rest := word
 		for {
 			before, after, open := strings.Cut(rest, "<")
@@ -60,6 +63,14 @@ func (c *checker) placeholdersIn(text string) []string {
 		}
 	}
 	return found
+}
+
+// isOptionWithValue accepts --name=value, which some options need. Both sides are
+// plain, so every shell reads it as one word.
+func isOptionWithValue(word string) bool {
+	name, value, _ := strings.Cut(word, "=")
+	name, isLong := strings.CutPrefix(name, "--")
+	return isLong && name != "" && value != "" && isPlainText(name+value)
 }
 
 func isPlaceholderName(name string) bool {

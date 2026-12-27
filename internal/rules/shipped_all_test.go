@@ -19,10 +19,10 @@ var readers = []struct {
 	mayFollow []string
 }{
 	{"git reflog", []string{""}},
-	{"git status --short", []string{""}},
+	{"git status --short --untracked-files=all --ignore-submodules=none", []string{""}},
 	{"git show --no-patch", []string{""}},
 	{"git fsck --unreachable", []string{""}},
-	{"git config --get", []string{"gc.reflogExpireUnreachable", "gc.pruneExpire"}},
+	{"git config --get", []string{"gc.reflogExpireUnreachable", "gc.reflogExpire", "gc.pruneExpire"}},
 	{"gh repo view", []string{"--json isFork", "--json forkCount"}},
 	{"aws s3api get-bucket-versioning --bucket", []string{""}},
 	{"aws s3api list-object-versions --bucket", []string{"--prefix"}},

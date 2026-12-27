@@ -243,6 +243,18 @@ func TestProblemsOfCommands(t *testing.T) {
 	}
 }
 
+// An equals sign may stand only between a long option and a plain value.
+func TestAnOptionWithItsValueInACommand(t *testing.T) {
+	good := fullRule()
+	good.Outcomes[1].UndoSteps[0].Command.Text += " --show-files=all"
+	if problems := New(good).Problems(); len(problems) > 0 {
+		t.Errorf("got %v", problems)
+	}
+	for _, word := range []string{"a=b", "-a=b", "=b", "--=b", "--a=", "--a=b=c", "--a=$b", "--a;b=c", "--a=~", "--a=<kind>"} {
+		expectProblem(t, func(r *Rule) { r.Outcomes[1].UndoSteps[0].Command.Text += " " + word }, "not plain")
+	}
+}
+
 func TestProblemWhenTheThingMayBeMissing(t *testing.T) {
 	expectProblem(t, func(r *Rule) { r.Things.Min = 0 }, "may name nothing")
 }

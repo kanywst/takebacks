@@ -1,7 +1,8 @@
 package rules
 
 // rm has the options of Linux and macOS together. -W is left out, because it
-// brings files back on macOS.
+// brings files back on macOS, and so is -P, because some systems overwrite the
+// files with it first.
 func rm() Rule {
 	const page = "https://manpages.debian.org/bookworm/coreutils/rm.1.en.html"
 	return Rule{
@@ -21,7 +22,6 @@ func rm() Rule {
 			harmlessSwitch("--preserve-root"),
 			harmlessSwitch("--no-preserve-root"),
 			harmlessSwitch("-x"),
-			harmlessSwitch("-P"),
 		},
 		Things: ThingSource{
 			Kind: "path", TakenFrom: Words, Min: 1, Max: 0, Patterns: []string{"<path...>"},

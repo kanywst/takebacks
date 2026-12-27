@@ -115,7 +115,7 @@ func TestShippedQuotes(t *testing.T) {
 	for command, quotes := range want {
 		for _, quote := range quotes {
 			checkDate := checkDate
-			if quote[1] == submoduleSetting || quote[1] == submoduleReset {
+			if slices.Contains(aDayLater, quote[1]) {
 				checkDate.Day = 28
 			}
 			if !slices.ContainsFunc(got, func(use QuoteUse) bool {
@@ -134,16 +134,18 @@ func TestShippedQuotes(t *testing.T) {
 }
 
 func TestShippedPagesRead(t *testing.T) {
-	want := []PageUse{
+	compose := []PageUse{
 		{PageRead{Page: composeRm, ReadOn: checkDate}, "docker compose down"},
 		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker compose down"},
 		{PageRead{Page: "https://docs.docker.com/reference/compose-file/volumes/", ReadOn: checkDate}, "docker compose down"},
 		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker compose down"},
+	}
+	want := slices.Concat(compose, compose, compose, []PageUse{ // three of its outcomes have them
 		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker volume rm"},
 		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker volume rm"},
 		{PageRead{Page: gitDocs + "git-clean", ReadOn: checkDate}, "git clean"},
 		{PageRead{Page: gitBook + "Git-Tools-Stashing-and-Cleaning", ReadOn: checkDate}, "git clean"},
-	}
+	})
 	if got := Shipped().PagesRead(); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}

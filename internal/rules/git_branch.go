@@ -32,6 +32,14 @@ func gitBranch() Rule {
 			},
 			{
 				Kind:               Loss,
+				Wording:            "the reflog of the branch <name>",
+				WordingForSeveral:  "the reflogs of the branches <names>",
+				WordingWithoutName: "the reflogs of the deleted branches",
+				SourceHeading:      "what is always lost", AppliesWhen: Always,
+				Evidence: []Evidence{onDecember28(gitManual+"git-branch", "If the branch currently has a reflog then the reflog will also be deleted.")},
+			},
+			{
+				Kind:               Loss,
 				Wording:            "the commits that only the branch <name> had, if git has cleaned them up",
 				WordingForSeveral:  "the commits that only the branches <names> had, if git has cleaned them up",
 				WordingWithoutName: "the commits that only the deleted branches had, if git has cleaned them up",

@@ -32,11 +32,17 @@ var localQuotes = map[string][][3]string{
 		{"only committed work comes back", "In this particular case, we still have the v3 version of our file in a commit in our Git DB, and we could get it back by looking at our reflog, but if we had not committed it, Git still would have overwritten the file and it would be unrecoverable.", gitBook + "Git-Tools-Reset-Demystified"},
 		{"the undo", "It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.", gitBook + "Git-Internals-Maintenance-and-Data-Recovery"},
 		{"the old commits stay for a while", "git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.", gitDocs + "git-gc"},
+		{"another setting for the days", reflogExpire, gitDocs + "git-gc"},
+		{"the days count from the age of the entry", reflogExpire, gitDocs + "git-gc"},
+		{"another name for the old commit", origHead, gitDocs + "git-reset"},
+		{"settings can hide changes from the check", eachUntracked, gitDocs + "git-status"},
+		{"settings can hide changes from the check", untrackedSetting, gitDocs + "git-status"},
+		{"settings can hide changes from the check", noneIgnored, gitDocs + "git-status"},
 		{"what is lost", "Running git reset --hard ORIG_HEAD will let you go back to where you were, but it will discard your local changes, which you do not want.", gitDocs + "git-reset"},
 		{"what is lost", "Overwrite all files and directories with the version from <commit>, and may overwrite untracked files.", gitDocs + "git-reset"},
 		{"a setting can reset submodules as well", submoduleSetting, gitDocs + "git-config"},
 		{"a setting can reset submodules as well", submoduleReset, gitDocs + "git-reset"},
-		{"git status --short", "git status [<options>]", gitDocs + "git-status"},
+		{"git status --short --untracked-files=all --ignore-submodules=none", "git status [<options>]", gitDocs + "git-status"},
 		{"the output of git status --short", "Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).", gitDocs + "git-status"},
 		{"git branch rescue", "[--recurse-submodules] <branch-name> [<start-point>]", gitDocs + "git-branch"},
 	}, reflogQuotes...),
@@ -45,6 +51,7 @@ var localQuotes = map[string][][3]string{
 		{"git cleans up old commits by itself", "When common porcelain operations that create objects are run, they will check whether the repository has grown substantially since the last maintenance, and if so run git gc automatically.", gitDocs + "git-gc"},
 		{"the undo", "Even commits that were on branches that were deleted or commits that were overwritten with an --amend commit can be recovered (see Data Recovery for data recovery).", gitBook + "Git-Basics-Undoing-Things"},
 		{"the undo", "For example, you can start a branch named recover-branch at that commit (ab1afef):", gitBook + "Git-Internals-Maintenance-and-Data-Recovery"},
+		{"what is always lost", branchReflog, gitDocs + "git-branch"},
 		{"lost when git has cleaned up", "Prune loose objects older than date (default is 2 weeks ago, overridable by the config variable gc.pruneExpire).", gitDocs + "git-gc"},
 		{"git branch <branch>", "[--recurse-submodules] <branch-name> [<start-point>]", gitDocs + "git-branch"},
 		{"git show --no-patch", "git show [<options>]", gitDocs + "git-show"},
@@ -86,6 +93,8 @@ var localQuotes = map[string][][3]string{
 	"docker compose down": {
 		{"what the command does", "Stops containers and removes containers, networks, volumes, and images created by up.", composeRm},
 		{"what is lost", `Remove named volumes declared in the "volumes" section of the Compose file and anonymous volumes attached to containers`, composeRm},
+		{"the containers are lost", composeContainers, composeRm},
+		{"the images are lost", composeImages, composeRm},
 		{"external volumes stay", "Networks and volumes defined as external are never removed.", composeRm},
 	},
 	"rm": {
@@ -94,8 +103,22 @@ var localQuotes = map[string][][3]string{
 	},
 }
 
-// These two were looked up a day later than the others.
+// aDayLater are the quotes that were looked up a day later than the others.
+var aDayLater = []string{
+	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
+	branchReflog, composeContainers, composeImages,
+}
+
 const (
+	reflogExpire      = "git reflog expire removes reflog entries older than this time; defaults to 90 days."
+	origHead          = "Before the operation, ORIG_HEAD is set to the tip of the current branch."
+	eachUntracked     = "Also show individual files in untracked directories."
+	untrackedSetting  = "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."
+	noneIgnored       = "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."
+	branchReflog      = "If the branch currently has a reflog then the reflog will also be deleted."
+	composeContainers = "Containers for services defined in the Compose file."
+	composeImages     = `Remove images used by services. "local" remove only images that don't have a custom tag`
+
 	submoduleSetting = "A boolean indicating if commands should enable the --recurse-submodules option by default."
 	submoduleReset   = "using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject"
 )

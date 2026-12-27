@@ -26,14 +26,17 @@ func gitWithPlace(place string, rows ...string) []string {
 func resetRows(ranGiven bool, usual string) []string {
 	rows := []string{"lost: uncommitted changes, and any untracked or ignored files it overwrote"}
 	if !ranGiven {
-		rows = append(rows, "before: does this print nothing? it does not show ignored files | git status --short")
+		rows = append(rows, "before: does this print nothing? it does not show ignored files | git status --short --untracked-files=all --ignore-submodules=none")
 	}
 	return append(
 		rows,
 		"after: nothing can show this any more",
 		"undo: | git reflog",
 		"undo: | git branch rescue <commit-from-the-reflog>",
-		"note: "+usual+" A setting can make that shorter, and no output means the default: | git config --get gc.reflogExpireUnreachable",
+		"note: "+usual+" Settings can make that shorter. No output from this one means the default: | git config --get gc.reflogExpireUnreachable",
+		"note: this setting can make it shorter too. No output means its default of 90 days: | git config --get gc.reflogExpire",
+		"note: the days count from the age of each entry in the reflog, not from the reset. When the last commit is old, it can be gone right after the reset",
+		"note: right after the reset, ORIG_HEAD names the old commit too",
 		"note: an ignored file that is in the way is overwritten too",
 		`note: if the setting "submodule.recurse" is on, submodules are reset as well`,
 		`note: the branch "rescue" has the old commits, and your own branch stays where it is`,
@@ -64,8 +67,8 @@ func TestExpectedAnswersForGitReset(t *testing.T) {
 	}
 }
 
-func branchRows(lost string, undo ...string) []string {
-	rows := []string{"lost: " + lost, "after: is the commit still there? | git show --no-patch <last-commit>"}
+func branchRows(reflog, commits string, undo ...string) []string {
+	rows := []string{"lost: " + reflog, "lost: " + commits, "after: is the commit still there? | git show --no-patch <last-commit>"}
 	for _, step := range undo {
 		rows = append(rows, "undo: | "+step)
 	}
@@ -80,7 +83,10 @@ func branchRows(lost string, undo ...string) []string {
 
 func TestExpectedAnswersForGitBranch(t *testing.T) {
 	const first = "IF git has not cleaned up its commits yet"
-	one := branchRows("the commits that only the branch topic had, if git has cleaned them up", "git branch topic <last-commit>")
+	one := branchRows(
+		"the reflog of the branch topic",
+		"the commits that only the branch topic had, if git has cleaned them up", "git branch topic <last-commit>",
+	)
 	for _, test := range []expected{
 		{"git branch -D topic", "", 3, first, one},
 		{"git branch -D topic", "400d", 3, first, one},
@@ -89,10 +95,12 @@ func TestExpectedAnswersForGitBranch(t *testing.T) {
 		{"git branch --delete topic --force", "", 3, first, one},
 		{"git -C ../site branch -D topic", "", 3, first, gitWithPlace(" -C ../site", one...)},
 		{"git branch -D topic fix/a", "", 3, first, branchRows(
+			"the reflogs of the branches topic and fix/a",
 			"the commits that only the branches topic and fix/a had, if git has cleaned them up",
 			"git branch topic <last-commit>", "git branch fix/a <last-commit>",
 		)},
 		{`git branch -D "fix/$NAME"`, "", 3, first, branchRows(
+			"the reflogs of the deleted branches",
 			"the commits that only the deleted branches had, if git has cleaned them up", "git branch <branch> <last-commit>",
 		)},
 	} {
@@ -139,7 +147,7 @@ func deletedRows(ranGiven bool, name string) []string {
 		"note: this is about github.com. A server of your own can have other rules",
 		"note: it can take up to an hour until it can be restored",
 		"note: in an organization, only an owner can restore it",
-		"note: deleting a private repository also deletes its forks",
+		"note: deleting a private repository that is not itself a fork also deletes its forks",
 		"tried: not-on-a-real-account",
 	)
 }
@@ -149,7 +157,7 @@ func TestExpectedAnswersForGhRepoDelete(t *testing.T) {
 	over := []string{
 		"lost: team permissions", "lost: the repository",
 		"note: this is about github.com. A server of your own can have other rules",
-		"note: deleting a private repository also deletes its forks",
+		"note: deleting a private repository that is not itself a fork also deletes its forks",
 	}
 	for _, test := range []expected{
 		{"gh repo delete octo/demo --yes", "", 3, first + "90 days after you run it", deletedRows(false, demo)},
@@ -171,23 +179,30 @@ func TestExpectedAnswersForNpmAndDockerCompose(t *testing.T) {
 		"lost: the published package, and the same version can never be published again",
 		"note: after all versions are gone, 24 hours have to pass before a new one",
 	}
-	down := []string{
-		"lost: everything in the volumes of this project",
-		`note: volumes that are "external" are never removed`,
-		"page: https://docs.docker.com/reference/cli/docker/compose/down/",
-		"page: https://docs.docker.com/engine/storage/volumes/",
-		"page: https://docs.docker.com/reference/compose-file/volumes/",
-		"page: https://docs.docker.com/reference/cli/docker/volume/rm/",
+	down := func(more ...string) []string {
+		rows := append([]string{"lost: everything in the volumes of this project", "lost: the containers it removed"}, more...)
+		return append(rows, afterDown...)
 	}
 	for _, test := range []expected{
 		{"npm unpublish octo-demo@1.0.0", "", 4, isDocumented, unpublished},
 		{"npm unpublish @octo/demo --force", "2h", 4, isDocumented, unpublished},
 		{"npm unpublish", "", 4, isDocumented, unpublished},
-		{"docker compose down -v", "", 4, notMentioned, down},
-		{"sudo docker compose down web --volumes --rmi local -t 5 --remove-orphans", "2h", 4, notMentioned, down},
+		{"docker compose down -v", "", 4, notMentioned, down()},
+		{"docker compose down -v --rmi all", "", 4, notMentioned, down("lost: the images that its services used")},
+		{"docker compose down --rmi=local --volumes", "", 4, notMentioned, down("lost: the images that its services used, apart from those with a custom tag")},
+		{"sudo docker compose down web --volumes --rmi local -t 5 --remove-orphans", "2h", 4, notMentioned, down("lost: the images that its services used, apart from those with a custom tag")},
 	} {
 		test.check(t)
 	}
+}
+
+// afterDown are the rows of docker compose down after the losses.
+var afterDown = []string{
+	`note: volumes that are "external" are never removed`,
+	"page: https://docs.docker.com/reference/cli/docker/compose/down/",
+	"page: https://docs.docker.com/engine/storage/volumes/",
+	"page: https://docs.docker.com/reference/compose-file/volumes/",
+	"page: https://docs.docker.com/reference/cli/docker/volume/rm/",
 }
 
 func TestExpectedAnswersForRm(t *testing.T) {
@@ -234,6 +249,7 @@ func TestLocalCommandsWithoutAnAnswer(t *testing.T) {
 		"docker compose down -v --rmi none":           `"none" is not a value that --rmi accepts`,
 		"rm":                                          "the command names no path",
 		"rm -W build":                                 `the option -W is not in the rule for "rm"`,
+		"rm -P build":                                 `the option -P is not in the rule for "rm"`,
 		"rm -r -R build":                              "-R is given twice",
 	} {
 		r := call(command).runBoth(t)

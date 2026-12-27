@@ -7,6 +7,7 @@ func gitReset() Rule {
 		page   = gitManual + "git-reset"
 		status = gitManual + "git-status"
 	)
+	allEntries := onDecember28(gitManual+"git-gc", "git reflog expire removes reflog entries older than this time; defaults to 90 days.")
 	return Rule{
 		CommandName: "git reset",
 		VendorTool:  "git",
@@ -54,6 +55,20 @@ func gitReset() Rule {
 							"git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.",
 						)},
 					},
+					{Kind: WayBackClaim, SourceHeading: "another setting for the days", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
+					{Kind: WayBackClaim, SourceHeading: "the days count from the age of the entry", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
+					{
+						Kind: WayBackClaim, SourceHeading: "another name for the old commit", AppliesWhen: Always,
+						Evidence: []Evidence{onDecember28(page, "Before the operation, ORIG_HEAD is set to the tip of the current branch.")},
+					},
+					{
+						Kind: WayBackClaim, SourceHeading: "settings can hide changes from the check", AppliesWhen: Always,
+						Evidence: []Evidence{
+							onDecember28(status, "Also show individual files in untracked directories."),
+							onDecember28(status, "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."),
+							onDecember28(status, "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."),
+						},
+					},
 					{
 						Kind: Loss, Wording: "uncommitted changes, and any untracked or ignored files it overwrote",
 						SourceHeading: "what is lost", AppliesWhen: IfConditionFails,
@@ -83,7 +98,8 @@ func gitReset() Rule {
 				Checks: []Check{
 					{
 						Text: "does this print nothing? it does not show ignored files", Moment: BeforeRun,
-						Command: readingGit("git status --short",
+						// Settings can hide untracked files and submodules from the short form.
+						Command: readingGit("git status --short --untracked-files=all --ignore-submodules=none",
 							onDecember27(status, "git status [<options>]"),
 							onDecember27(status, "Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).")),
 					},
@@ -93,6 +109,15 @@ func gitReset() Rule {
 					usualDays("git keeps the old commits for 30 days by default.", WhenRanMissing),
 					usualDays("git's default of 30 days has not passed yet.", BeforeUsualEnd),
 					usualDays("git's default of 30 days has passed, so the commits may be gone.", AfterUsualEnd),
+					{
+						Text:    "this setting can make it shorter too. No output means its default of 90 days:",
+						Command: gitSetting("gc.reflogExpire"), ShownWhen: NoteAlways,
+					},
+					{
+						Text:      "the days count from the age of each entry in the reflog, not from the reset. When the last commit is old, it can be gone right after the reset",
+						ShownWhen: NoteAlways,
+					},
+					{Text: "right after the reset, ORIG_HEAD names the old commit too", ShownWhen: NoteAlways},
 					{Text: "an ignored file that is in the way is overwritten too", ShownWhen: NoteAlways},
 					{Text: `if the setting "submodule.recurse" is on, submodules are reset as well`, ShownWhen: NoteAlways},
 					{Text: `the branch "rescue" has the old commits, and your own branch stays where it is`, ShownWhen: NoteAlways},
@@ -106,7 +131,7 @@ func gitReset() Rule {
 
 func usualDays(start string, when NoteWhen) Note {
 	return Note{
-		Text:      start + " A setting can make that shorter, and no output means the default:",
+		Text:      start + " Settings can make that shorter. No output from this one means the default:",
 		Command:   gitSetting("gc.reflogExpireUnreachable"),
 		ShownWhen: when,
 	}

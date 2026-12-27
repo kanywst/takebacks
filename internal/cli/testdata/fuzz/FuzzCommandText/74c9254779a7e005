@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("aws s3 rm s3://myb-ucket/report.cs\x10\x00\x00\x00region \\u\xfe\xfe\xfe\xfe\xfe\xfe\xfe-west-1s--p.c")

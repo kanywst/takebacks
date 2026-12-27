@@ -96,8 +96,9 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 		{
 			"git -C ../site reset --hard HEAD~3",
 			[]string{
-				"git -C ../site status --short", "git -C ../site reflog", "git -C ../site branch rescue <commit-from-the-reflog>",
-				"git -C ../site config --get gc.reflogExpireUnreachable",
+				"git -C ../site status --short --untracked-files=all --ignore-submodules=none",
+				"git -C ../site reflog", "git -C ../site branch rescue <commit-from-the-reflog>",
+				"git -C ../site config --get gc.reflogExpireUnreachable", "git -C ../site config --get gc.reflogExpire",
 			},
 		},
 		{

@@ -265,6 +265,10 @@ Read on 2026-12-27.
 <https://git-scm.com/docs/git-gc>
 
 > git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.
+>
+> git reflog expire removes reflog entries older than this time; defaults to 90 days.
+
+Both count from the age of the entry, not from the reset. The first is the setting `gc.reflogExpireUnreachable`, the second is `gc.reflogExpire`.
 
 <https://git-scm.com/docs/git-reset>
 
@@ -273,6 +277,8 @@ Read on 2026-12-27.
 > `Overwrite all files and directories with the version from <commit>, and may overwrite untracked files.`
 >
 > using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject
+>
+> Before the operation, ORIG_HEAD is set to the tip of the current branch.
 
 <https://git-scm.com/docs/git-config>
 
@@ -286,7 +292,7 @@ Read on 2026-12-27.
 
 > It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.
 
-The two quotes about submodules were read on 2026-12-28, the others after the first on 2026-12-27.
+The two quotes about submodules, the one about 90 days and the one about ORIG_HEAD were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### git branch -D
 
@@ -308,6 +314,12 @@ The 30 days above do not hold here: the reflog of the branch goes away with the 
 
 Read on 2026-12-27.
 
+<https://git-scm.com/docs/git-branch>
+
+> If the branch currently has a reflog then the reflog will also be deleted.
+
+This one was read on 2026-12-28.
+
 ### The undo and the checks for git reset --hard and git branch -D
 
 <https://git-scm.com/docs/git-reflog>
@@ -325,6 +337,14 @@ Read on 2026-12-27.
 > `git status [<options>]`
 >
 > Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).
+>
+> Also show individual files in untracked directories.
+>
+> The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1].
+>
+> none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5].
+
+The last three are about `--untracked-files=all` and `--ignore-submodules=none`, and were read on 2026-12-28.
 
 <https://git-scm.com/docs/git-config>
 
@@ -469,8 +489,12 @@ The last three were read on 2026-12-27.
 > Stops containers and removes containers, networks, volumes, and images created by up.
 >
 > Networks and volumes defined as external are never removed.
+>
+> Containers for services defined in the Compose file.
+>
+> Remove images used by services. "local" remove only images that don't have a custom tag
 
-The last two were read on 2026-12-27.
+The first was read on 2026-12-26, the next two on 2026-12-27 and the last two on 2026-12-28.
 
 ### railway volume delete
 

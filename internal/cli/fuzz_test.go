@@ -58,7 +58,9 @@ func problemOfCommand(command string) string {
 	for _, name := range placeholders {
 		command = strings.ReplaceAll(command, name, "\x00")
 	}
-	if strings.Trim(strings.ReplaceAll(command, "\x00", ""), plain) != "" {
+	// These two are the only words with a sign that the rules have themselves.
+	withoutRules := strings.NewReplacer("\x00", "", " --untracked-files=all", "", " --ignore-submodules=none", "").Replace(command)
+	if strings.Trim(withoutRules, plain) != "" {
 		return "a command has more than plain names"
 	}
 	for _, piece := range strings.Split(command, "\x00")[1:] {
@@ -86,6 +88,10 @@ func TestCommandsThatMustNotBeShown(t *testing.T) {
 		"demo restore a;b":                          false,
 		"demo restore $X":                           false,
 		"demo restore a>b":                          false,
+		"demo restore a=b":                          false,
+		"demo restore a --as=slow":                  false,
+		"git status --short --untracked-files=all":  true,
+		"git status --short --untracked-files=no":   false,
 	} {
 		if got := problemOfCommand(command); (got == "") != isGood {
 			t.Errorf("%s: got %q", command, got)

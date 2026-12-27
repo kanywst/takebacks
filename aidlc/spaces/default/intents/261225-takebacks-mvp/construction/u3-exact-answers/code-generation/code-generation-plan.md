@@ -90,9 +90,9 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Endpoint: the Call
 
-- [ ] **Step 22. Red.** `--json` before and after the command, given twice, with a value. Every call of the exit code tests a second time with `--json`: same code, same streams (NFR4.18). A crash while the JSON is written leaves standard output empty. The help and usage texts of mockups 7 and 8. Stories: US4.1 (AC4.1.1), US4.2.
-- [ ] **Step 23. Green.** `--json` in the call, and the choice between the two forms in one place. Stories: US4.1, US4.2.
-- [ ] **Step 24. Refactor** while the tests stay green.
+- [x] **Step 22. Red.** `--json` before and after the command, given twice, with a value. Every call of the exit code tests a second time with `--json`: same code, same streams (NFR4.18). A crash while the JSON is written leaves standard output empty. The help and usage texts of mockups 7 and 8. Stories: US4.1 (AC4.1.1), US4.2.
+- [x] **Step 23. Green.** `--json` in the call, and the choice between the two forms in one place. Stories: US4.1, US4.2.
+- [x] **Step 24. Refactor** while the tests stay green.
 
 ### What Holds for the Whole Program
 

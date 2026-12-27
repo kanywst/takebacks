@@ -11,7 +11,7 @@ import (
 const (
 	reports = "https://github.com/kanywst/takebacks/issues\n"
 
-	usageLines = `usage: takebacks 'COMMAND' [--ran TIME]
+	usageLines = `usage: takebacks 'COMMAND' [--ran TIME] [--json]
        echo 'COMMAND' | takebacks
 `
 	singleQuotes = "\nUse single quotes, so that your shell does not change the command first.\n"
@@ -26,6 +26,7 @@ It reads the command as text. It never runs it.
 ` + usageLines + `
   --ran TIME   when the command ran: how long ago (30m, 2h, 8d, 1d12h)
                or a date and time (2026-12-26T03:10)
+  --json       print the answer as JSON
   --help       show this text
   --version    show the version
 

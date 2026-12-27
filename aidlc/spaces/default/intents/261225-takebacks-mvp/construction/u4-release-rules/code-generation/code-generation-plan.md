@@ -43,55 +43,55 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Preparation
 
-- [ ] **Step 1. Project structure and test runner.** Nothing new is needed. The command in `unit-test-instructions.md` runs on the unchanged code and passes. Stories: US2.6, US2.7, US2.8.
+- [x] **Step 1. Project structure and test runner.** Nothing new is needed. The command in `unit-test-instructions.md` runs on the unchanged code and passes. Stories: US2.6, US2.7, US2.8.
 
 ### Corrections (Two Branches)
 
-- [ ] **Step 2. Red: a command of one word.** The test rule in `internal/demo`. Options right after the tool, joined letters, `--`, a variable, `sudo`. Two broken catalogues for the new check. (BR19.8) Stories: US2.8 (AC2.8.5).
-- [ ] **Step 3. Green and Refactor.** `match.go` and `problems.go`. No earlier test changes. Stories: US2.8.
-- [ ] **Step 4. Red: a variable in a quoted option.** The four forms for each of the three kinds of value, as text and as JSON. (BR19.9) Stories: US2.6.
-- [ ] **Step 5. Green and Refactor.** `open.go`. Any earlier test that expects the whole word is named in the summary. Stories: US2.6.
+- [x] **Step 2. Red: a command of one word.** The test rule in `internal/demo`. Options right after the tool, joined letters, `--`, a variable, `sudo`. Two broken catalogues for the new check. (BR19.8) Stories: US2.8 (AC2.8.5).
+- [x] **Step 3. Green and Refactor.** `match.go` and `problems.go`. No earlier test changes. Stories: US2.8.
+- [x] **Step 4. Red: a variable in a quoted option.** The four forms for each of the three kinds of value, as text and as JSON. (BR19.9) Stories: US2.6.
+- [x] **Step 5. Green and Refactor.** `open.go`. Any earlier test that expects the whole word is named in the summary. Stories: US2.6.
 
 ### Tests Over All Rules
 
-- [ ] **Step 6. Red.** Each new test of `security-design.md` with the wrong rule or command that it has to refuse: commands that only read, the place stays, opposite switches, commands that do nothing, second names, no line to type in a text, secrets, the collection of quotes, the list of what was tried, and the guards for the lists of tools and commands. (NFR2.10, NFR2.11, NFR3.6, NFR5.9, NFR5.12, NFR6.9, NFR7.5, NFR9.15, NFR9.16) Stories: US2.6, US2.7, US2.8.
-- [ ] **Step 7. Green and Refactor.** The tests pass for the five rules of U1, and their missing quotes are added to `docs/sources.md`. The lists get the tools of the first group. Stories: US2.6, US2.7, US2.8. These two steps belong to the branch of the first group.
+- [x] **Step 6. Red.** Each new test of `security-design.md` with the wrong rule or command that it has to refuse: commands that only read, the place stays, opposite switches, commands that do nothing, second names, no line to type in a text, secrets, the collection of quotes, the list of what was tried, and the guards for the lists of tools and commands. (NFR2.10, NFR2.11, NFR3.6, NFR5.9, NFR5.12, NFR6.9, NFR7.5, NFR9.15, NFR9.16) Stories: US2.6, US2.7, US2.8.
+- [x] **Step 7. Green and Refactor.** The tests pass for the five rules of U1, and their missing quotes are added to `docs/sources.md`. The lists get the tools of the first group. Stories: US2.6, US2.7, US2.8. These two steps belong to the branch of the first group.
 
 ### Local and Hosting (Third Branch)
 
-- [ ] **Step 8. Red.** Expected answers for `git reset`, `git branch`, `git stash drop`, `git stash clear`, `git clean`, `gh repo delete`, `npm unpublish`, `docker compose down` and `rm`, with `--ran` just before, at and after each end, and the usual 30 days of `git reset`. (BR24.1 to BR25.4, NFR4.21, NFR5.10) Stories: US2.8.
-- [ ] **Step 9. Green.** The nine rules, their good calls, real values and quotes. Stories: US2.8.
-- [ ] **Step 10. Trials.** `git reset --hard` and `git branch -D` with the commands that the built program shows. Program, version and date go into the rules. (BR19.6) Stories: US2.8 (AC2.8.2).
-- [ ] **Step 11. Refactor** while the tests stay green, and the checks for this branch.
+- [x] **Step 8. Red.** Expected answers for `git reset`, `git branch`, `git stash drop`, `git stash clear`, `git clean`, `gh repo delete`, `npm unpublish`, `docker compose down` and `rm`, with `--ran` just before, at and after each end, and the usual 30 days of `git reset`. (BR24.1 to BR25.4, NFR4.21, NFR5.10) Stories: US2.8.
+- [x] **Step 9. Green.** The nine rules, their good calls, real values and quotes. Stories: US2.8.
+- [x] **Step 10. Trials.** `git reset --hard` and `git branch -D` with the commands that the built program shows. Program, version and date go into the rules. (BR19.6) Stories: US2.8 (AC2.8.2).
+- [x] **Step 11. Refactor** while the tests stay green, and the checks for this branch.
 
 ### Cluster and Infrastructure (Fourth Branch)
 
-- [ ] **Step 12. Red.** Second names, and expected answers for `kubectl delete namespace`, `kubectl delete pvc`, `helm uninstall`, `terraform state rm` and `terraform destroy`. (BR19.2, BR23.1 to BR23.5) Stories: US2.7.
-- [ ] **Step 13. Green.** `names.go` and the five rules, with the note about a release that was installed again. Stories: US2.7 (AC2.7.1, AC2.7.2).
-- [ ] **Step 14. Trial.** `terraform state rm` with local state, with the commands that the built program shows. Stories: US2.7 (AC2.7.3).
-- [ ] **Step 15. Refactor** while the tests stay green, and the checks for this branch.
+- [x] **Step 12. Red.** Second names, and expected answers for `kubectl delete namespace`, `kubectl delete pvc`, `helm uninstall`, `terraform state rm` and `terraform destroy`. (BR19.2, BR23.1 to BR23.5) Stories: US2.7.
+- [x] **Step 13. Green.** `names.go` and the five rules, with the note about a release that was installed again. Stories: US2.7 (AC2.7.1, AC2.7.2).
+- [x] **Step 14. Trial.** `terraform state rm` with local state, with the commands that the built program shows. Stories: US2.7 (AC2.7.3).
+- [x] **Step 15. Refactor** while the tests stay green, and the checks for this branch.
 
 ### AWS (Fifth Branch)
 
-- [ ] **Step 16. Red.** Expected answers for the eight commands, among them all cases of `rds delete-db-instance`, the four rows of opposite switches, and AC2.6.5 and AC2.6.6 word by word. (BR20.1 to BR20.8) Stories: US2.6.
-- [ ] **Step 17. Green.** The eight rules. Stories: US2.6 (AC2.6.1, AC2.6.2, AC2.6.3).
-- [ ] **Step 18. Refactor** while the tests stay green, and the checks for this branch.
+- [x] **Step 16. Red.** Expected answers for the eight commands, among them all cases of `rds delete-db-instance`, the four rows of opposite switches, and AC2.6.5 and AC2.6.6 word by word. (BR20.1 to BR20.8) Stories: US2.6.
+- [x] **Step 17. Green.** The eight rules. Stories: US2.6 (AC2.6.1, AC2.6.2, AC2.6.3).
+- [x] **Step 18. Refactor** while the tests stay green, and the checks for this branch.
 
 ### Google Cloud and Azure (Sixth Branch)
 
-- [ ] **Step 19. Red.** Expected answers for the two `gcloud` and three `az` commands, both ends of the Key Vault rules, and the numbers: at least 25 rules, second names not counted, and each of the eleven tools. (BR21.1 to BR22.3, BR19.1, NFR9.14) Stories: US2.6, US2.8 (AC2.8.4).
-- [ ] **Step 20. Green.** The five rules. Stories: US2.6 (AC2.6.1, AC2.6.7).
-- [ ] **Step 21. Refactor** while the tests stay green, and the checks for this branch.
+- [x] **Step 19. Red.** Expected answers for the two `gcloud` and three `az` commands, both ends of the Key Vault rules, and the numbers: at least 25 rules, second names not counted, and each of the eleven tools. (BR21.1 to BR22.3, BR19.1, NFR9.14) Stories: US2.6, US2.8 (AC2.8.4).
+- [x] **Step 20. Green.** The five rules. Stories: US2.6 (AC2.6.1, AC2.6.7).
+- [x] **Step 21. Refactor** while the tests stay green, and the checks for this branch.
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 22. The call.** The examples of `functional-spec.md`, all 24 rows, through the built program with their exit codes. Stories: US2.6, US2.7, US2.8.
-- [ ] **Step 23. Random input.** Each test runs for 15 seconds with the new commands. Stories: US2.6, US2.7, US2.8.
-- [ ] **Step 24. Time.** One command for each name, 5 times each, in `TestSpeedOfAnswers`. Tried once in a throwaway Linux container. (NFR1.9) Stories: US2.8.
-- [ ] **Step 25. The collection.** `docs/sources.md` is read once as a whole: every new command has its section, and the corrections at the end of the files with the facts are in. (BR19.7, NFR9.15) Stories: US2.6, US2.7, US2.8.
-- [ ] **Step 26. Every claim against its page.** A reader who did not write the rules opens every page and fills in the list of `security-design.md` for each rule. (NFR5.8) A doubt makes the claim smaller, or the rule is left out. Stories: US2.6 (AC2.6.4), US2.7 (AC2.7.4).
-- [ ] **Step 27. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the builds for all four targets, and one real run of `quotecheck` over all rules with its time and number of sites (NFR4.22). A target that is missed is reported and never lowered. Stories: all of this unit.
-- [ ] **Step 28. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: all of this unit.
+- [x] **Step 22. The call.** The examples of `functional-spec.md`, all 24 rows, through the built program with their exit codes. Stories: US2.6, US2.7, US2.8.
+- [x] **Step 23. Random input.** Each test runs for 15 seconds with the new commands. Stories: US2.6, US2.7, US2.8.
+- [x] **Step 24. Time.** One command for each name, 5 times each, in `TestSpeedOfAnswers`. Tried once in a throwaway Linux container. (NFR1.9) Stories: US2.8.
+- [x] **Step 25. The collection.** `docs/sources.md` is read once as a whole: every new command has its section, and the corrections at the end of the files with the facts are in. (BR19.7, NFR9.15) Stories: US2.6, US2.7, US2.8.
+- [x] **Step 26. Every claim against its page.** A reader who did not write the rules opens every page and fills in the list of `security-design.md` for each rule. (NFR5.8) A doubt makes the claim smaller, or the rule is left out. Stories: US2.6 (AC2.6.4), US2.7 (AC2.7.4).
+- [x] **Step 27. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the builds for all four targets, and one real run of `quotecheck` over all rules with its time and number of sites (NFR4.22). A target that is missed is reported and never lowered. Stories: all of this unit.
+- [x] **Step 28. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: all of this unit.
 
 ## Story Coverage
 

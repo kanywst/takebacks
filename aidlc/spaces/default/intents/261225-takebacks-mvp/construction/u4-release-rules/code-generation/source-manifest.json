@@ -1,0 +1,226 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-release-rules",
+  "version": 1,
+  "writes": [
+    {
+      "path": "cmd/takebacks/examples_test.go"
+    },
+    {
+      "path": "cmd/takebacks/speed_test.go"
+    },
+    {
+      "path": "docs/sources.md"
+    },
+    {
+      "path": "internal/cli/all_rules_test.go"
+    },
+    {
+      "path": "internal/cli/fuzz_test.go"
+    },
+    {
+      "path": "internal/cli/release_aws_test.go"
+    },
+    {
+      "path": "internal/cli/release_cloud_test.go"
+    },
+    {
+      "path": "internal/cli/release_cluster_test.go"
+    },
+    {
+      "path": "internal/cli/release_local_test.go"
+    },
+    {
+      "path": "internal/cli/release_test.go"
+    },
+    {
+      "path": "internal/cli/run_test.go"
+    },
+    {
+      "path": "internal/cli/testdata/fuzz/FuzzCommandText/74c9254779a7e005"
+    },
+    {
+      "path": "internal/cli/testdata/fuzz/FuzzNamesAndValues/f3ed54ca32a3f2bf"
+    },
+    {
+      "path": "internal/demo/demo_test.go"
+    },
+    {
+      "path": "internal/demo/one_word.go"
+    },
+    {
+      "path": "internal/engine/all_rules_test.go"
+    },
+    {
+      "path": "internal/engine/catalogue_test.go"
+    },
+    {
+      "path": "internal/engine/match.go"
+    },
+    {
+      "path": "internal/engine/one_word_test.go"
+    },
+    {
+      "path": "internal/engine/open.go"
+    },
+    {
+      "path": "internal/engine/paste_test.go"
+    },
+    {
+      "path": "internal/engine/quoted_option_test.go"
+    },
+    {
+      "path": "internal/engine/real_values_test.go"
+    },
+    {
+      "path": "internal/present/quoted_option_test.go"
+    },
+    {
+      "path": "internal/rules/aws.go"
+    },
+    {
+      "path": "internal/rules/aws_cognito_idp_delete_user_pool.go"
+    },
+    {
+      "path": "internal/rules/aws_dynamodb_delete_table.go"
+    },
+    {
+      "path": "internal/rules/aws_ec2_terminate_instances.go"
+    },
+    {
+      "path": "internal/rules/aws_kms_schedule_key_deletion.go"
+    },
+    {
+      "path": "internal/rules/aws_logs_delete_log_group.go"
+    },
+    {
+      "path": "internal/rules/aws_organizations_close_account.go"
+    },
+    {
+      "path": "internal/rules/aws_rds_delete_db_instance.go"
+    },
+    {
+      "path": "internal/rules/aws_s3_rb.go"
+    },
+    {
+      "path": "internal/rules/aws_secretsmanager_delete_secret.go"
+    },
+    {
+      "path": "internal/rules/aws_sqs_purge_queue.go"
+    },
+    {
+      "path": "internal/rules/az.go"
+    },
+    {
+      "path": "internal/rules/az_group_delete.go"
+    },
+    {
+      "path": "internal/rules/az_keyvault.go"
+    },
+    {
+      "path": "internal/rules/az_keyvault_delete.go"
+    },
+    {
+      "path": "internal/rules/az_keyvault_secret_delete.go"
+    },
+    {
+      "path": "internal/rules/docker_compose_down.go"
+    },
+    {
+      "path": "internal/rules/gcloud.go"
+    },
+    {
+      "path": "internal/rules/gcloud_projects_delete.go"
+    },
+    {
+      "path": "internal/rules/gcloud_secrets_delete.go"
+    },
+    {
+      "path": "internal/rules/gh_repo_delete.go"
+    },
+    {
+      "path": "internal/rules/git.go"
+    },
+    {
+      "path": "internal/rules/git_branch.go"
+    },
+    {
+      "path": "internal/rules/git_clean.go"
+    },
+    {
+      "path": "internal/rules/git_reset.go"
+    },
+    {
+      "path": "internal/rules/git_stash.go"
+    },
+    {
+      "path": "internal/rules/helm_uninstall.go"
+    },
+    {
+      "path": "internal/rules/kubectl.go"
+    },
+    {
+      "path": "internal/rules/kubectl_delete_namespace.go"
+    },
+    {
+      "path": "internal/rules/kubectl_delete_pvc.go"
+    },
+    {
+      "path": "internal/rules/names.go"
+    },
+    {
+      "path": "internal/rules/npm_unpublish.go"
+    },
+    {
+      "path": "internal/rules/options.go"
+    },
+    {
+      "path": "internal/rules/problems.go"
+    },
+    {
+      "path": "internal/rules/problems_command.go"
+    },
+    {
+      "path": "internal/rules/problems_exact_test.go"
+    },
+    {
+      "path": "internal/rules/problems_test.go"
+    },
+    {
+      "path": "internal/rules/rm.go"
+    },
+    {
+      "path": "internal/rules/shipped.go"
+    },
+    {
+      "path": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_aws_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_cloud_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_cluster_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_exact_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_local_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_test.go"
+    },
+    {
+      "path": "internal/rules/terraform.go"
+    },
+    {
+      "path": "internal/rules/terraform_destroy.go"
+    },
+    {
+      "path": "internal/rules/terraform_state_rm.go"
+    }
+  ]
+}

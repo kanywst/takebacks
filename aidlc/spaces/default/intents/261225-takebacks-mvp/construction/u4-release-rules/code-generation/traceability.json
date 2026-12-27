@@ -1,0 +1,518 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-release-rules",
+  "upstream_ids": [
+    "AC2.6.1",
+    "AC2.6.2",
+    "AC2.6.3",
+    "AC2.6.4",
+    "AC2.6.5",
+    "AC2.6.7",
+    "AC2.6.6",
+    "AC2.7.1",
+    "AC2.7.2",
+    "AC2.7.3",
+    "AC2.7.4",
+    "AC2.8.1",
+    "AC2.8.2",
+    "AC2.8.3",
+    "AC2.8.4",
+    "AC2.8.5",
+    "AC2.8.6",
+    "NFR2.7",
+    "NFR2.9",
+    "NFR5.1",
+    "NFR5.6",
+    "NFR1.8",
+    "NFR5.7",
+    "NFR5.8",
+    "NFR5.9",
+    "NFR5.10",
+    "NFR2.10",
+    "NFR2.11",
+    "NFR3.6",
+    "NFR5.11",
+    "NFR5.12",
+    "NFR5.4",
+    "NFR1.9",
+    "NFR1.1",
+    "NFR4.21",
+    "NFR4.22",
+    "NFR6.8",
+    "NFR6.9",
+    "NFR7.5",
+    "NFR7.2",
+    "NFR8.5",
+    "NFR9.14",
+    "NFR9.15",
+    "NFR9.16",
+    "NFR9.17",
+    "NFR2.1",
+    "BR18.4",
+    "BR5.2",
+    "BR19.1",
+    "BR24.3",
+    "BR19.2",
+    "BR19.3",
+    "BR19.4",
+    "BR4.5",
+    "BR19.5",
+    "BR19.6",
+    "BR19.7",
+    "BR19.8",
+    "BR12.6",
+    "BR19.9",
+    "BR20.1",
+    "BR20.2",
+    "BR20.3",
+    "BR20.4",
+    "BR20.5",
+    "BR20.6",
+    "BR20.7",
+    "BR20.8",
+    "BR21.1",
+    "BR21.2",
+    "BR22.1",
+    "BR22.2",
+    "BR22.3",
+    "BR23.1",
+    "BR23.2",
+    "BR23.3",
+    "BR23.4",
+    "BR23.5",
+    "BR24.1",
+    "BR24.2",
+    "BR24.4",
+    "BR25.1",
+    "BR25.2",
+    "BR25.3",
+    "BR25.4"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.6.1",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.6.2",
+      "status": "OK",
+      "target": "internal/rules/aws_cognito_idp_delete_user_pool.go"
+    },
+    {
+      "id": "AC2.6.3",
+      "status": "OK",
+      "target": "internal/cli/release_cloud_test.go"
+    },
+    {
+      "id": "AC2.6.4",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.6.5",
+      "status": "OK",
+      "target": "internal/rules/aws_rds_delete_db_instance.go"
+    },
+    {
+      "id": "AC2.6.6",
+      "status": "OK",
+      "target": "internal/rules/aws_dynamodb_delete_table.go"
+    },
+    {
+      "id": "AC2.6.7",
+      "status": "OK",
+      "target": "internal/rules/gcloud_projects_delete.go"
+    },
+    {
+      "id": "AC2.7.1",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.7.2",
+      "status": "OK",
+      "target": "internal/rules/helm_uninstall.go"
+    },
+    {
+      "id": "AC2.7.3",
+      "status": "OK",
+      "target": "internal/rules/terraform_state_rm.go"
+    },
+    {
+      "id": "AC2.7.4",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.8.1",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.8.2",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "AC2.8.3",
+      "status": "OK",
+      "target": "internal/rules/git_reset.go"
+    },
+    {
+      "id": "AC2.8.4",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "AC2.8.5",
+      "status": "OK",
+      "target": "internal/rules/rm.go"
+    },
+    {
+      "id": "AC2.8.6",
+      "status": "OK",
+      "target": "internal/cli/release_local_test.go"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "cmd/takebacks/speed_test.go"
+    },
+    {
+      "id": "NFR1.8",
+      "status": "OK",
+      "target": "internal/cli/fuzz_test.go"
+    },
+    {
+      "id": "NFR1.9",
+      "status": "OK",
+      "target": "cmd/takebacks/speed_test.go"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "cmd/takebacks/touches_test.go"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "internal/engine/paste_test.go"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "internal/engine/paste_test.go"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "internal/engine/all_rules_test.go"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "internal/cli/all_rules_test.go"
+    },
+    {
+      "id": "NFR4.21",
+      "status": "OK",
+      "target": "internal/cli/release_local_test.go"
+    },
+    {
+      "id": "NFR4.22",
+      "status": "OK",
+      "target": "cmd/quotecheck/main.go"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "internal/engine/catalogue_test.go"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "internal/engine/catalogue_test.go"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "internal/engine/real_values_test.go"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "internal/cli/release_cloud_test.go"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "docs/sources.md"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "internal/engine/all_rules_test.go"
+    },
+    {
+      "id": "NFR5.10",
+      "status": "OK",
+      "target": "internal/cli/release_cloud_test.go"
+    },
+    {
+      "id": "NFR5.11",
+      "status": "OK",
+      "target": ".github/workflows/quote-check.yml"
+    },
+    {
+      "id": "NFR5.12",
+      "status": "OK",
+      "target": "internal/engine/all_rules_test.go"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "internal/engine/one_word_test.go"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "OK",
+      "target": "internal/engine/all_rules_test.go"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "NFR7.5",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "NFR8.5",
+      "status": "OK",
+      "target": ".github/workflows/checks.yml"
+    },
+    {
+      "id": "NFR9.14",
+      "status": "OK",
+      "target": "internal/rules/shipped_test.go"
+    },
+    {
+      "id": "NFR9.15",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "NFR9.16",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "NFR9.17",
+      "status": "OK",
+      "target": ".github/workflows/checks.yml"
+    },
+    {
+      "id": "BR19.1",
+      "status": "OK",
+      "target": "internal/rules/shipped.go"
+    },
+    {
+      "id": "BR19.2",
+      "status": "OK",
+      "target": "internal/rules/names.go"
+    },
+    {
+      "id": "BR19.3",
+      "status": "OK",
+      "target": "internal/rules/az_keyvault.go"
+    },
+    {
+      "id": "BR19.4",
+      "status": "OK",
+      "target": "internal/rules/gcloud.go"
+    },
+    {
+      "id": "BR19.5",
+      "status": "OK",
+      "target": "internal/engine/all_rules_test.go"
+    },
+    {
+      "id": "BR19.6",
+      "status": "OK",
+      "target": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "id": "BR19.7",
+      "status": "OK",
+      "target": "docs/sources.md"
+    },
+    {
+      "id": "BR19.8",
+      "status": "OK",
+      "target": "internal/engine/one_word_test.go"
+    },
+    {
+      "id": "BR19.9",
+      "status": "OK",
+      "target": "internal/present/quoted_option_test.go"
+    },
+    {
+      "id": "BR20.1",
+      "status": "OK",
+      "target": "internal/rules/aws_secretsmanager_delete_secret.go"
+    },
+    {
+      "id": "BR20.2",
+      "status": "OK",
+      "target": "internal/rules/aws_s3_rb.go"
+    },
+    {
+      "id": "BR20.3",
+      "status": "OK",
+      "target": "internal/rules/aws_dynamodb_delete_table.go"
+    },
+    {
+      "id": "BR20.4",
+      "status": "OK",
+      "target": "internal/rules/aws_rds_delete_db_instance.go"
+    },
+    {
+      "id": "BR20.5",
+      "status": "OK",
+      "target": "internal/rules/aws_ec2_terminate_instances.go"
+    },
+    {
+      "id": "BR20.6",
+      "status": "OK",
+      "target": "internal/rules/aws_cognito_idp_delete_user_pool.go"
+    },
+    {
+      "id": "BR20.7",
+      "status": "OK",
+      "target": "internal/rules/aws_logs_delete_log_group.go"
+    },
+    {
+      "id": "BR20.8",
+      "status": "OK",
+      "target": "internal/rules/aws_organizations_close_account.go"
+    },
+    {
+      "id": "BR21.1",
+      "status": "OK",
+      "target": "internal/rules/gcloud_projects_delete.go"
+    },
+    {
+      "id": "BR21.2",
+      "status": "OK",
+      "target": "internal/rules/gcloud_secrets_delete.go"
+    },
+    {
+      "id": "BR22.1",
+      "status": "OK",
+      "target": "internal/rules/az_keyvault_delete.go"
+    },
+    {
+      "id": "BR22.2",
+      "status": "OK",
+      "target": "internal/rules/az_keyvault_secret_delete.go"
+    },
+    {
+      "id": "BR22.3",
+      "status": "OK",
+      "target": "internal/rules/az_group_delete.go"
+    },
+    {
+      "id": "BR23.1",
+      "status": "OK",
+      "target": "internal/rules/kubectl_delete_namespace.go"
+    },
+    {
+      "id": "BR23.2",
+      "status": "OK",
+      "target": "internal/rules/kubectl_delete_pvc.go"
+    },
+    {
+      "id": "BR23.3",
+      "status": "OK",
+      "target": "internal/rules/helm_uninstall.go"
+    },
+    {
+      "id": "BR23.4",
+      "status": "OK",
+      "target": "internal/rules/terraform_state_rm.go"
+    },
+    {
+      "id": "BR23.5",
+      "status": "OK",
+      "target": "internal/rules/terraform_destroy.go"
+    },
+    {
+      "id": "BR24.1",
+      "status": "OK",
+      "target": "internal/rules/git_reset.go"
+    },
+    {
+      "id": "BR24.2",
+      "status": "OK",
+      "target": "internal/rules/git_branch.go"
+    },
+    {
+      "id": "BR24.3",
+      "status": "OK",
+      "target": "internal/rules/git_stash.go"
+    },
+    {
+      "id": "BR24.4",
+      "status": "OK",
+      "target": "internal/rules/git_clean.go"
+    },
+    {
+      "id": "BR25.1",
+      "status": "OK",
+      "target": "internal/rules/gh_repo_delete.go"
+    },
+    {
+      "id": "BR25.2",
+      "status": "OK",
+      "target": "internal/rules/npm_unpublish.go"
+    },
+    {
+      "id": "BR25.3",
+      "status": "OK",
+      "target": "internal/rules/docker_compose_down.go"
+    },
+    {
+      "id": "BR25.4",
+      "status": "OK",
+      "target": "internal/rules/rm.go"
+    },
+    {
+      "id": "BR4.5",
+      "status": "OK",
+      "target": "internal/engine/match_test.go"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "internal/engine/decide_test.go"
+    },
+    {
+      "id": "BR12.6",
+      "status": "OK",
+      "target": "internal/engine/open_test.go"
+    },
+    {
+      "id": "BR18.4",
+      "status": "OK",
+      "target": "internal/rules/shipped_exact_test.go"
+    }
+  ]
+}

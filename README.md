@@ -163,7 +163,7 @@ A person should look at the undo before an agent runs it. It is a command that c
 | --- | --- |
 | AWS | `aws cognito-idp delete-user-pool`, `aws dynamodb delete-table`, `aws ec2 delete-snapshot`, `aws ec2 delete-volume`, `aws ec2 deregister-image`, `aws ec2 terminate-instances`, `aws kms schedule-key-deletion`, `aws logs delete-log-group`, `aws organizations close-account`, `aws rds delete-db-instance`, `aws s3 rb`, `aws s3 rm`, `aws secretsmanager delete-secret`, `aws sqs purge-queue` |
 | Azure | `az group delete`, `az keyvault delete`, `az keyvault secret delete` |
-| Google Cloud | `gcloud projects delete`, `gcloud secrets delete` |
+| Google Cloud | `bq rm`, `gcloud iam service-accounts delete`, `gcloud kms keys versions destroy`, `gcloud projects delete`, `gcloud secrets delete`, `gcloud sql instances delete`, `gcloud storage rm` |
 | Docker | `docker compose down`, `docker volume rm` |
 | Files | `rm` |
 | git | `git branch`, `git clean`, `git push`, `git reset`, `git stash clear`, `git stash drop` |

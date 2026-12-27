@@ -20,7 +20,7 @@ type paster struct {
 }
 
 // standIns are all tools that the rules have.
-var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "az", "demo", "erase"}
+var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "bq", "az", "demo", "erase"}
 
 func newPaster(t *testing.T) paster {
 	t.Helper()
@@ -188,6 +188,49 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 			},
 		},
 		{
+			"gcloud iam service-accounts delete ci@my-project.iam.gserviceaccount.com --project main",
+			[]string{
+				"gcloud iam service-accounts undelete <unique-id> --project main",
+				"gcloud iam service-accounts describe ci@my-project.iam.gserviceaccount.com --project main",
+				"gcloud iam service-accounts describe ci@my-project.iam.gserviceaccount.com --project main",
+			},
+		},
+		{
+			"gcloud storage rm gs://my-photos/" + longKey,
+			[]string{
+				"gcloud storage buckets describe gs://my-photos", "gcloud storage ls --soft-deleted gs://my-photos/" + longKey,
+				"gcloud storage restore gs://my-photos/" + longKey,
+				"gcloud storage buckets describe gs://my-photos", "gcloud storage ls --all-versions gs://my-photos/" + longKey,
+			},
+		},
+		{
+			"gcloud kms keys versions destroy 2 --location=global --key web --keyring prod",
+			[]string{
+				"gcloud kms keys describe web --location global --keyring prod", "gcloud kms keys versions describe 2 --key web --location global --keyring prod",
+				"gcloud kms keys versions restore 2 --key web --location global --keyring prod",
+				"gcloud kms keys versions enable 2 --key web --location global --keyring prod",
+				"gcloud kms keys versions describe 2 --key web --location global --keyring prod",
+			},
+		},
+		{
+			"gcloud sql instances delete my-orders --enable-final-backup",
+			[]string{
+				"gcloud sql backups list", "gcloud sql backups restore <backup-name> --restore-instance <new-instance>",
+				"gcloud sql instances describe my-orders", "gcloud sql backups list", "gcloud sql backups list",
+			},
+		},
+		{
+			"bq --location=EU rm -f -t my-project:shop.orders",
+			[]string{
+				"bq --location EU show --format=prettyjson my-project:shop.orders",
+				"bq --location EU cp --no_clobber my-project:shop.orders@<time-before> <new-table>",
+			},
+		},
+		{
+			"bq rm -r shop",
+			[]string{"bq show --format=prettyjson shop", "bq show --format=prettyjson shop", "bq show --format=prettyjson shop"},
+		},
+		{
 			"az keyvault delete -n my-vault -g web --subscription main",
 			[]string{
 				"az keyvault show --name my-vault --subscription main", "az keyvault show-deleted --name my-vault --subscription main",
@@ -269,6 +312,16 @@ var placeholderCalls = []string{
 	`kubectl delete persistentvolumeclaims INPUT-claim --kubeconfig "$K"`,
 	`helm uninstall "INPUT-$R" INPUT-release --keep-history --kube-context "$C" --namespace INPUT-namespace`,
 	`gcloud projects delete "$P" --account INPUT-account --configuration "$C" --project INPUT-project`,
+	`gcloud iam service-accounts delete "$A" --project INPUT-project`,
+	`gcloud storage rm "gs://$B/INPUT-object" --project INPUT-project`,
+	`gcloud storage rm "gs://INPUT-bucket/$NAME" gs://INPUT-bucket/INPUT-object --account "$A"`,
+	`gcloud kms keys versions destroy INPUT-version --key "$K" --keyring INPUT-ring --location INPUT-location`,
+	`gcloud kms keys versions destroy "$V" --key INPUT-key --keyring "$R" --location INPUT-location`,
+	`gcloud sql instances delete "INPUT-$DB" --enable-final-backup --project INPUT-project`,
+	`gcloud sql instances delete INPUT-instance --account "$A"`,
+	`bq --project_id INPUT-project rm -t "INPUT.$T"`,
+	`bq --location "$L" --project_id INPUT-project rm -t INPUT-table`,
+	`bq --project_id INPUT-project rm -r "INPUT_$D"`,
 	`az keyvault delete --name "$V" --subscription INPUT-subscription`,
 	`az keyvault secret delete --vault-name "$V" --name INPUT-secret --subscription INPUT-subscription`,
 	`az keyvault secret delete --vault-name INPUT-vault --name "$S"`,
@@ -511,6 +564,19 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"gcloud projects delete 'NAME'", "NAME", "<project>"},
 	{"gcloud projects delete my-project --impersonate-service-account 'NAME'", "NAME", "<impersonate-service-account>"},
 	{"gcloud secrets delete 'NAME'", "NAME", ""},
+	{"gcloud iam service-accounts delete 'NAME'", "NAME", "<account>"},
+	{"gcloud storage rm 'gs://photos/NAME'", "gs://photos/NAME", "<object>"},
+	{"gcloud storage rm gs://photos/a.jpg --project='NAME'", "NAME", "<project>"},
+	{"gcloud kms keys versions destroy 'NAME' --key web --keyring prod --location global", "NAME", "<version>"},
+	{"gcloud kms keys versions destroy 1 --key 'NAME' --keyring prod --location global", "NAME", "<key>"},
+	{"gcloud kms keys versions destroy 1 --key web --keyring='NAME' --location global", "NAME", "<keyring>"},
+	{"gcloud kms keys versions destroy 1 --key web --keyring prod --location 'NAME'", "NAME", "<location>"},
+	{"gcloud sql instances delete 'NAME' --enable-final-backup", "NAME", "<instance>"},
+	{"bq rm -t 'NAME'", "NAME", "<table>"},
+	{"bq rm -t 'main:NAME'", "main:NAME", "<table>"},
+	{"bq rm -r -f 'NAME'", "NAME", "<dataset>"},
+	{"bq --project_id 'NAME' rm -t shop.orders", "NAME", "<project>"},
+	{"bq --location='NAME' rm -r shop", "NAME", "<location>"},
 	{"az keyvault delete --name 'NAME'", "NAME", "<vault>"},
 	{"az keyvault secret delete --vault-name 'NAME' --name db", "NAME", "<vault>"},
 	{"az keyvault secret delete --vault-name prod --name='NAME'", "NAME", "<secret>"},
@@ -520,6 +586,17 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 
 var hostileNames = []string{
 	"x;>proof", "x$(>proof)", "x`>proof`", "x y", "x'y", `x"y`, "x\ny", "x\\", "x|y", "x&", "x>proof", "x<y", "x*", "x\x1b[2J", "x\u202ey", "x\xff", "x#", "~x", "x=y", "é",
+}
+
+// signsNotCoveredBy gives the signs of the rule for a call that has no option
+// before the subcommand.
+func signsNotCoveredBy(call string) string {
+	for _, rule := range rules.Shipped().All() {
+		if strings.HasPrefix(call, rule.CommandName+" ") {
+			return rule.Things.SignsNotCovered
+		}
+	}
+	return ""
 }
 
 func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
@@ -534,6 +611,11 @@ func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
 			quoted := strings.TrimSuffix(strings.TrimPrefix(inSingleQuotes(name), "'"), "'")
 			command := strings.ReplaceAll(place.command, "NAME", quoted)
 			got := onlyResult(t, askShipped(command, nil))
+			// A name with a sign that the rule does not cover gets no command at all.
+			hasSign := strings.ContainsAny(name, signsNotCoveredBy(command))
+			if hasSign && signProblem(got, strings.ReplaceAll(place.copied, "NAME", name)) == "" {
+				continue
+			}
 			if got.Verdict != sample.Verdict || got.Reason != sample.Reason || !slices.Equal(commandsOf(got), want) {
 				t.Errorf("%q: got %v %q with %q\nwant %v %q with %q",
 					command, got.Verdict, got.Reason, commandsOf(got), sample.Verdict, sample.Reason, want)

@@ -25,6 +25,14 @@ var takesSecrets = []struct{ call, option string }{
 	{"gcloud projects delete my-project", "--access-token-file"},
 	{"gcloud secrets delete db", "--trace-token"},
 	{"gcloud secrets delete db", "--access-token-file"},
+	{deleteAccount, "--trace-token"},
+	{deleteAccount, "--access-token-file"},
+	{"gcloud storage rm gs://photos/a.jpg", "--trace-token"},
+	{"gcloud storage rm gs://photos/a.jpg", "--access-token-file"},
+	{destroyVersion + ofTheKey, "--trace-token"},
+	{destroyVersion + ofTheKey, "--access-token-file"},
+	{deleteInstance, "--trace-token"},
+	{deleteInstance, "--access-token-file"},
 }
 
 const secret = "s3cret-value"

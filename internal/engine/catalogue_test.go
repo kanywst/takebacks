@@ -103,7 +103,26 @@ func everyCatalogue() []called {
 			"terraform destroy":      {"terraform destroy", "terraform destroy -auto-approve -target=aws_instance.web -var size=1"},
 			"gcloud projects delete": {"gcloud projects delete my-project", "gcloud projects delete my-project --quiet --account=ci"},
 			"gcloud secrets delete":  {"gcloud secrets delete db --location europe-west1", "gcloud secrets delete projects/a/secrets/db -q"},
-			"az keyvault delete":     {"az keyvault delete --name prod", "az keyvault delete -n prod -g web --subscription main"},
+			"gcloud iam service-accounts delete": {
+				"gcloud iam service-accounts delete ci@my-project.iam.gserviceaccount.com", "gcloud iam service-accounts delete 1234 -q --account ci",
+			},
+			"gcloud storage rm": {
+				"gcloud storage rm gs://photos/2026/a.jpg", "gcloud storage rm gs://photos/a.jpg --continue-on-error --project=main",
+			},
+			"gcloud kms keys versions destroy": {
+				"gcloud kms keys versions destroy 1 --key web --keyring prod --location global",
+				"gcloud kms keys versions destroy 1 --location=eu --keyring=prod --key=web --quiet", "gcloud kms keys versions destroy 1",
+			},
+			"gcloud sql instances delete": {
+				"gcloud sql instances delete orders", "gcloud sql instances delete orders --async --final-backup-retention-days 7",
+				"gcloud sql instances delete orders --enable-final-backup",
+				"gcloud sql instances delete orders --enable-final-backup --final-backup-retention-days=7 --final-backup-description last",
+			},
+			"bq rm": {
+				"bq rm -t shop.orders", "bq --location=EU --project_id main rm --force --table main:shop.orders", "bq rm -r -f shop",
+				"bq rm --dataset shop", "bq rm shop.orders", "bq rm -t -r shop.orders", "bq rm -t -d shop.orders",
+			},
+			"az keyvault delete": {"az keyvault delete --name prod", "az keyvault delete -n prod -g web --subscription main"},
 			"az keyvault secret delete": {
 				"az keyvault secret delete --vault-name prod --name db", "az keyvault secret delete --vault-name=prod -n db --subscription main",
 				"az keyvault secret delete --name db",

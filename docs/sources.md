@@ -729,11 +729,41 @@ The sentences about most resources, the permission, the discounts, the 7 days, t
 
 <https://docs.cloud.google.com/iam/docs/service-accounts-delete-undelete>
 
-> After 30 days, IAM permanently removes the service account.
+> You can usually undelete a deleted service account if it meets these criteria:
+>
+> The service account was deleted less than 30 days ago.
 >
 > There is no existing service account with the same name as the deleted service account.
+>
+> However, you cannot undelete the original service account, because the new service account has the same name.
+>
+> To address this issue, delete the new service account, then try to undelete the original service account.
+>
+> After 30 days, IAM permanently removes the service account. Google Cloud cannot recover the service account after it is permanently removed, even if you file a support request.
+>
+> When you undelete a service account, you must provide its numeric ID.
+>
+> The numeric ID is appended to the name of the deleted service account.
+>
+> the service account's identity does not change, and the service account retains its roles.
 
-The second is a condition for the undo. The undo is no longer only in beta:
+"Usually" is not a promise, and the pages of the API are more careful still:
+
+<https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts/undelete>
+
+> It is not always possible to restore a deleted service account. Use this method only as a last resort.
+
+<https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts/delete>
+
+> After you delete a service account, you might not be able to undelete it.
+
+A role that was taken away in the meantime stays away:
+
+<https://docs.cloud.google.com/iam/docs/allow-policies>
+
+> If you remove a deleted principal from a role binding, then undelete the principal, the principal is not added back to the role binding.
+
+The undo, which is no longer only in beta, and what shows the number for it:
 
 <https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/undelete>
 
@@ -741,17 +771,63 @@ The second is a condition for the undo. The undo is no longer only in beta:
 >
 > The deleted service account's unique ID must be provided when using the undelete command.
 
-All but the first were read on 2026-12-27.
+<https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/describe>
+
+> `gcloud iam service-accounts describe SERVICE_ACCOUNT [GCLOUD_WIDE_FLAG …]`
+>
+> This command shows metadata for a service account.
+
+<https://docs.cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts>
+
+> The unique, stable numeric ID for the service account.
+
+All were read on 2026-12-28.
 
 ### gcloud storage rm
 
 <https://docs.cloud.google.com/storage/docs/soft-delete>
 
+> Soft delete is enabled by default for all buckets that support it, with a default retention duration of 7 days.
+>
 > The default retention duration is 7 days and you can customize the retention duration between 3 days and 90 days.
 >
 > To disable soft delete, you set the retention duration to 0.
+>
+> During this time, the object or bucket can't be permanently deleted and can be restored.
+>
+> Zonal buckets that use Rapid Bucket don't support soft delete.
+>
+> Resources that were deleted before the new policy took effect are retained for the retention period that was active at their time of deletion.
+>
+> The soft delete policy includes a retention duration that defines how long soft-deleted resources are retained before they're permanently deleted.
 
-So only 3 days are certain, and only when soft delete is on. With Object Versioning on, the undo is another one, a copy of the noncurrent version:
+So only 3 days are certain, and only when soft delete is on:
+
+<https://docs.cloud.google.com/storage/docs/deleting-objects>
+
+> If you disable soft delete on a bucket, you can't recover deleted objects from that bucket.
+
+The undo, and what it does. On the page about soft delete:
+
+> When you restore an object, Cloud Storage generates a new version of the object.
+>
+> all restored objects are written to the Standard storage class
+>
+> the restored object will overwrite the existing live version.
+>
+> The overwritten object that was formerly live is then automatically soft-deleted.
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/storage/restore>
+
+> `gcloud storage restore [URLS …]`
+>
+> Restore latest soft-deleted version of object in a bucket.
+
+With Object Versioning on, the undo is another one, a copy of the noncurrent version. On the page about soft delete:
+
+> If you also have Object Versioning enabled on your bucket, deleted live objects become noncurrent
+>
+> When you delete a noncurrent object, it becomes soft-deleted.
 
 <https://docs.cloud.google.com/storage/docs/object-versioning>
 
@@ -759,19 +835,73 @@ So only 3 days are certain, and only when soft delete is on. With Object Version
 >
 > Even with Object Versioning disabled, you can make a copy of one of the existing noncurrent versions, which effectively restores the version.
 
-All but the first were read on 2026-12-27.
+<https://docs.cloud.google.com/storage/docs/using-versioned-objects>
+
+> `gcloud storage cp gs://BUCKET_NAME/OBJECT_NAME#GENERATION_NUMBER gs://BUCKET_NAME`
+
+The rule describes this copy only in words, because `#` starts a comment in some shells.
+
+A restored object can go again, and a bucket or project that is deleted too changes the undo:
+
+<https://docs.cloud.google.com/storage/docs/lifecycle>
+
+> When an object meets the criteria of one of the rules, Cloud Storage automatically performs a specified action on the object.
+
+<https://docs.cloud.google.com/storage/docs/use-soft-deleted-buckets>
+
+> After a bucket is soft deleted, you must restore the bucket before you can list or restore the soft-deleted objects in it.
+
+On the page about soft delete:
+
+> If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter.
+
+What shows the settings and the object:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/describe>
+
+> `gcloud storage buckets describe URL`
+
+<https://docs.cloud.google.com/storage/docs/use-soft-delete>
+
+> `gcloud storage buckets describe gs://BUCKET_NAME --format="default(soft_delete_policy)"`
+
+<https://docs.cloud.google.com/storage/docs/using-object-versioning>
+
+> `gcloud storage buckets describe gs://BUCKET_NAME --format="default(versioning_enabled)"`
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/storage/ls>
+
+> `gcloud storage ls [PATH …] [--additional-headers=HEADER=VALUE] [--all-versions, -a]`
+>
+> Displays soft-deleted resources only.
+>
+> Include noncurrent object versions in the listing.
+>
+> For features like soft delete, the API may return an empty list.
+
+The sentence about the copy of a noncurrent version and the one about a deleted project were read on 2026-12-27, all others on 2026-12-28.
 
 ### gcloud kms keys versions destroy
 
 <https://docs.cloud.google.com/kms/docs/destroy-restore>
 
 > The default scheduled for destruction duration is 30 days.
+>
+> However, after the configured scheduled for destruction duration, destruction isn't reversible. Any data encrypted with this key version can't be decrypted.
+>
+> which lets you restore a previously imported key by providing the same original key material.
 
-That is only the default. The shortest duration is in another place:
+The 30 days are only the default. The shortest duration is in another place:
 
 <https://docs.cloud.google.com/kms/docs/key-states>
 
-> The minimum duration is 24 hours for all keys, except for import-only keys which have a minimum duration of 0.
+> The minimum duration is 24 hours for all keys, except for import-only keys which have a minimum duration of 0. The maximum duration is 120 days.
+>
+> The duration is only configurable during key creation.
+>
+> The key version can be restored into the disabled state within the scheduled destruction period.
+>
+> While a key version is in this state, it can't be used for cryptographic operations, and requests to use the key fail.
 
 The page of the command names 24 hours for every key:
 
@@ -779,7 +909,49 @@ The page of the command names 24 hours for every key:
 
 > Schedules the given version for destruction in 24 hours.
 
-The last two were read on 2026-12-27.
+While the key cannot be used, a service that needs it can lose data for good:
+
+<https://docs.cloud.google.com/kms/docs/cmek>
+
+> Some services can experience permanent data loss when the CMEK remains disabled or inaccessible for too long.
+
+The undo has two steps:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/restore>
+
+> `gcloud kms keys versions restore VERSION [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]`
+>
+> This moves the version from Scheduled for destruction to Disabled.
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/enable>
+
+> `gcloud kms keys versions enable VERSION [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]`
+>
+> Only a version which is Disabled can be Enabled.
+
+What shows the key and the version:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/describe>
+
+> `gcloud kms keys describe (KEY : --keyring=KEYRING --location=LOCATION) [GCLOUD_WIDE_FLAG …]`
+
+<https://docs.cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys>
+
+> Whether this key may contain imported versions only.
+>
+> If not specified at creation time, the default duration is 30 days.
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/describe>
+
+> `gcloud kms keys versions describe VERSION [--attestation-file=ATTESTATION_FILE] [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]`
+
+<https://docs.cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys.cryptoKeyVersions>
+
+> This version is scheduled for destruction, and will be destroyed soon.
+>
+> The time this CryptoKeyVersion's key material is scheduled for destruction. Only present if state is DESTROY_SCHEDULED.
+
+All were read on 2026-12-28.
 
 ### gcloud secrets delete
 
@@ -814,6 +986,16 @@ Such a backup has to be made before. The sentences about the new secret and the 
 > If you delete an instance accidentally without taking a final backup, then you can request to recover the instance by contacting Cloud Customer Care within 4 days from the time that the instance is deleted.
 >
 > If the instance can be recovered, then the instance configuration, including IP addresses used before the deletion, are restored.
+>
+> If you take a final backup as part of deleting an instance, then you can use this backup to recover the instance, either by creating an instance from the final backup or by restoring the final backup to an existing instance.
+>
+> the status of the final backup is FAILED
+>
+> If the instance-level final backup setting is enabled, then Cloud SQL takes a final backup by using the instance setting
+>
+> When you delete an instance, Cloud SQL deletes all resources for the instance, including on-demand backups and automated backups.
+>
+> The deleted instance name can be reused immediately to create a new instance.
 
 Another page says that there is no way back without a final backup, so that request is only a chance:
 
@@ -822,14 +1004,192 @@ Another page says that there is no way back without a final backup, so that requ
 > If you delete an instance without taking a final backup of the data, then no data recovery is possible.
 >
 > By default, Cloud SQL retains the final backup for 30 days.
+>
+> This can range from 1 day to 365 days for standard backups, or 1 day to 10 years for enhanced backups.
+>
+> You can then restore the instance from the backup as long as it's available.
+>
+> the selection you make when you delete your instance must match the final backup instance configuration you set when you enabled final backup for your instance.
+>
+> Restoring from a backup doesn't retain the IP address of the deleted instance.
+>
+> Retained backups are backups that are retained by Cloud SQL after an instance is deleted.
+>
+> Since replica instances are copies of primary instances, backups are maintained with the primary instance.
+>
+> Final backups aren't supported for replica instances.
 
-All but the first were read on 2026-12-27.
+The option of the command:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/sql/instances/delete>
+
+> Enables the final backup to be taken at the time of instance deletion.
+>
+> The valid range is between 1 and 365. For instances managed by BackupDR, the valid range is between 1 day and 10 years (3653 days). Default value is 30 days.
+
+A backup can go early:
+
+<https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/manage-backups-deleted-instance>
+
+> You can delete a final or retained on-demand and automated backup for a deleted instance at any time.
+>
+> Once you manually delete a retained or final backup, it can't be recovered.
+>
+> To shorten the retention period of a final backup (set an expiration time that's earlier than the current one), you need the
+
+The undo, and what it does not bring back:
+
+<https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/restore>
+
+> The restore operation overwrites all data on the target instance.
+>
+> The flags from the source instance aren't restored.
+>
+> the target instance's backup configurations are set to default values
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/sql/backups/restore>
+
+> `gcloud sql backups restore ID --restore-instance=RESTORE_INSTANCE`
+>
+> The ID of the backup run to restore from or the backup NAME for restore to existing/new instance.
+>
+> When backup Name is used to restore it lets you restore to an existing instance or a new instance.
+
+What shows the settings and the backups:
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/sql/instances/describe>
+
+> `gcloud sql instances describe INSTANCE [GCLOUD_WIDE_FLAG …]`
+>
+> Displays configuration and metadata about a Cloud SQL instance.
+
+<https://docs.cloud.google.com/sql/docs/mysql/admin-api/rest/v1/instances>
+
+> The final backup configuration for the instance.
+>
+> The number of days to retain the final backup after the instance deletion.
+>
+> When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted.
+
+<https://docs.cloud.google.com/sdk/gcloud/reference/sql/backups/list>
+
+> `gcloud sql backups list [--instance=INSTANCE, -i INSTANCE]`
+>
+> Lists all backups associated with the project or a given Cloud SQL instance
+
+All but the first were read on 2026-12-28.
 
 ### bq rm
 
 <https://docs.cloud.google.com/bigquery/docs/time-travel>
 
 > You can access changed or deleted data from any point within the time travel window, which covers the past seven days by default.
+>
+> A deleted table or dataset uses the time travel window duration that was in effect at the time of deletion.
+>
+> If a table has, or has had, row-level access policies, only a principal that is granted the bigquery.rowAccessPolicies.overrideTimeTravelRestrictions permission can access historical data for the table.
+>
+> Data is recoverable at the table level from the point in time represented by the timestamp of when that data was deleted.
+>
+> To recover a table from fail-safe storage, contact Cloud Customer Care to request fail-safe recovery access for your dataset
+
+The seven days are only the default. The setting is in the dataset:
+
+<https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/datasets>
+
+> The value can be from 48 to 168 hours (2 to 7 days). The default value is 168 hours if this is not set.
+
+A table:
+
+<https://docs.cloud.google.com/bigquery/docs/restore-deleted-tables>
+
+> You can restore a deleted table within the time travel window specified for the dataset
+>
+> The time travel window can have a duration between two and seven days.
+>
+> After the time travel window has passed, BigQuery provides a fail-safe period where the deleted data is automatically retained for an additional seven days.
+>
+> Once the fail-safe period has passed, it isn't possible to restore a table using any method, including opening a support ticket.
+>
+> You can't restore a deleted external table directly.
+>
+> If you delete a materialized view, you must recreate it.
+>
+> When you restore a table from historical data, tags from the source table aren't copied to the destination table. Table partitioning information also isn't copied to the destination table.
+>
+> where TIME is the number of milliseconds since the Unix epoch.
+>
+> If you delete a table and then create a new table with the same name, you can restore data from the original deleted table
+
+<https://docs.cloud.google.com/bigquery/docs/managing-tables>
+
+> Deleting a table also deletes any permissions associated with this table.
+>
+> If you set the expiration when the table is created, the dataset's default table expiration is ignored.
+
+<https://docs.cloud.google.com/bigquery/docs/managing-views>
+
+> Deleting a view cannot be undone.
+
+An Iceberg table looks like a normal one at first, but the undo is a copy, which it does not support:
+
+<https://docs.cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery>
+
+> Iceberg managed tables don't support table copies or CREATE TABLE COPY statements.
+
+<https://docs.cloud.google.com/bigquery/docs/reference/rest/v2/tables>
+
+> Specifies the configuration of a BigQuery table for Apache Iceberg.
+>
+> VIEW: A virtual table defined by a SQL query.
+
+A dataset:
+
+<https://docs.cloud.google.com/bigquery/docs/restore-deleted-datasets>
+
+> You can only restore datasets that are within your time travel window.
+>
+> Only the most recent dataset for a given dataset ID can be restored.
+>
+> If you delete a dataset and then create a new dataset with the same ID, you lose the ability to undelete the original dataset.
+>
+> However, you still might be able to recover specific tables from the deleted dataset
+>
+> Business tags aren't restored when you perform this action. You must manually refresh materialized views and reauthorize authorized views, authorized datasets, and authorized routines.
+>
+> References to a deleted dataset in linked datasets aren't restored when you perform this action.
+>
+> Subscribers must subscribe again to manually restore the links.
+>
+> A BigQuery CDC-enabled table doesn't resume background apply jobs when restored as part of an undeleted dataset.
+>
+> Once a dataset is undeleted it cannot be deleted within the next seven days.
+
+<https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language>
+
+> `UNDROP SCHEMA [IF NOT EXISTS] [project_name.]dataset_name`
+>
+> Pre-GA features are available "as is" and might have limited support.
+
+<https://docs.cloud.google.com/bigquery/docs/listing-datasets>
+
+> The output displays the dataset's information such as access control, labels, and location.
+
+The commands and options of `bq`:
+
+<https://docs.cloud.google.com/bigquery/docs/reference/bq-cli-reference>
+
+> To delete a table or view, set to true.
+>
+> To delete a dataset and any tables, table data, or models in it, set to true.
+>
+> `bq cp [FLAGS] SOURCE_TABLE DESTINATION_TABLE`
+>
+> To disallow overwriting the destination table, if it exists, set to true.
+>
+> `bq show [FLAGS] [RESOURCE]`
+
+All but the first were read on 2026-12-28.
 
 ## Azure
 
@@ -1463,7 +1823,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26, but those with `aws rbin` and the lists of snapshots and images in the Recycle Bin on 2026-12-28. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26, but those with `aws rbin`, the lists of snapshots and images in the Recycle Bin and all rows for `gcloud iam`, `gcloud storage`, `gcloud kms`, `gcloud sql` and `bq` on 2026-12-28. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -1488,10 +1848,20 @@ Each command was found on the linked page on 2026-12-26, but those with `aws rbi
 | `aws ec2 deregister-image` | `aws ec2 restore-image-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-image-from-recycle-bin.html) |
 | `gcloud projects delete` | `gcloud projects undelete` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/projects/undelete) |
 | `gcloud iam service-accounts delete` | `gcloud iam service-accounts undelete` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/undelete) |
+| `gcloud iam service-accounts delete` | `gcloud iam service-accounts describe` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/describe) |
 | `gcloud storage rm` | `gcloud storage restore` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-deleted-objects) |
 | `gcloud storage rm` | `gcloud storage buckets describe` | [docs](https://docs.cloud.google.com/storage/docs/use-soft-delete) |
+| `gcloud storage rm` | `gcloud storage ls` with `--soft-deleted` or `--all-versions` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/storage/ls) |
 | `gcloud kms keys versions destroy` | `gcloud kms keys versions restore` | [docs](https://docs.cloud.google.com/kms/docs/destroy-restore) |
-| `bq rm` | `bq cp dataset.table@<ms> dataset.restored` | [docs](https://docs.cloud.google.com/bigquery/docs/restore-deleted-tables) |
+| `gcloud kms keys versions destroy` | `gcloud kms keys versions enable` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/enable) |
+| `gcloud kms keys versions destroy` | `gcloud kms keys describe` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/describe) |
+| `gcloud kms keys versions destroy` | `gcloud kms keys versions describe` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/kms/keys/versions/describe) |
+| `gcloud sql instances delete` | `gcloud sql backups restore --restore-instance` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/sql/backups/restore) |
+| `gcloud sql instances delete` | `gcloud sql backups list` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/sql/backups/list) |
+| `gcloud sql instances delete` | `gcloud sql instances describe` | [docs](https://docs.cloud.google.com/sdk/gcloud/reference/sql/instances/describe) |
+| `bq rm` of a table | `bq cp --no_clobber dataset.table@<ms> dataset.restored` | [docs](https://docs.cloud.google.com/bigquery/docs/restore-deleted-tables) |
+| `bq rm` of a dataset | `UNDROP SCHEMA` in a query | [docs](https://docs.cloud.google.com/bigquery/docs/restore-deleted-datasets) |
+| `bq rm` | `bq show --format=prettyjson` | [docs](https://docs.cloud.google.com/bigquery/docs/listing-datasets) |
 | `az keyvault delete` | `az keyvault recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault?view=azure-cli-latest) |
 | `az keyvault secret delete` | `az keyvault secret recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault/secret?view=azure-cli-latest) |
 | `kubectl delete pvc` | `kubectl get pv (RECLAIM POLICY)` | [docs](https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/) |

@@ -41,6 +41,11 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 		{"az keyvault secret delete", "Azure", None, No},
 		{"gcloud projects delete", "Google Cloud", None, No},
 		{"gcloud secrets delete", "Google Cloud", None, No},
+		{"gcloud iam service-accounts delete", "Google Cloud", None, No},
+		{"gcloud storage rm", "Google Cloud", Exists, No},
+		{"gcloud kms keys versions destroy", "Google Cloud", None, No},
+		{"gcloud sql instances delete", "Google Cloud", Exists, No},
+		{"bq rm", "Google Cloud", Exists, No},
 		{"docker compose down", "Docker", None, No},
 		{"docker volume rm", "Docker", None, Yes},
 		{"gh repo archive", "GitHub", None, No},
@@ -70,6 +75,7 @@ func TestTheOptionsOfEachToolThatStandBeforeTheSubcommand(t *testing.T) {
 	type options struct{ onlyBefore, anywhere []string }
 	want := map[string]options{ // every other tool has none
 		"aws":       {anywhere: []string{"--color", "--debug", "--endpoint-url", "--no-cli-pager", "--output", "--profile", "--region"}},
+		"bq":        {onlyBefore: []string{"--location", "--project_id"}},
 		"git":       {onlyBefore: []string{"--git-dir", "--no-advice", "--no-optional-locks", "--no-pager", "--paginate", "--work-tree", "-C"}},
 		"kubectl":   {anywhere: []string{"--namespace"}},
 		"terraform": {onlyBefore: []string{"-chdir"}},

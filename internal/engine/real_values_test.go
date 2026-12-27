@@ -97,6 +97,42 @@ func openCalls() []openCall {
 	return []openCall{
 		google("gcloud projects delete"),
 		google("gcloud secrets delete", realValue{"a name", "projects/a/secrets/b", ""}, realValue{"a name", "a --etag x --location y", ""}),
+		google("gcloud iam service-accounts delete", realValue{"a name", "ci@my-project.iam.gserviceaccount.com", ""}),
+		{"shipped", "gcloud kms keys versions destroy", "gcloud kms keys versions destroy VALUE", single, []realValue{
+			{"no key", "1", ""}, {"no key", "", Incomplete}, {"no key", "1 2", UnexpectedWord}, {"no key", "a/1", ValueNotAccepted},
+			{"no key", "1 --key web --location eu", ""}, {"a key", "1 --key web --keyring prod --location eu", ""},
+			{"no key", "1 --account x --impersonate-service-account x --configuration x --project x", ""},
+			{"no key", "1 --billing-project x --verbosity error --format json --flatten x", ""},
+			{"no key", "1 --quiet --log-http --user-output-enabled --no-user-output-enabled", ""},
+		}},
+		{"shipped", "gcloud kms keys versions destroy", "gcloud kms keys versions destroy 1 --key web --keyring prod --location VALUE", quoted, []realValue{
+			{"a place", "global", ""}, {"a place", "eu", ""}, {"a place", "''", Incomplete},
+		}},
+		{"shipped", "gcloud kms keys versions destroy", "gcloud kms keys versions destroy 1 --key web --keyring prod --location VALUE", single, []realValue{
+			{"a place", "global", ""}, {"a place", "", Incomplete}, {"a place", "eu 2", UnexpectedWord}, {"a place", "eu --key other", RepeatedOption},
+			{"a place", "eu --account x", ""}, {"a place", "eu --quiet --format json", ""},
+		}},
+		{"shipped", "gcloud storage rm", `gcloud storage rm "gs://photos/VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"an object", "a.jpg", ""}, {"an object", "2026/a.jpg", ""},
+		}},
+		{"shipped", "gcloud sql instances delete", "gcloud sql instances delete VALUE", quoted, []realValue{
+			{"an instance", "orders", ""}, {"an instance", "main:orders", ValueNotAccepted},
+		}},
+		{"shipped", "gcloud sql instances delete", "gcloud sql instances delete VALUE", single, []realValue{
+			{"no option", "orders", ""}, {"no option", "", Incomplete}, {"no option", "orders --async", ""}, {"no option", "a b", UnexpectedWord},
+			{"a backup", "orders --enable-final-backup", ""}, {"a backup", "orders --enable-final-backup --final-backup-retention-days 1", ""},
+		}},
+		{"shipped", "gcloud sql instances delete", "gcloud sql instances delete orders --enable-final-backup --final-backup-retention-days VALUE", quoted, []realValue{
+			{"days", "1", ""}, {"days", "30", ""}, {"days", "365", ""}, {"days", "0", ValueNotAccepted}, {"days", "366", ValueNotAccepted},
+		}},
+		{"shipped", "bq rm", "bq rm -t VALUE", quoted, []realValue{
+			{"a table", "shop.orders", ""}, {"a table", "main:shop.orders", ""}, {"a table", "''", ValueNotAccepted},
+		}},
+		{"shipped", "bq rm", "bq rm -f VALUE", single, []realValue{
+			{"a table", "-t shop.orders", ""}, {"a dataset", "-r shop", ""}, {"a dataset", "-d shop", ""}, {"not certain", "shop", ""},
+			{"not certain", "-t -r shop", ""}, {"not certain", "", Incomplete}, {"not certain", "a b", UnexpectedWord},
+		}},
+		{"shipped", "bq rm", `bq rm -r "shop_VALUE"`, []string{"$X", "${X:-a}"}, []realValue{{"a dataset", "eu", ""}, {"a dataset", "1", ""}}},
 		azure("az keyvault delete", "az keyvault delete", realValue{"a name", "a --resource-group x --no-wait", ""}),
 		azure("az group delete", "az group delete",
 			realValue{"a name", "a --yes --no-wait --force-deletion-types Microsoft.Compute/virtualMachines", ""}),

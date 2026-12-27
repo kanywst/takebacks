@@ -22,6 +22,7 @@ const (
 	cleanUpVolume  = "Manually clean up the data on the associated storage asset accordingly. Manually delete the associated storage asset."
 	preBind        = "However, if you want a PVC to bind to a specific PV, you need to pre-bind them."
 	bindsTheVolume = "By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC."
+	reservesVolume = "Specify the relevant PersistentVolumeClaim in the claimRef field of the PV so that other PVCs can not bind to it."
 
 	forceNotRecommended = "Both of these safety checks can be disabled with the -force flag. This is not recommended."
 	otherState          = "A differing lineage suggests that the states are completely different and you may lose data."
@@ -44,6 +45,7 @@ var (
 		{"the undo", "If you want to reuse the same storage asset, create a new PersistentVolume with the same storage asset definition.", volumes},
 		{"the undo", preBind, volumes},
 		{"the undo", bindsTheVolume, volumes},
+		{"the undo", reservesVolume, volumes},
 		{"steps that would delete the data", cleanUpVolume, volumes},
 		{"lost without the policy Retain", "This means that a dynamically provisioned volume is automatically deleted when a user deletes the corresponding PersistentVolumeClaim.", reclaimTask},
 		{"lost without the policy Retain", "For volume plugins that support the Delete reclaim policy, deletion removes both the PersistentVolume object from Kubernetes, as well as the associated storage asset in the external infrastructure.", volumes},
@@ -80,7 +82,6 @@ var clusterQuotes = map[string][][3]string{
 	},
 	"terraform state rm": {
 		{"there is a backup", "All terraform state subcommands that modify the state write backup files.", terraformDocs + "commands/state"},
-		{"there is a backup", "Otherwise, backups are still written to disk and the CLI usage is the same as if it were local state.", terraformDocs + "commands/state"},
 		{"the undo", "Write state data: Run the terraform state push command to write state files to the configured backend.", terraformDocs + "state/recover"},
 		{"what the undo discards", "If you disable the safety checks and are pushing state, the destination state will be overwritten.", terraformDocs + "commands/state/push"},
 		{"what the undo discards", "A higher serial suggests that data is in the destination state that isn't accounted for in the local state being pushed.", terraformDocs + "commands/state/push"},

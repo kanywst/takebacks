@@ -117,7 +117,7 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 			"helm uninstall my-web.1 --keep-history -n prod",
 			[]string{"helm rollback my-web.1 <revision> --namespace prod", "helm history my-web.1 --namespace prod"},
 		},
-		{"terraform state rm module.a", []string{"terraform state pull", "terraform state push -force <backup-file>"}},
+		{"terraform state rm module.a", []string{"terraform state pull", "terraform state push -force <backup-file>", "terraform state pull"}},
 	} {
 		commands := commandsOf(onlyResult(t, askShipped(test.command, nil)))
 		if !slices.Equal(commands, test.want) {

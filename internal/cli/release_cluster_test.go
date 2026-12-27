@@ -39,7 +39,7 @@ func claimRows(ranGiven bool, lost, place string) []string {
 	return append(
 		rows,
 		"after:"+question+place,
-		"undo: make a new PersistentVolume with the same storage asset, and a new claim that names this volume",
+		"undo: make a new PersistentVolume with the same storage asset and with your new claim in its claimRef, and then the claim that names this volume",
 		"note: do not clean up the data and do not delete the storage asset. The page has both as steps right before the undo, and they would delete what you want back",
 		`note: after the run, a kept volume is "Released". When it is not in the list, it is gone`,
 		notOnARealAccount,
@@ -99,7 +99,8 @@ func TestExpectedAnswersForTerraform(t *testing.T) {
 		"lost: every change of the state since then, if you use the undo",
 		`after: is this the same as the backup file, apart from what you removed and the number "serial"? | terraform state pull`,
 		"undo: | terraform state push -force <backup-file>",
-		`note: the command writes a new backup file. In a trial with local state it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
+		`note: with local state the command writes a new backup file. In a trial it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
+		"note: with remote state the command wrote no backup in a trial, although the page says that it does. Before you run it, save the output of this command in a file: | terraform state pull",
 		`note: do not take "terraform.tfstate.backup". In the trial it was older, and the check did not show that`,
 		"note: do the check above first, and the undo in the same folder and workspace. -force also turns off the check that the file belongs to this state",
 		"note: the undo discards every change of the state since, so do not use it when something has changed",
@@ -126,6 +127,7 @@ func TestExpectedAnswersForTerraform(t *testing.T) {
 
 func TestClusterCommandsWithoutAnAnswer(t *testing.T) {
 	for command, first := range map[string]string{
+		"terraform state rm -ignore-remote-version aws_instance.web": `the option -ignore-remote-version is not in the rule for "terraform state rm"`,
 		"kubectl delete pvc":                                 "the command names no claim",
 		"kubectl delete pvc --all":                           `the option --all is not in the rule for "kubectl delete pvc"`,
 		"kubectl delete pvc -l app=web":                      `the option -l is not in the rule for "kubectl delete pvc"`,

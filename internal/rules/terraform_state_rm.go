@@ -6,7 +6,6 @@ func terraformStateRm() Rule {
 	const (
 		state = terraformManual + "commands/state"
 		push  = state + "/push"
-		pull  = state + "/pull"
 	)
 	lock := harmlessValue("-lock")
 	// Without the lock somebody else can change the state at the same time.
@@ -16,7 +15,7 @@ func terraformStateRm() Rule {
 		VendorTool:  "terraform",
 		VendorName:  "Terraform",
 		ActsOnline:  Yes,
-		Options:     terraformOptions(lock, harmlessSwitch("-ignore-remote-version")),
+		Options:     terraformOptions(lock),
 		Things: ThingSource{
 			Kind: "address", TakenFrom: Words, Min: 1, Max: 0, Patterns: []string{"<address...>"},
 		},
@@ -32,7 +31,6 @@ func terraformStateRm() Rule {
 					SourceHeading: "there is a backup", AppliesWhen: Always,
 					Evidence: []Evidence{
 						onDecember27(state, "All terraform state subcommands that modify the state write backup files."),
-						onDecember27(state, "Otherwise, backups are still written to disk and the CLI usage is the same as if it were local state."),
 					},
 				},
 				{
@@ -68,14 +66,17 @@ func terraformStateRm() Rule {
 			}}},
 			Checks: []Check{{
 				Text: `is this the same as the backup file, apart from what you removed and the number "serial"?`, Moment: AfterRun,
-				Command: readingWith("terraform state pull",
-					onDecember27(pull, "Usage: terraform state pull [options]"),
-					onDecember27(pull, "The terraform state pull downloads and outputs state information from a remote state or local state.")),
+				Command: showsTheState(),
 			}},
 			Notes: []Note{
 				{
-					Text:      `the command writes a new backup file. In a trial with local state it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
+					Text:      `with local state the command writes a new backup file. In a trial it was next to the state, with a long number in its name: "terraform.tfstate.1798390662.backup"`,
 					ShownWhen: NoteAlways,
+				},
+				{
+					Text:      "with remote state the command wrote no backup in a trial, although the page says that it does. Before you run it, save the output of this command in a file:",
+					ShownWhen: NoteAlways,
+					Command:   showsTheState(),
 				},
 				{Text: `do not take "terraform.tfstate.backup". In the trial it was older, and the check did not show that`, ShownWhen: NoteAlways},
 				{
@@ -89,4 +90,11 @@ func terraformStateRm() Rule {
 			Tried: Tried{State: TriedYes, On: Date{2026, time.December, 28}, With: "terraform 1.17.3"},
 		}},
 	}
+}
+
+func showsTheState() *CommandTemplate {
+	const page = terraformManual + "commands/state/pull"
+	return readingWith("terraform state pull",
+		onDecember27(page, "Usage: terraform state pull [options]"),
+		onDecember27(page, "The terraform state pull downloads and outputs state information from a remote state or local state."))
 }

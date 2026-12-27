@@ -43,6 +43,7 @@ func kubectlDeletePvc() Rule {
 						onDecember27(volumes, "But it is not yet available for another claim because the previous claimant's data remains on the volume."),
 						onDecember28(volumes, "However, if you want a PVC to bind to a specific PV, you need to pre-bind them."),
 						onDecember28(volumes, "By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC."),
+						onDecember28(volumes, "Specify the relevant PersistentVolumeClaim in the claimRef field of the PV so that other PVCs can not bind to it."),
 					},
 				},
 				{
@@ -62,7 +63,7 @@ func kubectlDeletePvc() Rule {
 				},
 			},
 			UndoSteps: []UndoStep{{
-				Sentence:      "make a new PersistentVolume with the same storage asset, and a new claim that names this volume",
+				Sentence:      "make a new PersistentVolume with the same storage asset and with your new claim in its claimRef, and then the claim that names this volume",
 				SourceHeading: "the undo",
 				Evidence:      &newVolume,
 			}},

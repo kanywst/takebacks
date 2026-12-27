@@ -264,6 +264,8 @@ The last two are rows of a table. Read on 2026-12-27.
 >
 > By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC.
 >
+> Specify the relevant PersistentVolumeClaim in the claimRef field of the PV so that other PVCs can not bind to it.
+>
 > Manually clean up the data on the associated storage asset accordingly. Manually delete the associated storage asset.
 
 The last one is two steps of a list. They stand right before the sentence about reusing the storage asset, and they would delete the data.
@@ -282,7 +284,7 @@ The last one is two steps of a list. They stand right before the sentence about 
 >
 > In the preceding output, you can see that the volume bound to claim default/claim3 has reclaim policy Retain.
 
-The two about binding and the two steps were read on 2026-12-28, the others after the first on 2026-12-27.
+The three about binding and the two steps were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### helm uninstall
 
@@ -357,6 +359,8 @@ The last two were read on 2026-12-28.
 > All terraform state subcommands that modify the state write backup files.
 >
 > Otherwise, backups are still written to disk and the CLI usage is the same as if it were local state.
+
+The second one is about remote state, and no rule quotes it. In a trial with terraform 1.17.3 and an `http` backend on 2026-12-28, `terraform state rm` wrote no backup file. A copy that `terraform state pull` had saved before could be pushed back with `-force`.
 
 <https://developer.hashicorp.com/terraform/cli/commands/state/rm>
 
@@ -658,7 +662,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, and that for `terraform state rm` with terraform 1.17.3 and local state in a temporary folder on the same day. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |

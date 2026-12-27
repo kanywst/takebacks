@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u4-release-rules",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.9" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.10, NFR2.11" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.6" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.21, NFR4.22" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.7, NFR5.8, NFR5.9, NFR5.10, NFR5.11, NFR5.12" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.8, NFR6.9" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.5" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.5" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.14, NFR9.15, NFR9.16, NFR9.17" },
+    { "id": "NFR10", "status": "N/A", "target": "no new workflow and no release in this unit; NFR10.1 to NFR10.3 of u1-first-answers hold for the workflow that runs the new tests" }
+  ]
+}

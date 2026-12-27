@@ -37,7 +37,7 @@ func keyVaultKeeps() Evidence {
 
 func keyVaultSoftDelete(more ...Evidence) Claim {
 	return Claim{
-		Kind: SetupCondition, Wording: "soft-delete was on for the vault",
+		Kind: SetupCondition, Wording: "soft-delete was on for the vault and nobody purges it",
 		SourceHeading: "it can be undone if soft-delete was on", AppliesWhen: Always,
 		Evidence: append([]Evidence{
 			keyVaultKeeps(),

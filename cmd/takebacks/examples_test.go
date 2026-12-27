@@ -47,7 +47,7 @@ var examples = []struct {
 		`DON'T KNOW "arn:aws:dynamodb:eu-west-1:123456789012:..." is not the kind of name this command needs`, 5,
 	},
 	{"gcloud projects delete my-project", "IF you can do without some of its data, until 30 days after you run it", 3},
-	{"az keyvault delete --name prod", "IF soft-delete was on for the vault, until at least 7 days after you run it", 3},
+	{"az keyvault delete --name prod", "IF soft-delete was on for the vault and nobody purges it, until at least 7 days after you run it", 3},
 }
 
 // answerLine gives the first line, which can go on in a second one.

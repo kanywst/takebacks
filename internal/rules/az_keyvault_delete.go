@@ -33,6 +33,7 @@ func azKeyVaultDelete() Rule {
 					onDecember27(keyVaultDeletion, "When a Key Vault is soft-deleted, services that are integrated with the Key Vault are deleted."),
 					onDecember27(keyVaultDeletion, "Recovering a soft-deleted Key Vault does not restore these services."),
 					onDecember27(keyVaultDeletion, "For example: Azure RBAC roles assignments and Event Grid subscriptions."),
+					onDecember28(keyVaultDeletion, "They must be recreated."),
 				},
 			},
 			keyVaultWithoutSoftDelete(everything),
@@ -59,6 +60,7 @@ func azKeyVaultDelete() Rule {
 				Command: readingWith(showDeleted, showDeletedUsage, onDecember27(deleted, "The scheduled purged date."), vault),
 			},
 			{Text: "only somebody with special rights can see a deleted vault and recover it", ShownWhen: NoteUntilOver},
+			{Text: "after the undo, the role assignments and the Event Grid subscriptions have to be made again", ShownWhen: NoteUntilOver},
 		},
 		Tried: Tried{State: NotOnARealAccount},
 	}}

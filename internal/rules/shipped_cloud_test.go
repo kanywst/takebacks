@@ -42,6 +42,16 @@ const (
 	onlyService  = "Setting this property to true activates protection against purge for this vault and its content - only the Key Vault service may initiate a hard, irrecoverable deletion."
 	latest       = "Recovers the deleted secret to the latest version."
 
+	after7Days    = "For example, Cloud Storage resources that are protected by soft delete might be deleted after 7 days, depending on the soft delete retention duration"
+	unusable      = "The project is immediately marked for deletion and becomes unusable."
+	idNotReused   = "Once a project is fully deleted, its ID can't be reused."
+	notReplicated = "Source replication policy and CMEK settings."
+	recreateThem  = "They must be recreated."
+	nodeGroup     = "When you delete your cluster, the node resource group and all its resources are also deleted."
+	in14Days      = "The storage account was deleted within the past 14 days."
+	recreateGroup = "If the resource group was deleted, you must recreate it."
+	noGuarantee   = "Recovery of a deleted storage account is not guaranteed."
+
 	nested      = "All the child (nested) resources are deleted."
 	supportCase = "Request that the support engineer check if the resources can be restored."
 )
@@ -49,6 +59,7 @@ const (
 var cloudLater = []string{
 	mostResources, undeleteRight, linkLater, oauthClients, usedDiscounts, backupCreates, backupExpires,
 	whoRecovers, whoLists, whoPurges, inaccessible, retention, onlyService, latest, nested, supportCase,
+	after7Days, unusable, idNotReused, notReplicated, recreateThem, nodeGroup, in14Days, recreateGroup, noGuarantee,
 }
 
 // vaultShared are the quotes that both Key Vault rules have.
@@ -78,6 +89,9 @@ var cloudQuotes = map[string][][3]string{
 		{"what goes sooner", "These might not be fully recoverable even if the project is restored.", projectGuide},
 		{"what goes sooner", "Buckets that don't have soft delete enabled might be deleted immediately when a project is deleted, and might not be restorable.", bucketGuide},
 		{"what goes sooner", "If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter.", bucketGuide},
+		{"what goes sooner", after7Days, projectGuide},
+		{"until the undo", unusable, projectGuide},
+		{"what is lost when the time is over", idNotReused, projectGuide},
 		{"after the undo", "You must manually link the project to a Cloud Billing account.", projectGuide},
 		{"after the undo", linkLater, projectGuide},
 		{"after the undo", "It can take up to 36 hours for all services within a restored project to become fully functional.", projectGuide},
@@ -98,6 +112,7 @@ var cloudQuotes = map[string][][3]string{
 		{"a backup that was made before", backupCreates, secretBackups},
 		{"a backup that was made before", backupExpires, secretBackups},
 		{"a backup that was made before", "A restored secret doesn't keep the Identity and Access Management (IAM) policy, rotation schedule, expiration settings, or Pub/Sub notification topics of the source secret.", secretBackups},
+		{"a backup that was made before", notReplicated, secretBackups},
 	},
 	"az keyvault delete": slices.Concat(vaultShared, [][3]string{
 		{"a purge can end it early", whoPurges, softDeletion},
@@ -105,6 +120,7 @@ var cloudQuotes = map[string][][3]string{
 		{"what is always lost", "When a Key Vault is soft-deleted, services that are integrated with the Key Vault are deleted.", softDeletion},
 		{"what is always lost", "Recovering a soft-deleted Key Vault does not restore these services.", softDeletion},
 		{"what is always lost", "For example: Azure RBAC roles assignments and Event Grid subscriptions.", softDeletion},
+		{"what is always lost", recreateThem, softDeletion},
 		{"who can undo it", whoLists, softDeletion},
 		{"az keyvault recover", "az keyvault recover [--acquire-policy-token] [--change-reference] [--hsm-name] [--location] [--name] [--no-wait] [--resource-group]", vaultCLI},
 		{"az keyvault show-deleted", "az keyvault show-deleted [--acquire-policy-token] [--change-reference] [--hsm-name] [--location] [--name]", vaultCLI},
@@ -130,6 +146,10 @@ var cloudQuotes = map[string][][3]string{
 		{"what is lost", "When you delete a resource group, Resource Manager determines the order to delete resources.", groupGuide},
 		{"what is lost", nested, groupGuide},
 		{"what is lost", "However, you might be able to restore some recently deleted resources.", groupGuide},
+		{"a group that Azure manages", nodeGroup, azureDocs + "azure/aks/faq"},
+		{"a storage account", in14Days, azureDocs + "azure/storage/common/storage-account-recover"},
+		{"a storage account", recreateGroup, azureDocs + "azure/storage/common/storage-account-recover"},
+		{"a storage account", noGuarantee, azureDocs + "azure/storage/common/storage-account-recover"},
 		{"Azure support", supportCase, groupGuide},
 		{"Azure support", "Recovery of deleted resources isn't possible under all circumstances.", groupGuide},
 	},

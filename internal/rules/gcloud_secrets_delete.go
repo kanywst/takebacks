@@ -31,6 +31,7 @@ func gcloudSecretsDelete() Rule {
 					onDecember28(backups, "Restoring a backup creates a new secret and doesn't change the source secret."),
 					onDecember28(backups, "By default, secret backups expire after 180 days."),
 					onDecember27(backups, "A restored secret doesn't keep the Identity and Access Management (IAM) policy, rotation schedule, expiration settings, or Pub/Sub notification topics of the source secret."),
+					onDecember28(backups, "Source replication policy and CMEK settings."),
 				},
 			},
 		},
@@ -40,7 +41,7 @@ func gcloudSecretsDelete() Rule {
 				ShownWhen: NoteAlways,
 			},
 			{
-				Text:      "such a new secret does not have the IAM policy, the rotation schedule, the expiration settings and the Pub/Sub topics of the old one",
+				Text:      "such a new secret does not have the IAM policy, the rotation schedule, the expiration settings, the Pub/Sub topics, the replication policy and the CMEK settings of the old one",
 				ShownWhen: NoteAlways,
 			},
 		},

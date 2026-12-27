@@ -528,6 +528,12 @@ The last two were read on 2026-12-28.
 > To restore a project, you must have the resourcemanager.projects.undelete permission on the project.
 >
 > If you have active CUDs in a project, deleting the project can lead to unexpected billing issues or cancellation of the discounts.
+>
+> For example, Cloud Storage resources that are protected by soft delete might be deleted after 7 days, depending on the soft delete retention duration
+>
+> The project is immediately marked for deletion and becomes unusable.
+>
+> Once a project is fully deleted, its ID can't be reused.
 
 After the undo, on the same page:
 
@@ -561,7 +567,7 @@ The undo, and what shows the state:
 
 > `gcloud projects describe PROJECT_ID_OR_NUMBER [GCLOUD_WIDE_FLAG …]`
 
-The sentences about most resources, the permission, the discounts, the few hours and the OAuth clients were read on 2026-12-28, the others after the first on 2026-12-27.
+The sentences about most resources, the permission, the discounts, the 7 days, the project that becomes unusable, its ID, the few hours and the OAuth clients were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### gcloud iam service-accounts delete
 
@@ -636,8 +642,12 @@ The last two were read on 2026-12-27.
 > By default, secret backups expire after 180 days.
 >
 > A restored secret doesn't keep the Identity and Access Management (IAM) policy, rotation schedule, expiration settings, or Pub/Sub notification topics of the source secret.
+>
+> Source replication policy and CMEK settings.
 
-Such a backup has to be made before. The two sentences about the new secret and the 180 days were read on 2026-12-28, the others after the first on 2026-12-27.
+The last one is a row of a table, in the column of what is not preserved.
+
+Such a backup has to be made before. The sentences about the new secret and the 180 days, and the row of the table, were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### gcloud sql instances delete
 
@@ -700,6 +710,8 @@ What does not come back, and who can bring back the rest, on the same page:
 > Recovering a soft-deleted Key Vault does not restore these services.
 >
 > For example: Azure RBAC roles assignments and Event Grid subscriptions.
+>
+> They must be recreated.
 >
 > When a key vault object, such as a key, is deleted, the service places the object in a deleted state, making it inaccessible to any retrieval operations.
 >
@@ -776,6 +788,28 @@ All but the first were read on 2026-12-27 or 2026-12-28. The rules have the date
 > Recovery of deleted resources isn't possible under all circumstances.
 
 The sentences about nested resources and the support engineer were read on 2026-12-28, the others after the first on 2026-12-27.
+
+What can go in addition, on 2026-12-28:
+
+<https://learn.microsoft.com/en-us/azure/aks/faq>
+
+> When you delete your cluster, the node resource group and all its resources are also deleted.
+
+What can perhaps come back, on 2026-12-28:
+
+<https://learn.microsoft.com/en-us/azure/storage/common/storage-account-recover>
+
+> The storage account was deleted within the past 14 days.
+>
+> If the resource group was deleted, you must recreate it.
+>
+> Recovery of a deleted storage account is not guaranteed.
+
+The value `Microsoft.Databricks/workspaces` of `--force-deletion-types` also deletes data that is kept otherwise, so no rule takes it:
+
+<https://learn.microsoft.com/en-us/azure/databricks/admin/workspace/delete-workspace>
+
+> This permanently removes all data in the workspace catalog, including managed tables and volumes.
 
 ### az ad app delete
 

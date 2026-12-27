@@ -109,7 +109,7 @@ func openCalls() []openCall {
 		}},
 		{"shipped", "az group delete", "az group delete --name web --force-deletion-types VALUE", quoted, []realValue{
 			{"a type", "Microsoft.Compute/virtualMachines", ""}, {"a type", "Microsoft.Compute/virtualMachineScaleSets", ""},
-			{"a type", "Microsoft.Databricks/workspaces", ""}, {"a type", "other", ValueNotAccepted},
+			{"a type", "Microsoft.Databricks/workspaces", ValueNotAccepted}, {"a type", "other", ValueNotAccepted},
 		}},
 		aws("aws dynamodb delete-table", "--table-name", "orders", realValue{"a name", "arn:aws:dynamodb:eu:1:table/orders", ValueNotAccepted}),
 		aws("aws ec2 terminate-instances", "--instance-ids", "i-1",

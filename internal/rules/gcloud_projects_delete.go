@@ -32,12 +32,17 @@ func gcloudProjectsDelete() Rule {
 				},
 			},
 			{
-				Kind: Loss, Wording: "what services such as Cloud Storage and Pub/Sub delete sooner. A bucket without soft delete may be gone at once",
+				Kind: Loss, Wording: "what services such as Cloud Storage and Pub/Sub delete sooner. A bucket without soft delete may be gone at once, and one with it after 7 days",
 				SourceHeading: "what goes sooner", AppliesWhen: Always,
 				Evidence: []Evidence{
+					onDecember28(restoringProject, "For example, Cloud Storage resources that are protected by soft delete might be deleted after 7 days, depending on the soft delete retention duration"),
 					onDecember27(softDeletedBuckets, "Buckets that don't have soft delete enabled might be deleted immediately when a project is deleted, and might not be restorable."),
 					onDecember27(softDeletedBuckets, "If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter."),
 				},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "until the undo", AppliesWhen: UntilOver,
+				Evidence: []Evidence{onDecember28(restoringProject, "The project is immediately marked for deletion and becomes unusable.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "after the undo", AppliesWhen: UntilOver,
@@ -58,9 +63,12 @@ func gcloudProjectsDelete() Rule {
 				Evidence: []Evidence{onDecember28(restoringProject, "If you have active CUDs in a project, deleting the project can lead to unexpected billing issues or cancellation of the discounts.")},
 			},
 			{
-				Kind: Loss, Wording: "the project and all its data",
+				Kind: Loss, Wording: "the project, its ID and all its data",
 				SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
-				Evidence: []Evidence{onDecember27(restoringProject, "After 30 days, the project and all its resources are permanently deleted and can't be recovered.")},
+				Evidence: []Evidence{
+					onDecember27(restoringProject, "After 30 days, the project and all its resources are permanently deleted and can't be recovered."),
+					onDecember28(restoringProject, "Once a project is fully deleted, its ID can't be reused."),
+				},
 			},
 		},
 		Period: &Period{Fixed: 30 * 24 * time.Hour},
@@ -78,6 +86,7 @@ func gcloudProjectsDelete() Rule {
 					project,
 				),
 			},
+			{Text: "until the undo, nothing in the project can be used", ShownWhen: NoteUntilOver},
 			{Text: "the undo needs the right to restore the project, which its owners have", ShownWhen: NoteUntilOver},
 			{Text: "after the undo, link the project to its billing account again. That may work only after a few hours", ShownWhen: NoteUntilOver},
 			{

@@ -14,6 +14,7 @@ func projectRows(place string) []string {
 		projectLoss, servicesLoss,
 		"undo: | gcloud projects undelete my-project" + place,
 		`note: "lifecycleState" in this shows the state of the project: | gcloud projects describe my-project` + place,
+		"note: until the undo, nothing in the project can be used",
 		"note: the undo needs the right to restore the project, which its owners have",
 		"note: after the undo, link the project to its billing account again. That may work only after a few hours",
 		"note: after the undo, it can take up to 36 hours until everything works, and up to 3 days for OAuth clients. Some services may have to be started again by hand",
@@ -24,7 +25,7 @@ func projectRows(place string) []string {
 
 const (
 	projectLoss  = "lost: some of its data"
-	servicesLoss = "lost: what services such as Cloud Storage and Pub/Sub delete sooner. A bucket without soft delete may be gone at once"
+	servicesLoss = "lost: what services such as Cloud Storage and Pub/Sub delete sooner. A bucket without soft delete may be gone at once, and one with it after 7 days"
 	discounts    = "note: if the project has committed use discounts, they may be cancelled or lead to unexpected costs"
 )
 
@@ -50,7 +51,7 @@ func TestExpectedAnswersForAGoogleCloudProject(t *testing.T) {
 	} {
 		test.check(t)
 	}
-	over := []string{projectLoss, servicesLoss, "lost: the project and all its data", discounts}
+	over := []string{projectLoss, servicesLoss, "lost: the project, its ID and all its data", discounts}
 	atTheEnd{deleteProject, "2026-11-26", 3, first, projectRows(""), over}.check(t)
 }
 
@@ -58,7 +59,7 @@ func TestExpectedAnswersForAGoogleCloudSecret(t *testing.T) {
 	rows := []string{
 		"lost: the secret, all its versions and its metadata",
 		"note: a backup of the secret that was made before can be restored, but only as a new secret. By default, a backup expires after 180 days",
-		"note: such a new secret does not have the IAM policy, the rotation schedule, the expiration settings and the Pub/Sub topics of the old one",
+		"note: such a new secret does not have the IAM policy, the rotation schedule, the expiration settings, the Pub/Sub topics, the replication policy and the CMEK settings of the old one",
 	}
 	for _, command := range []string{
 		"gcloud secrets delete db", "gcloud secrets delete projects/my-project/secrets/db", "gcloud secrets delete db --quiet --project my-project",
@@ -72,7 +73,7 @@ func TestExpectedAnswersForAGoogleCloudSecret(t *testing.T) {
 const (
 	deleteVault  = "az keyvault delete --name prod"
 	deleteSecret = "az keyvault secret delete --vault-name prod --name db"
-	softDelete   = "IF soft-delete was on for the vault, until at least "
+	softDelete   = "IF soft-delete was on for the vault and nobody purges it, until at least "
 
 	integrated = "lost: services that were connected to the vault, such as role assignments and Event Grid subscriptions"
 	howLong    = `note: "softDeleteRetentionInDays" in the same output is the number of days. If "enablePurgeProtection" is true, nobody can purge it earlier`
@@ -96,6 +97,7 @@ func vaultRows(ranGiven bool, place string) []string {
 		rows,
 		`note: unless purge protection is on, somebody with the right to purge can end it at any time. "scheduledPurgeDate" in this is the latest end: | az keyvault show-deleted --name prod`+place,
 		"note: only somebody with special rights can see a deleted vault and recover it",
+		"note: after the undo, the role assignments and the Event Grid subscriptions have to be made again",
 		notOnARealAccount,
 	)
 }
@@ -171,13 +173,14 @@ func TestBothEndsOfKeyVault(t *testing.T) {
 func TestExpectedAnswersForAResourceGroup(t *testing.T) {
 	rows := []string{
 		"lost: the resource group and every resource in it, unless one can be restored by itself",
+		"note: a group that Azure manages for one of the resources can go too, such as the node resource group of an AKS cluster",
+		"note: a storage account can perhaps be recovered within 14 days, but the resource group has to be made again first",
 		"note: some resources can perhaps be restored one by one. Ask about the delete command of each",
 		"note: Azure support can look whether something can be restored, but that is not certain",
 	}
 	for _, command := range []string{
 		"az group delete --name web", "az group delete -n web --yes --no-wait", "az group delete --resource-group web -y", "az group delete -g web",
 		"az group delete -n web --force-deletion-types Microsoft.Compute/virtualMachines --subscription main",
-		"az group delete -n web -f Microsoft.Databricks/workspaces",
 	} {
 		expected{command, "", 4, isDocumented, rows}.check(t)
 	}
@@ -212,15 +215,16 @@ func TestCloudCommandsWithoutAnAnswer(t *testing.T) {
 		"az keyvault secret delete --vault-name prod":     "the command needs --name",
 		"az keyvault secret purge --name db":              `no rule for "az keyvault secret purge"`,
 
-		"az group delete":                          "the command needs --name",
-		"az group delete --yes":                    "the command needs --name",
-		"az group delete -n web -g other":          "-g is given twice",
-		"az group delete -n web -f other":          `"other" is not a value that -f accepts`,
-		"az group delete -n web --help":            notInRule("--help", "az group delete"),
-		"sudo az group delete -n web":              "sudo may make az act on another account",
-		"sudo gcloud secrets delete db":            "sudo may make gcloud act on another account",
-		`az group delete -n web --defaults "$X"`:   notInRule("--defaults", "az group delete"),
-		`az keyvault secret delete -n db "$VAULT"`: `"$VAULT" is not expected after "az keyvault secret delete -n db"`,
+		"az group delete":                                           "the command needs --name",
+		"az group delete --yes":                                     "the command needs --name",
+		"az group delete -n web -g other":                           "-g is given twice",
+		"az group delete -n web -f other":                           `"other" is not a value that -f accepts`,
+		"az group delete -n web -f Microsoft.Databricks/workspaces": `"Microsoft.Databricks/workspaces" is not a value that -f accepts`,
+		"az group delete -n web --help":                             notInRule("--help", "az group delete"),
+		"sudo az group delete -n web":                               "sudo may make az act on another account",
+		"sudo gcloud secrets delete db":                             "sudo may make gcloud act on another account",
+		`az group delete -n web --defaults "$X"`:                    notInRule("--defaults", "az group delete"),
+		`az keyvault secret delete -n db "$VAULT"`:                  `"$VAULT" is not expected after "az keyvault secret delete -n db"`,
 	} {
 		noAnswer(t, command, first)
 	}

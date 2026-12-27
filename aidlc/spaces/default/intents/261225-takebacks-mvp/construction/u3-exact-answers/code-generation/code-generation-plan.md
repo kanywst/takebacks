@@ -55,7 +55,7 @@ In each Red step the tests are written first and run, and the output of the fail
 ### Preparation
 
 - [x] **Step 1. The points of U2.** First the tests, then the code, for the call of `quotecheck`, `</` and the three elements. Stories: US6.1.
-- [ ] **Step 2. Project structure and test runner.** `internal/demo` with `demo.First`, to which the two rules of the engine move. All tests of U1 pass with no expected answer changed. The command in `unit-test-instructions.md` runs. Stories: US2.3.
+- [x] **Step 2. Project structure and test runner.** `internal/demo` with `demo.First`, to which the two rules of the engine move. All tests of U1 pass with no expected answer changed. The command in `unit-test-instructions.md` runs. Stories: US2.3.
 
 ### Data Model: the Rule Form
 

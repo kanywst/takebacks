@@ -1,0 +1,44 @@
+name: quote-check
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to check. Empty for the commit of the run
+        type: string
+        required: false
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, tag or branch to check. Empty for the commit of the run
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quotes:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: The commit that is checked
+        run: git rev-parse HEAD
+      - name: Build the check
+        run: go build -o quotecheck ./cmd/quotecheck
+      - name: Look up every quote
+        run: ./quotecheck

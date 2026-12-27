@@ -120,6 +120,13 @@ func uses(t *testing.T, target string, packages map[string]listed, p listed) (al
 			t.Fatal(err)
 		}
 		parsed = append(parsed, file)
+		ast.Inspect(file, func(node ast.Node) bool {
+			// This is a field, and fields are not looked at below.
+			if identifier, ok := node.(*ast.Ident); ok && identifier.Name == "InsecureSkipVerify" {
+				refused = append(refused, "the name InsecureSkipVerify in "+name)
+			}
+			return true
+		})
 		for _, group := range file.Comments {
 			for _, comment := range group.List {
 				if strings.HasPrefix(comment.Text, "//go:linkname") || strings.HasPrefix(comment.Text, "//go:cgo_") {
@@ -186,15 +193,21 @@ func nameOf(object types.Object) (name string, isCode, counts bool) {
 	return object.Name(), false, true
 }
 
-// forbiddenUses names everything in our packages that is not on the list.
-func forbiddenUses(t *testing.T, target, path string) []string {
+// takebacksLimits is the same list for every package of takebacks.
+func takebacksLimits(string) map[string][]string { return allowed }
+
+// forbiddenUses names everything in our packages that is not on the list of the
+// package.
+func forbiddenUses(t *testing.T, target, path string, limits func(ours string) map[string][]string) []string {
 	t.Helper()
 	packages := list(t, target, path)
 	found := map[string]bool{}
 	for path, p := range packages {
-		if !strings.HasPrefix(path, module) {
+		ours, isOurs := strings.CutPrefix(path, module)
+		if !isOurs {
 			continue
 		}
+		allowed := limits(ours)
 		all, refused := uses(t, target, packages, p)
 		for _, what := range refused {
 			found[what] = true
@@ -227,7 +240,7 @@ func forbiddenPackages(all []string) []string {
 
 func TestOurCodeUsesOnlyWhatIsAllowed(t *testing.T) {
 	for _, target := range targets {
-		if found := forbiddenUses(t, target, mainPackage); len(found) > 0 {
+		if found := forbiddenUses(t, target, mainPackage, takebacksLimits); len(found) > 0 {
 			t.Errorf("%s: %q", target, found)
 		}
 		if found := forbiddenPackages(slices.Collect(maps.Keys(list(t, target, mainPackage)))); len(found) > 0 {
@@ -237,7 +250,7 @@ func TestOurCodeUsesOnlyWhatIsAllowed(t *testing.T) {
 }
 
 func TestSamplesOfForbiddenCodeAreFound(t *testing.T) {
-	got := forbiddenUses(t, "linux/amd64", samples+"forbidden")
+	got := forbiddenUses(t, "linux/amd64", samples+"forbidden", takebacksLimits)
 	want := []string{
 		"a file that is not Go: jump_amd64.s", "a link to a hidden function in main.go", "context", "context.Background",
 		"io/ioutil", "io/ioutil.ReadFile", "net", "net.Dial",
@@ -253,7 +266,7 @@ func TestSamplesOfForbiddenCodeAreFound(t *testing.T) {
 	}
 	// This file is built only for one of the targets.
 	for target, want := range map[string][]string{"linux/arm64": {"os.Remove"}, "linux/amd64": nil, "darwin/arm64": nil} {
-		if got := forbiddenUses(t, target, samples+"onetarget"); !slices.Equal(got, want) {
+		if got := forbiddenUses(t, target, samples+"onetarget", takebacksLimits); !slices.Equal(got, want) {
 			t.Errorf("%s: got %q", target, got)
 		}
 	}
@@ -266,8 +279,14 @@ func TestSamplesOfForbiddenCodeAreFound(t *testing.T) {
 	}
 }
 
+// These say whether only the start of a program may ask for the time.
+const (
+	onlyTheStartHasAClock = false
+	mayUseTheClock        = true
+)
+
 // brokenArrows names every package that uses another one that it may not know.
-func brokenArrows(t *testing.T, path string, arrows map[string][]string) []string {
+func brokenArrows(t *testing.T, path string, arrows map[string][]string, clockIsFree bool) []string {
 	t.Helper()
 	packages := list(t, "linux/amd64", path)
 	found := map[string]bool{}
@@ -291,7 +310,7 @@ func brokenArrows(t *testing.T, path string, arrows map[string][]string) []strin
 					found[from+" uses the code "+u.name] = true
 				}
 			}
-			if u.pkg == "time" && slices.Contains(clock, u.name) && !strings.HasPrefix(from, "cmd/") {
+			if !clockIsFree && u.pkg == "time" && slices.Contains(clock, u.name) && !strings.HasPrefix(from, "cmd/") {
 				found[from+" asks for the time with "+u.name] = true
 			}
 		}
@@ -300,14 +319,14 @@ func brokenArrows(t *testing.T, path string, arrows map[string][]string) []strin
 }
 
 func TestEachPartUsesOnlyTheOnesItMayKnow(t *testing.T) {
-	if found := brokenArrows(t, mainPackage, arrows); len(found) > 0 {
+	if found := brokenArrows(t, mainPackage, arrows, onlyTheStartHasAClock); len(found) > 0 {
 		t.Errorf("%q", found)
 	}
 	const folder = "internal/checks/testdata/arrows"
 	got := brokenArrows(t, module+folder, map[string][]string{
 		folder: {folder + "/present"}, folder + "/present": {"internal/engine"},
 		"internal/engine": arrows["internal/engine"], "internal/plain": nil, "internal/rules": nil, "internal/shell": nil,
-	})
+	}, onlyTheStartHasAClock)
 	want := []string{
 		folder + " asks for the time with Now",
 		folder + " uses internal/plain",

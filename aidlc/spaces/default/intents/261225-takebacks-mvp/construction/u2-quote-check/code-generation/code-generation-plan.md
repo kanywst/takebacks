@@ -45,52 +45,52 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Preparation
 
-- [ ] **Step 1. Project structure.** The folders, and a start that ends with exit code 2 and says why. Stories: US6.1.
-- [ ] **Step 2. Test runner.** The command in `unit-test-instructions.md` runs with one small test. Stories: US6.1.
+- [x] **Step 1. Project structure.** The folders, and a start that ends with exit code 2 and says why. Stories: US6.1.
+- [x] **Step 2. Test runner.** The command in `unit-test-instructions.md` runs with one small test. Stories: US6.1.
 
 ### Data Model: What Is Checked
 
-- [ ] **Step 3. Red.** Tests for putting quotes and pages together: the part after `#`, the same quote for several rules, a page with quotes that also stands under "pages read", sites by host name, and "not read" as the first value of every result (BR1.1, BR1.2). Stories: US6.1.
-- [ ] **Step 4. Green.** The types of `entities.md` and the function that makes them from the lists of contract C5. Stories: US6.1.
-- [ ] **Step 5. Refactor** while the tests stay green.
+- [x] **Step 3. Red.** Tests for putting quotes and pages together: the part after `#`, the same quote for several rules, a page with quotes that also stands under "pages read", sites by host name, and "not read" as the first value of every result (BR1.1, BR1.2). Stories: US6.1.
+- [x] **Step 4. Green.** The types of `entities.md` and the function that makes them from the lists of contract C5. Stories: US6.1.
+- [x] **Step 5. Refactor** while the tests stay green.
 
 ### Data Access: Getting a Page
 
-- [ ] **Step 6. Red.** Tests for `fetch` with local sites: each problem in the table of `functional-spec.md`, a page that fails twice and then answers for each problem of a single try, moves (10 and 11, relative, to `http`, to another site), size at the limit and one byte above it, packed pages, exactly the headers of NFR3.4 also after a move, a cookie and a login in an address, and certificates with a wrong name, an unknown issuer and an old date. Tests with the clock of `testing/synctest`: 30 seconds, and waits of 5 and 20 (BR2.1 to BR2.4, BR2.8). Stories: US6.1 (AC6.1.3).
-- [ ] **Step 7. Green.** One try, three tries, and the fixed problems. Stories: US6.1.
-- [ ] **Step 8. Refactor** while the tests stay green.
+- [x] **Step 6. Red.** Tests for `fetch` with local sites: each problem in the table of `functional-spec.md`, a page that fails twice and then answers for each problem of a single try, moves (10 and 11, relative, to `http`, to another site), size at the limit and one byte above it, packed pages, exactly the headers of NFR3.4 also after a move, a cookie and a login in an address, and certificates with a wrong name, an unknown issuer and an old date. Tests with the clock of `testing/synctest`: 30 seconds, and waits of 5 and 20 (BR2.1 to BR2.4, BR2.8). Stories: US6.1 (AC6.1.3).
+- [x] **Step 7. Green.** One try, three tries, and the fixed problems. Stories: US6.1.
+- [x] **Step 8. Refactor** while the tests stay green.
 
 ### Business Logic: Text and Results
 
-- [ ] **Step 9. Red.** Tests for `text`: every line of BR3.1 to BR3.6, the examples of `functional-spec.md`, and the settled points on inner elements. Stories: US6.1 (AC6.1.1, AC6.1.2).
-- [ ] **Step 10. Green.** The reader: one pass, no calls of itself. The plain form and the search. Stories: US6.1.
-- [ ] **Step 11. Red.** Tests for a whole run with local sites: found, missing and not read, a page that moved with and without quotes and with a slash more, a short page (BR2.5), one page at a time for each site and different sites at the same time (BR2.6), and the 20 minutes with two sites of 12 pages each, not before 20:00 and not after 20:05 (BR2.7). Stories: US6.1 (AC6.1.1 to AC6.1.4).
-- [ ] **Step 12. Green.** The run, with its goroutines, its deadline and its results. Stories: US6.1.
-- [ ] **Step 13. Refactor** while the tests stay green.
+- [x] **Step 9. Red.** Tests for `text`: every line of BR3.1 to BR3.6, the examples of `functional-spec.md`, and the settled points on inner elements. Stories: US6.1 (AC6.1.1, AC6.1.2).
+- [x] **Step 10. Green.** The reader: one pass, no calls of itself. The plain form and the search. Stories: US6.1.
+- [x] **Step 11. Red.** Tests for a whole run with local sites: found, missing and not read, a page that moved with and without quotes and with a slash more, a short page (BR2.5), one page at a time for each site and different sites at the same time (BR2.6), and the 20 minutes with two sites of 12 pages each, not before 20:00 and not after 20:05 (BR2.7). Stories: US6.1 (AC6.1.1 to AC6.1.4).
+- [x] **Step 12. Green.** The run, with its goroutines, its deadline and its results. Stories: US6.1.
+- [x] **Step 13. Refactor** while the tests stay green.
 
 ### Endpoint: the Start
 
-- [ ] **Step 14. Red.** Tests for each row of "What Gives Exit Code 0" in `security-requirements.md`, tried as "How the Exit Codes Are Tried" in `reliability-design.md` says: an argument with the built program, an empty list with the start function, and a closed pipe, `/dev/full` and a crash in a process of its own. A site that sends more bytes after its answer leaves nothing in the output. Stories: US6.1 (AC6.1.5).
-- [ ] **Step 15. Green.** The start function and `main`. Stories: US6.1.
-- [ ] **Step 16. Refactor** while the tests stay green.
+- [x] **Step 14. Red.** Tests for each row of "What Gives Exit Code 0" in `security-requirements.md`, tried as "How the Exit Codes Are Tried" in `reliability-design.md` says: an argument with the built program, an empty list with the start function, and a closed pipe, `/dev/full` and a crash in a process of its own. A site that sends more bytes after its answer leaves nothing in the output. Stories: US6.1 (AC6.1.5).
+- [x] **Step 15. Green.** The start function and `main`. Stories: US6.1.
+- [x] **Step 16. Refactor** while the tests stay green.
 
 ### Frontend: the Report
 
-- [ ] **Step 17. Red.** Tests for every line of "Lines of the Report", the order, totals that add up, text from outside with control characters, `::error::` and 5,000 characters, and the same bytes in 20 runs with sites of changing speed (BR5.1 to BR5.4). Stories: US6.1 (AC6.1.5).
-- [ ] **Step 18. Green.** One function that writes every line. Stories: US6.1.
-- [ ] **Step 19. Refactor** while the tests stay green.
+- [x] **Step 17. Red.** Tests for every line of "Lines of the Report", the order, totals that add up, text from outside with control characters, `::error::` and 5,000 characters, and the same bytes in 20 runs with sites of changing speed (BR5.1 to BR5.4). Stories: US6.1 (AC6.1.5).
+- [x] **Step 18. Green.** One function that writes every line. Stories: US6.1.
+- [x] **Step 19. Refactor** while the tests stay green.
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 20. What the code may use.** First the samples of `security-design.md` that have to be reported, then the lists: one for each package of `quotecheck`, the arrows between them, no way from `takebacks` to the quote check, and `InsecureSkipVerify` nowhere. What is asked of `takebacks` stays the same, and its samples stay green. Stories: US6.1.
-- [ ] **Step 21. Random input.** `FuzzPage`, `FuzzSeen` and `FuzzUnseen` in `internal/quotecheck/text`, each with inputs up to 1,000,000 bytes and a limit of 1 second for one input. Each runs for 15 seconds here as well. Stories: US6.1 (AC6.1.1, AC6.1.2).
-- [ ] **Step 22. Time and memory.** `TestSpeedOfLargePages` for the five shapes, and `TestMemoryOfARun` with 200 large pages and with 13 pages without end. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US6.1.
+- [x] **Step 20. What the code may use.** First the samples of `security-design.md` that have to be reported, then the lists: one for each package of `quotecheck`, the arrows between them, no way from `takebacks` to the quote check, and `InsecureSkipVerify` nowhere. What is asked of `takebacks` stays the same, and its samples stay green. Stories: US6.1.
+- [x] **Step 21. Random input.** `FuzzPage`, `FuzzSeen` and `FuzzUnseen` in `internal/quotecheck/text`, each with inputs up to 1,000,000 bytes and a limit of 1 second for one input. Each runs for 15 seconds here as well. Stories: US6.1 (AC6.1.1, AC6.1.2).
+- [x] **Step 22. Time and memory.** `TestSpeedOfLargePages` for the five shapes, and `TestMemoryOfARun` with 200 large pages and with 13 pages without end. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US6.1.
 
 ### Environment and Documentation
 
-- [ ] **Step 23. The workflows.** First the tests: the folder has only the two files, `quote-check.yml` is equal to its text line by line, and every broken sample of `security-design.md` is found. Then `quote-check.yml` and the new names in `checks.yml`. Stories: US6.1 (AC6.1.6).
-- [ ] **Step 24. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs. Then one real run of `quotecheck` against the real pages, which is the only step that uses the network. A target that is missed is reported and never lowered. Stories: US6.1.
-- [ ] **Step 25. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: US6.1.
+- [x] **Step 23. The workflows.** First the tests: the folder has only the two files, `quote-check.yml` is equal to its text line by line, and every broken sample of `security-design.md` is found. Then `quote-check.yml` and the new names in `checks.yml`. Stories: US6.1 (AC6.1.6).
+- [x] **Step 24. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs. Then one real run of `quotecheck` against the real pages, which is the only step that uses the network. A target that is missed is reported and never lowered. Stories: US6.1.
+- [x] **Step 25. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Stories: US6.1.
 
 ## Story Coverage
 

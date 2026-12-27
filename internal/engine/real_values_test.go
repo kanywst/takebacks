@@ -94,7 +94,24 @@ func openCalls() []openCall {
 			{"a name", "a --debug --verbose --only-show-errors --acquire-policy-token", ""},
 		}, more...)}
 	}
+	volumes := func(name string) openCall {
+		return openCall{"shipped", name, name + " --volume VALUE", single, []realValue{
+			{"a volume", "a", ""}, {"a volume", "", Incomplete}, {"a volume", "a b", UnexpectedWord}, {"a volume", "a --volume b", RepeatedOption},
+			{"a volume", "a --project x --environment x --service x --yes --json", ""},
+		}}
+	}
 	return []openCall{
+		volumes("railway volume delete"),
+		volumes("railway volume remove"),
+		volumes("railway volume rm"),
+		volumes("railway volumes delete"),
+		volumes("railway volumes remove"),
+		volumes("railway volumes rm"),
+		{"shipped", "az ad app delete", "az ad app delete --id VALUE", single, []realValue{
+			{"an app", "1234", ""}, {"an app", "https://app.example.com/web", ""}, {"an app", "", Incomplete}, {"an app", "a b", UnexpectedWord},
+			{"an app", "a --id b", RepeatedOption}, {"an app", "a --output json --query x --change-reference x", ""},
+			{"an app", "a --debug --verbose --only-show-errors --acquire-policy-token", ""},
+		}},
 		google("gcloud projects delete"),
 		google("gcloud secrets delete", realValue{"a name", "projects/a/secrets/b", ""}, realValue{"a name", "a --etag x --location y", ""}),
 		google("gcloud iam service-accounts delete", realValue{"a name", "ci@my-project.iam.gserviceaccount.com", ""}),

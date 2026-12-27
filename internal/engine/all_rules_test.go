@@ -275,6 +275,11 @@ var secondNames = map[string]string{
 	"kubectl delete ns":                     "kubectl delete namespace",
 	"kubectl delete persistentvolumeclaim":  "kubectl delete pvc",
 	"kubectl delete persistentvolumeclaims": "kubectl delete pvc",
+	"railway volume remove":                 "railway volume delete",
+	"railway volume rm":                     "railway volume delete",
+	"railway volumes delete":                "railway volume delete",
+	"railway volumes remove":                "railway volume delete",
+	"railway volumes rm":                    "railway volume delete",
 }
 
 const aboutTheName = "the name of the command"

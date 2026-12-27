@@ -38,6 +38,9 @@ var shippedCommands = []string{
 	deleteAccount + " --quiet", "gcloud storage rm gs://photos/a.jpg gs://photos/b.jpg --project main",
 	destroyVersion + ofTheKey, "gcloud sql instances delete orders --enable-final-backup --final-backup-retention-days 7", deleteInstance,
 	deleteTable, "bq --location=EU rm -r -f shop",
+	deleteApp + " --only-show-errors", deleteRailwayVolume + " --yes --environment production",
+	"railway volume remove -v data", "railway volume rm --volume data -p shop", "railway volumes delete -v data", "railway volumes remove --volume=data",
+	"railway volumes rm -v data -s db --json",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,
@@ -248,6 +251,9 @@ var openCommands = []struct {
 	{rules.Shipped, "az keyvault secret delete --vault-name % --name=% %"},
 	{rules.Shipped, "az keyvault secret delete --name % %"},
 	{rules.Shipped, "az group delete -g % -f % %"},
+	{rules.Shipped, "az ad app delete --id % --query % %"},
+	{rules.Shipped, "railway volume delete --volume % --project % %"},
+	{rules.Shipped, "railway volumes rm -v % --environment=% --2fa-code %"},
 	{demo.First, "demo delete %/% --mode %"},
 	{demo.First, "demo delete setup/% -m% --site %"},
 	{demo.First, "demo delete every thing %"},

@@ -18,15 +18,8 @@ func azRule(command, kind, pattern string, spellings []string, own ...Option) Ru
 		VendorName:  "Azure",
 		ActsOnline:  Yes,
 		Options: append(
-			append([]Option{naming}, own...),
-			carriedPlace("--subscription"),
-			harmlessValue("--output", "-o"),
-			harmlessValue("--query"),
-			harmlessValue("--change-reference"),
-			harmlessSwitch("--debug"),
-			harmlessSwitch("--verbose"),
-			harmlessSwitch("--only-show-errors"),
-			harmlessSwitch("--acquire-policy-token"),
+			append(append([]Option{naming}, own...), carriedPlace("--subscription")),
+			harmlessAzOptions()...,
 		),
 		Things: ThingSource{
 			Kind: kind, TakenFrom: TakenFromOptionValue, OptionName: "--name", Min: 1, Max: 1, Patterns: []string{pattern},
@@ -34,5 +27,17 @@ func azRule(command, kind, pattern string, spellings []string, own ...Option) Ru
 		SupportsDoubleDash: No,
 		JoinsShortOptions:  No,
 		WorseOption:        None,
+	}
+}
+
+func harmlessAzOptions() []Option {
+	return []Option{
+		harmlessValue("--output", "-o"),
+		harmlessValue("--query"),
+		harmlessValue("--change-reference"),
+		harmlessSwitch("--debug"),
+		harmlessSwitch("--verbose"),
+		harmlessSwitch("--only-show-errors"),
+		harmlessSwitch("--acquire-policy-token"),
 	}
 }

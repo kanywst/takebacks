@@ -50,6 +50,8 @@ const (
 	NotMentioned         Reason = "not-mentioned"
 	OnlyAChance          Reason = "only-a-chance"
 	TimeOver             Reason = "time-over"
+	MayBeOver            Reason = "may-be-over"
+	VariableDecides      Reason = "variable-decides"
 	CaseNotCovered       Reason = "case-not-covered"
 )
 
@@ -69,7 +71,11 @@ const (
 	SudoOtherAccount  Reason = "sudo-other-account"
 	SudoOption        Reason = "sudo-option"
 	SudoTwice         Reason = "sudo-twice"
-	NotYet            Reason = "not-yet"
+	UnquotedVariable  Reason = "unquoted-variable"
+	ListVariable      Reason = "list-variable"
+	Wildcard          Reason = "wildcard"
+	Braces            Reason = "braces"
+	VariableAsOption  Reason = "variable-as-option"
 )
 
 // Fact is the name of something that is not known.
@@ -94,11 +100,11 @@ type ThingResult struct {
 	Verdict Verdict
 	Reason  Reason
 	// Part is the piece of the command that led to a DON'T KNOW, as typed. It is
-	// empty when something is missing.
+	// empty when something is missing, or when the rule itself is the cause.
 	Part string
 	// BeforePart is what the first line needs besides Part: the command up to an
-	// unexpected word, the option that does not accept a value, or the option or
-	// the kind of thing that is missing.
+	// unexpected word, the option that does not accept a value, the option or the
+	// kind of thing that is missing, or the tool when no rule knows an option.
 	BeforePart    string
 	Condition     string // only for If
 	Limit         *Limit
@@ -113,12 +119,16 @@ type ThingResult struct {
 	Unknown       []Fact
 }
 
-// Limit is how long an undo is possible. End and Left are there only when it is
-// known when the command ran.
+// Limit is how long an undo is possible. Period and End are the shortest ones,
+// except for TimeOver, where they are the longest. End and Left are there only
+// when it is known when the command ran.
 type Limit struct {
-	Period time.Duration
-	End    *time.Time
-	Left   *time.Duration // zero or less: the time since the end
+	Period        time.Duration
+	AtLeast       bool // it may be possible for longer
+	MayStartLater bool // the period is known, but not when it starts
+	End           *time.Time
+	LatestEnd     *time.Time     // only for MayBeOver, when a longest period is known
+	Left          *time.Duration // zero or less: the time since the end
 }
 
 // Shown is a line with a finished command, ready to print.

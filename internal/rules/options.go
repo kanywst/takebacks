@@ -28,6 +28,22 @@ func (a Allowed) Accepts(value string) bool {
 	return ok && a.Min <= number && number <= a.Max
 }
 
+// AcceptsStart says whether the vendor accepts any value that starts like this.
+func (a Allowed) AcceptsStart(start string) bool {
+	if len(a.Words) > 0 {
+		return slices.ContainsFunc(a.Words, func(word string) bool { return strings.HasPrefix(word, start) })
+	}
+	if !a.hasRange() {
+		return true
+	}
+	for number := a.Min; number <= a.Max; number++ {
+		if strings.HasPrefix(strconv.Itoa(number), start) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a Allowed) hasRange() bool {
 	return a.Min != 0 || a.Max != 0 || a.Unit != 0
 }

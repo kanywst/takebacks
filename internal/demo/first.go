@@ -68,7 +68,7 @@ func deleteOne() rules.Rule {
 	setup := claim(rules.SetupCondition, "the bin was on", "the bin", rules.Always, "the bin keeps it")
 	support := claim(rules.SomeoneElseCondition, "the vendor's support can restore it", "support", rules.Always, "ask support")
 	job := claim(rules.EarlyEndCondition, "the cleanup job has not removed it yet", "the job", rules.Always, "the job removes it")
-	part := claim(rules.Loss, "you can do without its history", "the history", rules.Always, "the history is gone")
+	part := claim(rules.Loss, "its history", "the history", rules.Always, "the history is gone")
 
 	withSetup := onlyIf("setup", &rules.Period{Fixed: 35 * day}, job, part, support, setup)
 	withSetup.Checks = []rules.Check{

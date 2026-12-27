@@ -82,6 +82,12 @@ func (q Questions) ValueCases(option string) []ValueCase {
 	return q.values[option]
 }
 
+// AskWhetherNamed says whether a test looks at whether a thing is named.
+func (q Questions) AskWhetherNamed() bool { return q.named }
+
+// IsOpen says whether the part may have a start that a test asks for, or not.
+func (p PartStarts) IsOpen() bool { return strings.Contains(string(p), string(mayHave)) }
+
 // StartsOf says which starts a part of a name has. Without isWhole, the text is
 // only its beginning, and anything can follow.
 func (q Questions) StartsOf(text string, isWhole bool) PartStarts {

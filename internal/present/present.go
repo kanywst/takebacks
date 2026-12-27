@@ -2,6 +2,7 @@
 package present
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/kanywst/takebacks/internal/engine"
@@ -12,6 +13,7 @@ import (
 const (
 	reports = "https://github.com/kanywst/takebacks/issues"
 	notice  = "Information from vendor documentation, not a guarantee."
+	notSafe = "This does not mean it is safe. Check the documentation before you run it."
 
 	green  = "\x1b[1;32m"
 	yellow = "\x1b[1;33m"
@@ -19,33 +21,97 @@ const (
 	normal = "\x1b[0m"
 )
 
-// Answer gives the whole output for an answer. With colour, the answer word is
-// coloured and nothing else.
+// Answer gives the whole output for an answer. With colour, the first answer word
+// is coloured and nothing else.
 func Answer(answer engine.Answer, colour bool) string {
-	result := answer.Results[0]
-	word, code := answerWord(result.Verdict)
 	var p page
-	p.paragraph(safe.Make(word + " " + statement(answer, result)))
-	if result.Verdict == engine.DontKnow {
-		p.dontKnow(result.Reason)
-	} else {
-		p.rows(answer, result)
+	p.paragraph(safe.Make(opening(answer)))
+	for i, result := range answer.Results {
+		if len(answer.Results) > 1 {
+			p.heading(answer, i)
+		}
+		if saysNothing(result) {
+			p.dontKnow(result.Reason)
+		} else {
+			p.rows(answer, result)
+		}
 	}
-	if result.Limit != nil && !answer.RanGiven {
+	hasLimit := func(r engine.ThingResult) bool { return r.Limit != nil }
+	if !answer.RanGiven && slices.ContainsFunc(answer.Results, hasLimit) {
 		p.end()
 		p.write(safe.Make("Already ran it? Add --ran 2h to see the time left."))
 		p.end()
 	}
-	if len(result.Sources) > 0 || len(result.UndoSteps) > 0 {
+	if needsNotice(answer) {
 		p.end()
 		p.write(safe.Make(notice))
 		p.end()
 	}
 	output := p.out.String()
 	if colour {
+		word, code := answerWord(answer.Results[0].Verdict)
 		output = code + word + normal + strings.TrimPrefix(output, word)
 	}
 	return output
+}
+
+// opening gives the first line in one piece. It names the things of the first
+// result when the other results do not say the same.
+func opening(answer engine.Answer) string {
+	line := lineFor(answer, answer.Results[0])
+	for _, other := range answer.Results[1:] {
+		if lineFor(answer, other) != line {
+			return line + " (" + namesOf(answer.Results[0]) + ")"
+		}
+	}
+	return line
+}
+
+func lineFor(answer engine.Answer, r engine.ThingResult) string {
+	word, _ := answerWord(r.Verdict)
+	return word + " " + statement(answer, r)
+}
+
+func namesOf(r engine.ThingResult) string { return join(cutNames(r.Things)) }
+
+// join has to do the same as the engine does in a loss.
+func join(names []string) string {
+	if len(names) < 2 {
+		return strings.Join(names, "")
+	}
+	last := len(names) - 1
+	return strings.Join(names[:last], ", ") + " and " + names[last]
+}
+
+func cutNames(names []string) []string {
+	short := make([]string, len(names))
+	for i, name := range names {
+		short[i] = safe.Cut(name).String()
+	}
+	return short
+}
+
+// heading stands above each of several results. What the first one says stands in
+// the first line already.
+func (p *page) heading(answer engine.Answer, i int) {
+	text := namesOf(answer.Results[i]) + ":"
+	if i > 0 {
+		text += " " + lineFor(answer, answer.Results[i])
+	}
+	p.end()
+	p.paragraph(safe.Make(text))
+}
+
+// saysNothing is true for a don't know that shows nothing from a rule. What may be
+// over still shows the way back.
+func saysNothing(r engine.ThingResult) bool {
+	return r.Verdict == engine.DontKnow && r.Reason != engine.MayBeOver
+}
+
+func needsNotice(answer engine.Answer) bool {
+	return slices.ContainsFunc(answer.Results, func(r engine.ThingResult) bool {
+		return len(r.Sources) > 0 || len(r.UndoSteps) > 0
+	})
 }
 
 func answerWord(v engine.Verdict) (word, colour string) {
@@ -65,11 +131,11 @@ func answerWord(v engine.Verdict) (word, colour string) {
 }
 
 func (p *page) dontKnow(reason engine.Reason) {
-	lines := []string{"This does not mean it is safe. Check the documentation before you run it."}
-	switch reason {
-	case engine.NoRule:
+	lines := []string{notSafe}
+	switch {
+	case reason == engine.NoRule:
 		lines = append(lines, "Report a missing rule: "+reports)
-	case engine.UnknownOption, engine.UnexpectedWord, engine.PlaceOption, engine.CaseNotCovered:
+	case ruleMayBeAtFault(reason):
 		lines = append(lines, "Report a wrong rule: "+reports)
 	}
 	p.end()
@@ -80,13 +146,19 @@ func (p *page) dontKnow(reason engine.Reason) {
 	}
 }
 
+func ruleMayBeAtFault(reason engine.Reason) bool {
+	return slices.Contains([]engine.Reason{
+		engine.NoRule, engine.UnknownOption, engine.UnexpectedWord, engine.PlaceOption, engine.CaseNotCovered,
+	}, reason)
+}
+
 func (p *page) rows(answer engine.Answer, r engine.ThingResult) {
 	rows := []struct {
 		label string
 		lines []line
 	}{
 		{"check", checks(r.Checks, answer.RanGiven)},
-		{"undo", shown(r.UndoSteps)},
+		{"undo", undo(r)},
 		{"lost", losses(r)},
 		{"note", shown(r.Notes)},
 		{"tried", tried(r.Tried)},
@@ -107,34 +179,51 @@ func (p *page) rows(answer engine.Answer, r engine.ThingResult) {
 
 func checks(all []engine.Shown, ranGiven bool) []line {
 	var lines []line
-	for _, check := range all {
+	// When nothing can be checked at all, it does not matter when.
+	hasCommand := slices.ContainsFunc(all, func(check engine.Shown) bool { return check.Command != "" })
+	for i, check := range all {
 		start := ""
-		if !ranGiven {
+		if !ranGiven && hasCommand {
 			start = "before you run it: "
 			if check.Moment == rules.AfterRun {
 				start = "already ran it: "
 			}
 		}
-		question, rest, more := strings.Cut(check.Text, "? ")
-		if more {
-			lines = append(lines, text(start+question+"?"), text(rest))
-		} else {
-			lines = append(lines, text(start+check.Text))
+		if i == 0 || !sameQuestion(check, all[i-1]) {
+			question, rest, more := strings.Cut(check.Text, "? ")
+			if more {
+				lines = append(lines, text(start+question+"?"), text(rest))
+			} else {
+				lines = append(lines, text(start+check.Text))
+			}
 		}
 		if check.Command != "" {
 			lines = append(lines, commandOrLink(check.Command))
 		}
-		if check.ShowsOnlyNow {
+		if check.ShowsOnlyNow && (i+1 == len(all) || !sameQuestion(check, all[i+1])) {
 			lines = append(lines, text("this shows the setting now, not when the command ran"))
 		}
 	}
 	return lines
 }
 
+func sameQuestion(a, b engine.Shown) bool {
+	return a.Text == b.Text && a.Moment == b.Moment && a.ShowsOnlyNow == b.ShowsOnlyNow
+}
+
+func undo(r engine.ThingResult) []line {
+	steps := shown(r.UndoSteps)
+	if r.Reason == engine.MayBeOver {
+		steps = append([]line{text("try it now, it may still work:")}, steps...)
+	}
+	return steps
+}
+
+// shown writes a text once when several commands follow for it.
 func shown(all []engine.Shown) []line {
 	var lines []line
-	for _, s := range all {
-		if s.Text != "" {
+	for i, s := range all {
+		if s.Text != "" && (i == 0 || s.Text != all[i-1].Text) {
 			lines = append(lines, text(s.Text))
 		}
 		if s.Command != "" {
@@ -144,14 +233,14 @@ func shown(all []engine.Shown) []line {
 	return lines
 }
 
-// losses cuts a long name. The commands have the whole one.
+// losses cuts long names. The commands have the whole ones. All names stand
+// together in a loss, so one look at each of them is enough.
 func losses(r engine.ThingResult) []line {
+	names, short := join(r.Things), namesOf(r)
 	var lines []line
 	for _, loss := range r.Losses {
-		for _, name := range r.Things {
-			if short := safe.Cut(name).String(); short != name {
-				loss = strings.ReplaceAll(loss, name, short)
-			}
+		if names != short {
+			loss = strings.ReplaceAll(loss, names, short)
 		}
 		lines = append(lines, text(loss))
 	}

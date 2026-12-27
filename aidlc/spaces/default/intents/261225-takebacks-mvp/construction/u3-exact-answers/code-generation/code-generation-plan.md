@@ -66,24 +66,24 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Data Access: Matching the Words
 
-- [ ] **Step 7. Red.** Tests for BR12.1 to BR12.6, BR13.1 and BR13.3: each kind of open word in each place, before and after `--`, as the value of an option, options before the subcommand, and the first problem from the left. The commands of AC2.2.3 to AC2.2.6. Stories: US2.2.
-- [ ] **Step 8. Green.** The type for an open word, the names with their parts, the matcher. `not-yet` is gone. Stories: US2.2.
-- [ ] **Step 9. Refactor** while the tests stay green.
+- [x] **Step 7. Red.** Tests for BR12.1 to BR12.6, BR13.1 and BR13.3: each kind of open word in each place, before and after `--`, as the value of an option, options before the subcommand, and the first problem from the left. The commands of AC2.2.3 to AC2.2.6. Stories: US2.2.
+- [x] **Step 8. Green.** The type for an open word, the names with their parts, the matcher. `not-yet` is gone. Stories: US2.2.
+- [x] **Step 9. Refactor** while the tests stay green.
 
 ### Business Logic: Deciding and Filling
 
-- [ ] **Step 10. Red.** Tests for the possible outcomes and their answer (BR14.1 to BR14.3), the limit and its end (BR14.4, BR14.5, BR14.7, BR15.5), with a fixed clock just before, at and just after both ends. AC2.2.1, AC2.2.2, AC3.3.3 to AC3.3.7. Stories: US2.2, US3.3.
-- [ ] **Step 11. Green.** One function for the answer, one for the limit, one for the time. Stories: US2.2, US3.3.
-- [ ] **Step 12. Red.** Tests for placeholders (BR13.2, BR13.4 and the rule for two places side by side), checks, notes and conditions (BR15.1, BR15.4, BR15.6 to BR15.9), and several things (BR16.1 to BR16.4), also in turned order. Stories: US2.3, US3.1, US3.2, US3.4.
-- [ ] **Step 13. Green.** Grouping before filling, filling, and the order of the results. Stories: US2.3, US3.1, US3.2, US3.4.
-- [ ] **Step 14. Red and Green: nothing promises too much.** The test over all rules that no replacement helps (BR14.6), and the one with real values for each open word (NFR5.6). Each first has to refuse the wrong answers made by hand. Stories: US2.2 (AC2.2.7).
-- [ ] **Step 15. Red and Green: safe to paste.** Commands with placeholders in a real `sh` with a stand-in for `demo`, and a folder with a file called like the placeholder (BR13.5, NFR2.7). Every template with each mix of plain and other names. Stories: US3.1.
-- [ ] **Step 16. Refactor** while the tests stay green.
+- [x] **Step 10. Red.** Tests for the possible outcomes and their answer (BR14.1 to BR14.3), the limit and its end (BR14.4, BR14.5, BR14.7, BR15.5), with a fixed clock just before, at and just after both ends. AC2.2.1, AC2.2.2, AC3.3.3 to AC3.3.7. Stories: US2.2, US3.3.
+- [x] **Step 11. Green.** One function for the answer, one for the limit, one for the time. Stories: US2.2, US3.3.
+- [x] **Step 12. Red.** Tests for placeholders (BR13.2, BR13.4 and the rule for two places side by side), checks, notes and conditions (BR15.1, BR15.4, BR15.6 to BR15.9), and several things (BR16.1 to BR16.4), also in turned order. Stories: US2.3, US3.1, US3.2, US3.4.
+- [x] **Step 13. Green.** Grouping before filling, filling, and the order of the results. Stories: US2.3, US3.1, US3.2, US3.4.
+- [x] **Step 14. Red and Green: nothing promises too much.** The test over all rules that no replacement helps (BR14.6), and the one with real values for each open word (NFR5.6). Each first has to refuse the wrong answers made by hand. Stories: US2.2 (AC2.2.7).
+- [x] **Step 15. Red and Green: safe to paste.** Commands with placeholders in a real `sh` with a stand-in for `demo`, and a folder with a file called like the placeholder (BR13.5, NFR2.7). Every template with each mix of plain and other names. Stories: US3.1.
+- [x] **Step 16. Refactor** while the tests stay green.
 
 ### Frontend: Text and JSON
 
-- [ ] **Step 17. Red.** Every line of "First Lines", the headings, brackets and widths of several results, and both examples of `functional-spec.md` word by word (BR16.5, BR16.6). Stories: US2.3, US3.2, US3.3, US3.4.
-- [ ] **Step 18. Green.** The text output. Stories: US2.3, US3.2, US3.3, US3.4.
+- [x] **Step 17. Red.** Every line of "First Lines", the headings, brackets and widths of several results, and both examples of `functional-spec.md` word by word (BR16.5, BR16.6). Stories: US2.3, US3.2, US3.3, US3.4.
+- [x] **Step 18. Green.** The text output. Stories: US2.3, US3.2, US3.3, US3.4.
 - [ ] **Step 19. Red.** The schema file, written from C2. The check of the schema with the nine objects that must not fit, an unknown word and a `$ref` that leads nowhere. The check that text and JSON agree, with a line that has no field. Then the JSON of every answer, with its nulls and `unknown` for each state of a limit, moments with an offset, hidden signs, and a command for each `reason` (BR17.2 to BR17.7). Stories: US4.2.
 - [ ] **Step 20. Green.** The JSON, and the second function of `internal/safe`. Stories: US4.2.
 - [ ] **Step 21. Refactor** while the tests stay green.

@@ -185,12 +185,13 @@ func keep() rules.Rule {
 	wasSaved := says(rules.SetupCondition, "it has to be saved", "the thing was saved before", rules.Always,
 		"A saved thing can be restored, for 35 days in the mode timed.")
 	isSaved := rules.Check{Text: "is there a saved copy?", Command: command("demo describe <thing>", true), Moment: rules.BeforeRun}
-	usual := onlyIf("usual", nil, wasSaved, nil, isSaved)
+	nobodyKnows := rules.Check{Moment: rules.AfterRun}
+	usual := onlyIf("usual", nil, wasSaved, nil, isSaved, nobodyKnows)
 	usual.UsualPeriod = 30 * day
 	usual.Notes = usualNotes()
 	r := rule("demo keep", rules.Exists, mode("usual", "usual", "timed"))
 	r.Outcomes = []rules.Outcome{
-		onlyIf("timed", modeIs("timed"), wasSaved, &rules.Period{Fixed: 35 * day}, isSaved),
+		onlyIf("timed", modeIs("timed"), wasSaved, &rules.Period{Fixed: 35 * day}, isSaved, nobodyKnows),
 		usual,
 	}
 	return r

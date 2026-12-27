@@ -54,6 +54,9 @@ func whyNotKnown(answer engine.Answer, r engine.ThingResult) string {
 	case engine.NoRule:
 		return "no rule for " + inQuotes(part)
 	case engine.UnknownOption:
+		if before != "" {
+			return fmt.Sprintf(`the option %s is not in any rule for "%s"`, part, before)
+		}
 		return fmt.Sprintf(`the option %s is not in the rule for "%s"`, part, answer.RuleName)
 	case engine.UnexpectedWord:
 		return inQuotes(part) + " is not expected after " + inQuotes(before)
@@ -83,10 +86,48 @@ func whyNotKnown(answer engine.Answer, r engine.ThingResult) string {
 		return "sudo is given with " + inQuotes(part)
 	case engine.SudoTwice:
 		return "sudo is given twice"
-	case engine.NotYet:
-		return "this version cannot judge " + inQuotes(part) + " yet"
+	case engine.UnquotedVariable:
+		return part + " has no quotes and could add options"
+	case engine.ListVariable:
+		return part + " is a list and could add options"
+	case engine.Wildcard:
+		return part + " is a wildcard and could add options"
+	case engine.Braces:
+		return part + " has braces and could add options"
+	case engine.VariableAsOption:
+		return part + " stands alone and could be an option"
+	case engine.VariableDecides:
+		return "the answer depends on " + openPart(r.Part)
+	case engine.MayBeOver:
+		statement := mayBeOver(*r.Limit)
+		if r.Part != "" {
+			statement += " (" + openPart(r.Part) + ")"
+		}
+		return statement
 	}
 	return notOneCommand(r)
+}
+
+// openPart shows a variable without the quotes around it.
+func openPart(part string) string {
+	if hasQuotes(part) && strings.Count(part, `"`) == 2 {
+		part = part[1 : len(part)-1]
+	}
+	return safe.Cut(part).String()
+}
+
+func hasQuotes(part string) bool {
+	return len(part) > 1 && part[0] == '"' && part[len(part)-1] == '"'
+}
+
+func mayBeOver(l engine.Limit) string {
+	switch {
+	case l.LatestEnd != nil:
+		return "it may be over, or last until " + moment(*l.LatestEnd)
+	case l.MayStartLater:
+		return "it may be over: the " + period(l.Period) + " may have started later"
+	}
+	return "it may be over: only the shortest period, " + period(l.Period) + ", is known"
 }
 
 func whatIsMissing(option, needed string) string {
@@ -139,17 +180,21 @@ func notOneCommand(r engine.ThingResult) string {
 
 // inQuotes puts a part in double quotes, unless it was typed with them.
 func inQuotes(part string) string {
-	if len(part) > 1 && part[0] == '"' && part[len(part)-1] == '"' {
+	if hasQuotes(part) {
 		return part
 	}
 	return `"` + part + `"`
 }
 
 func untilWhen(l engine.Limit) string {
-	if l.End == nil {
-		return period(l.Period) + " after you run it"
+	start := ""
+	if l.AtLeast {
+		start = "at least "
 	}
-	return moment(*l.End) + " (" + timeLeft(*l.Left) + ")"
+	if l.End == nil {
+		return start + period(l.Period) + " after you run it"
+	}
+	return start + moment(*l.End) + " (" + timeLeft(*l.Left) + ")"
 }
 
 // moment cuts to the minute, so the end is never shown too late.

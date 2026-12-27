@@ -1,0 +1,374 @@
+package engine
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kanywst/takebacks/internal/rules"
+)
+
+// realValue is what an open word may turn out to be. It is written here by hand
+// and does not come from the code that lists the cases.
+type realValue struct {
+	ofCase string
+	text   string // can be several words, or none
+	// stoppedBy is set when the command with it fails or acts in a place that the
+	// rule does not speak about. Then it is left out, but only for this reason.
+	stoppedBy Reason
+}
+
+// openCall is a command in which VALUE stands for an open word.
+type openCall struct {
+	catalogue, rule, call string
+	open                  []string // all of them can be each of the values
+	values                []realValue
+}
+
+// canBeStopped are the reasons for which a real value may be left out.
+var canBeStopped = []Reason{ValueNotAccepted, Incomplete, RepeatedOption, PlaceOption, UnexpectedWord}
+
+func openCalls() []openCall {
+	const kmsRule, wait = "aws kms schedule-key-deletion", " --pending-window-in-days "
+	oneKey := []realValue{
+		{"any other key", "1234", ""},
+		{"any other key", "arn:aws:kms:eu:1:key/1234", ""},
+		{"any other key", "file:///x", ""},
+		{"a multi-Region key", "mrk-1234", ""},
+		{"a multi-Region key", "arn:aws:kms:eu:1:key/mrk-1", ""},
+		{"any other key", "alias/a", ValueNotAccepted},
+		{"any other key", "''", Incomplete},
+	}
+	modes := func(words ...string) []realValue {
+		all := []realValue{{words[0], "other", ValueNotAccepted}, {words[0], "''", Incomplete}}
+		for _, word := range words {
+			all = append(all, realValue{word, word, ""})
+		}
+		return all
+	}
+	kinds := []realValue{
+		{"never", "never/a", ""}, {"gone", "gone/a", ""}, {"chance", "chance/a", ""}, {"fine", "fine/a", ""}, {"week", "week/a", ""},
+		{"setup", "setup/a", ""}, {"no kind that is known", "other/a", ""}, {"never", "a", ValueNotAccepted},
+	}
+	quoted, single := []string{`"$X"`, `"${X:-a}"`}, []string{"$X", `"$@"`, "*", "{a,b}", `"$X"`}
+	return []openCall{
+		{"shipped", kmsRule, kmsRule + " --key-id VALUE", quoted, oneKey},
+		{"shipped", kmsRule, kmsRule + " --key-id VALUE" + wait + "7", quoted, oneKey},
+		{"shipped", kmsRule, kmsRule + " --key-id 1234" + wait + "VALUE", []string{"$X", "${X}", `"$X"`}, []realValue{
+			{"a number", "7", ""}, {"a number", "8", ""}, {"a number", "29", ""}, {"a number", "30", ""},
+			{"a number", "5", ValueNotAccepted}, {"a number", "31", ValueNotAccepted}, {"a number", "x", ValueNotAccepted},
+			{"a number", "", Incomplete}, {"a number", "7 8", UnexpectedWord},
+			{"a number", "7 --region x", ""}, {"a number", "7 --profile x", ""}, {"a number", "7 --output json", ""},
+			{"a number", "7 --color on", ""}, {"a number", "7 --debug", ""}, {"a number", "7 --no-cli-pager", ""},
+			{"a number", "7 --endpoint-url https://x", PlaceOption}, {"a number", "7 --key-id 5", RepeatedOption},
+			{"a number", "7" + wait + "7", RepeatedOption},
+		}},
+		{"shipped", kmsRule, kmsRule + " --key-id mrk-1" + wait + "VALUE", []string{"$X", `"$X"`}, []realValue{
+			{"a number", "7", ""}, {"a number", "30", ""}, {"a number", "31", ValueNotAccepted},
+		}},
+		{"shipped", "aws s3 rm", "aws s3 rm s3://b/VALUE", quoted, []realValue{
+			{"a key", "a", ""}, {"a key", "a/b/c", ""}, {"a key", "-a", ""}, {"a key", "file:///x", ""}, {"a key", "", ValueNotAccepted},
+		}},
+		{"shipped", "aws sqs purge-queue", "aws sqs purge-queue --queue-url VALUE", single, []realValue{
+			{"a queue", "https://sqs.example/orders", ""}, {"a queue", "orders", ValueNotAccepted},
+			{"a queue", "", Incomplete}, {"a queue", "https://a https://b", UnexpectedWord},
+			{"a queue", "https://a --region x", ""}, {"a queue", "https://a --profile x", ""}, {"a queue", "https://a --output json", ""},
+			{"a queue", "https://a --color on", ""}, {"a queue", "https://a --debug", ""}, {"a queue", "https://a --no-cli-pager", ""},
+			{"a queue", "https://a --endpoint-url https://x", PlaceOption}, {"a queue", "https://a --queue-url https://b", RepeatedOption},
+		}},
+		{"shipped", "docker volume rm", "docker volume rm VALUE", single, []realValue{
+			{"volumes", "a", ""}, {"volumes", "a b", ""}, {"volumes", "", Incomplete}, {"volumes", "--force a", ""}, {"volumes", "-f a", ""},
+			{"volumes", "-- a", ""}, {"volumes", "a/b", ValueNotAccepted},
+		}},
+		{"shipped", "docker volume rm", "docker volume rm pgdata VALUE", single, []realValue{
+			{"volumes", "a", ""}, {"volumes", "a b", ""}, {"volumes", "", ""}, {"volumes", "--force", ""},
+		}},
+		{"shipped", "gh repo archive", "gh repo archive VALUE", []string{"$X", `"$@"`, "*", "{a,b}"}, []realValue{
+			{"a name", "octo/demo", ""}, {"a name", "demo", ""}, {"no name", "", ""}, {"no name", "--yes", ""}, {"a name", "demo --yes", ""},
+			{"a name", "a b", UnexpectedWord},
+		}},
+		{"shipped", "gh repo archive", "gh repo archive VALUE", quoted, []realValue{
+			{"a name", "octo/demo", ""}, {"a name", "demo", ""}, {"a name", "https://x/octo/demo", ""}, {"a name", "''", ValueNotAccepted},
+		}},
+
+		{"demo.First", "demo delete", "demo delete a/b --mode VALUE", quoted, []realValue{
+			{"slow", "slow", ""}, {"fast", "fast", ""}, {"no mode that is known", "other", ""},
+		}},
+		{"demo.First", "demo delete", "demo delete -- VALUE", quoted, []realValue{
+			{"any thing", "a/b", ""}, {"setup", "setup/b", ""}, {"support", "support/b", ""}, {"job", "job/b", ""}, {"part", "part/b", ""},
+			{"unsure", "unsure/b", ""}, {"gap", "gap/b", ""},
+		}},
+		{"demo.Second", "demo delete", "demo delete VALUE", single, append([]realValue{
+			{"never", "", Incomplete}, {"never", "never/a never/b", ""}, {"week", "--force week/a", ""}, {"week", "week/a --place x", ""},
+		}, kinds...)},
+		{"demo.Second", "demo delete", "demo delete week/VALUE", quoted, []realValue{
+			{"week", "a", ""}, {"week", "a/b", ValueNotAccepted}, {"never in the name", "never", ""},
+		}},
+		{"demo.Second", "demo delete", "demo delete week/a --place VALUE", quoted, []realValue{{"a place", "x", ""}, {"a place", "''", Incomplete}}},
+		{"demo.Second", "demo delete", "demo delete week/a --place VALUE", []string{"$X", `"$@"`, "*", "{a,b}"}, []realValue{
+			{"a place", "x", ""}, {"a place", "x --force", ""}, {"a place", "", Incomplete}, {"a place", "x --place y", RepeatedOption},
+			{"another thing", "x never/a", ""}, {"another thing", "x fine/a", ""},
+		}},
+		{"demo.Second", "demo wipe", "demo wipe -- VALUE", quoted, []realValue{{"named", "a", ""}, {"named", "-a", ""}, {"named", "''", ValueNotAccepted}}},
+		{"demo.Second", "demo wipe", "demo wipe -- VALUE", []string{"$X", "*"}, []realValue{{"named", "a", ""}, {"not named", "", ""}}},
+		{"demo.Second", "demo drop", "demo drop -- VALUE", quoted, []realValue{{"a name", "a", ""}, {"a name", "--purge", ""}}},
+		{"demo.Second", "demo close", "demo close a --mode VALUE", quoted, modes("soft", "slow", "hard")},
+		{"demo.Second", "demo close", "demo close a --mode VALUE", []string{"$X"}, append(modes("soft", "slow", "hard"), realValue{"soft", "", Incomplete})},
+		{"demo.Second", "demo seal", "demo seal a --mode VALUE", quoted, modes("soft", "slow")},
+		{"demo.Second", "demo keep", "demo keep a --mode VALUE", quoted, modes("usual", "timed")},
+		{"demo.Second", "demo expire", "demo expire --name a --days VALUE", []string{"$X", `"$X"`}, []realValue{
+			{"a number", "7", ""}, {"a number", "30", ""}, {"a number", "6", ValueNotAccepted}, {"a number", "7 --name b", RepeatedOption},
+		}},
+	}
+}
+
+// contradicts says why the answer for an open word is not true for all of the
+// real ones, or nothing when it is.
+func contradicts(open ThingResult, real []ThingResult) string {
+	if open.Verdict == DontKnow {
+		return ""
+	}
+	best := func(verdicts ...Verdict) bool {
+		return !slices.ContainsFunc(real, func(r ThingResult) bool { return !slices.Contains(verdicts, r.Verdict) })
+	}
+	fits := map[Verdict]bool{No: best(No), If: best(If, Until, Yes), Until: best(Until, Yes), Yes: best(Yes)}
+	if !fits[open.Verdict] {
+		return "another answer"
+	}
+	if open.Verdict == No {
+		sameForm := !slices.ContainsFunc(real, func(r ThingResult) bool { return r.Reason != open.Reason })
+		if open.Reason != TimeOver && !sameForm {
+			return "another form of no"
+		}
+		return ""
+	}
+	longer, hasEndless, hasLimit, eachAtLeast := false, false, false, true
+	periods := map[time.Duration]bool{}
+	for _, r := range real {
+		switch {
+		case !sameSteps(open.UndoSteps, r.UndoSteps):
+			return "another undo"
+		case r.Verdict == If && (r.Reason != open.Reason || r.Condition != open.Condition):
+			return "another condition"
+		case r.Verdict == If && r.Limit == nil && open.Limit != nil:
+			return "a limit, but one condition has none"
+		case r.Limit == nil:
+			hasEndless = true
+			continue
+		}
+		hasLimit = true
+		periods[r.Limit.Period] = true
+		eachAtLeast = eachAtLeast && r.Limit.AtLeast
+		longer = longer || open.Limit != nil && open.Limit.Period > r.Limit.Period
+	}
+	switch {
+	case open.Limit == nil && hasLimit:
+		return "no limit, but one has a limit"
+	case open.Limit == nil:
+		return ""
+	case longer:
+		return "a longer limit"
+	case !open.Limit.AtLeast && (len(periods) > 1 || hasEndless || eachAtLeast):
+		return "at least is missing"
+	}
+	return ""
+}
+
+// sameSteps compares the steps apart from the names. A placeholder stands for any
+// word, and several things have the same steps several times.
+func sameSteps(open, real []Shown) bool {
+	contains := func(all []Shown, step Shown) bool {
+		return slices.ContainsFunc(all, func(other Shown) bool { return fitsStep(other, step) })
+	}
+	return !slices.ContainsFunc(open, func(s Shown) bool { return !contains(real, s) }) &&
+		!slices.ContainsFunc(real, func(s Shown) bool { return !contains(open, s) })
+}
+
+func fitsStep(a, b Shown) bool {
+	first, second := strings.Fields(a.Command), strings.Fields(b.Command)
+	if a.Text != b.Text {
+		return false
+	}
+	// The options for the place come from the real value itself.
+	for _, option := range []string{" --region ", " --profile ", " --place "} {
+		if strings.Contains(a.Command, option) != strings.Contains(b.Command, option) {
+			before, _, _ := strings.Cut(a.Command, option)
+			other, _, _ := strings.Cut(b.Command, option)
+			first, second = strings.Fields(before), strings.Fields(other)
+		}
+	}
+	return slices.EqualFunc(first, second, func(x, y string) bool {
+		return x == y || strings.Contains(x, "<") || strings.Contains(y, "<")
+	})
+}
+
+// realAnswers asks for each real value at one moment. It gives a problem when a
+// value that is stopped is not marked, or the other way round.
+func (c openCall) realAnswers(ask func(string, *time.Time) Answer, ran *time.Time) (all []ThingResult, problems []string) {
+	left := map[string]bool{}
+	for _, value := range c.values {
+		command := strings.ReplaceAll(c.call, "VALUE", value.text)
+		results := ask(command, ran).Results
+		reason := results[0].Reason
+		isAboutTheCase := results[0].Verdict != DontKnow || slices.Contains([]Reason{CaseNotCovered, MayBeOver}, reason)
+		left[value.ofCase] = left[value.ofCase] || value.stoppedBy == ""
+		switch {
+		case value.stoppedBy == "" && !isAboutTheCase:
+			problems = append(problems, fmt.Sprintf("%q is stopped by %q", command, reason))
+		case value.stoppedBy != "" && !slices.Contains(canBeStopped, value.stoppedBy):
+			problems = append(problems, fmt.Sprintf("%q may not be left out for %q", command, value.stoppedBy))
+		case value.stoppedBy != "" && reason != value.stoppedBy:
+			problems = append(problems, fmt.Sprintf("%q gives %q and not %q", command, reason, value.stoppedBy))
+		case value.stoppedBy == "":
+			all = append(all, results[0]) // the answer for the whole command
+		}
+	}
+	for name, hasValue := range left {
+		if !hasValue {
+			problems = append(problems, fmt.Sprintf("%q: no value is left for the case %q", c.call, name))
+		}
+	}
+	return all, problems
+}
+
+func TestTheAnswerForAnOpenWordIsTrueForEveryValue(t *testing.T) {
+	catalogues := map[string]called{}
+	for _, c := range everyCatalogue() {
+		catalogues[c.name] = c
+	}
+	for _, c := range openCalls() {
+		ask := catalogues[c.catalogue].ask
+		periods := []time.Duration{day}
+		real, _ := c.realAnswers(ask, nil)
+		for _, r := range real {
+			if r.Limit != nil && !slices.Contains(periods, r.Limit.Period) {
+				periods = append(periods, r.Limit.Period)
+			}
+		}
+		for _, open := range c.open {
+			command := strings.ReplaceAll(c.call, "VALUE", open)
+			for _, ran := range momentsFor(periods...) {
+				real, problems := c.realAnswers(ask, ran)
+				for _, problem := range problems {
+					t.Error(problem)
+				}
+				// The first result is the answer for the command.
+				answer := ask(command, ran).Results[0]
+				if why := contradicts(answer, real); why != "" {
+					t.Errorf("%s at %v: got %v %q %+v: %s", command, ran, answer.Verdict, answer.Reason, answer.Limit, why)
+				}
+			}
+		}
+	}
+}
+
+// A rule with several cases needs a list of real values, and one that can go on
+// after a word that adds words needs every option in it.
+func TestEveryRuleWithSeveralCasesHasRealValues(t *testing.T) {
+	for _, c := range everyCatalogue() {
+		for _, rule := range c.rules.All() {
+			var values []string
+			for _, call := range openCalls() {
+				if call.catalogue == c.name && call.rule == rule.CommandName {
+					for _, value := range call.values {
+						values = append(values, strings.Fields(value.text)...)
+					}
+				}
+			}
+			if rule.MostCases() > 1 && len(values) == 0 {
+				t.Errorf("%s: %s has several cases and no real values", c.name, rule.CommandName)
+			}
+			if rule.WorseOption != rules.None || rule.Things.TakenFrom == rules.Nowhere {
+				continue
+			}
+			for _, option := range rule.Options {
+				// One that stands only before the subcommand cannot be added behind it.
+				if option.StandsAfter() && !slices.Contains(values, option.Name) {
+					t.Errorf("%s: %s has no real value with %s", c.name, rule.CommandName, option.Name)
+				}
+			}
+		}
+	}
+}
+
+func TestWhatContradictsARealValue(t *testing.T) {
+	const week, month = 7 * day, 30 * day
+	steps := func(command string) []Shown { return []Shown{{Command: command}} }
+	restore, other := steps("demo restore <thing>"), steps("demo rebuild <thing>")
+	yes := ThingResult{Verdict: Yes, Reason: NoFixedEnd, UndoSteps: restore}
+	until := func(period time.Duration, atLeast bool) ThingResult {
+		return ThingResult{Verdict: Until, Reason: TimeLimit, UndoSteps: restore, Limit: &Limit{Period: period, AtLeast: atLeast}}
+	}
+	onlyIf := func(condition string, l *Limit) ThingResult {
+		return ThingResult{Verdict: If, Reason: DependsOnSetup, Condition: condition, UndoSteps: restore, Limit: l}
+	}
+	no := func(reason Reason) ThingResult { return ThingResult{Verdict: No, Reason: reason} }
+	notKnown, mayBeOver := ThingResult{Reason: CaseNotCovered}, ThingResult{Reason: MayBeOver}
+	rebuild := yes
+	rebuild.UndoSteps = other
+
+	for _, wrong := range []struct {
+		name string
+		open ThingResult
+		real []ThingResult
+	}{
+		{"a no, and one is not", no(Documented), []ThingResult{no(Documented), yes}},
+		{"two forms of no", no(Documented), []ThingResult{no(Documented), no(NotMentioned)}},
+		{"the time is over, but not for one", no(TimeOver), []ThingResult{no(TimeOver), until(month, false)}},
+		{"the time is over, and may be over for one", no(TimeOver), []ThingResult{no(TimeOver), mayBeOver}},
+		{"an if, and one is a no", onlyIf("on", nil), []ThingResult{onlyIf("on", nil), no(Documented)}},
+		{"an if with two conditions", onlyIf("on", nil), []ThingResult{onlyIf("on", nil), onlyIf("saved", nil)}},
+		{"an if with another undo", onlyIf("on", nil), []ThingResult{onlyIf("on", nil), rebuild}},
+		{"an if without a limit, and one has one", onlyIf("on", nil), []ThingResult{onlyIf("on", nil), onlyIf("on", &Limit{Period: week})}},
+		{"an if with a limit, and one has none", onlyIf("on", &Limit{Period: week, AtLeast: true}), []ThingResult{onlyIf("on", nil), until(week, false)}},
+		{"an until, and one is an if", until(week, false), []ThingResult{until(week, false), onlyIf("on", &Limit{Period: week})}},
+		{"an until with another undo", until(week, true), []ThingResult{until(week, false), rebuild}},
+		{"a yes, and one has a limit", yes, []ThingResult{yes, until(week, false)}},
+		{"a yes with another undo", yes, []ThingResult{yes, rebuild}},
+		{"the longer of two limits", until(month, true), []ThingResult{until(week, false), until(month, false)}},
+		{"two lengths without at least", until(week, false), []ThingResult{until(week, false), until(month, false)}},
+		{"one has no end, without at least", until(week, false), []ThingResult{until(week, false), yes}},
+		{"all are at least, without at least", until(week, false), []ThingResult{until(week, true), until(week, true)}},
+		{"one is not covered", yes, []ThingResult{yes, notKnown}},
+		{"one may be over", until(week, true), []ThingResult{until(week, true), mayBeOver}},
+	} {
+		if contradicts(wrong.open, wrong.real) == "" {
+			t.Errorf("%s: this has to be refused", wrong.name)
+		}
+	}
+	for _, right := range []struct {
+		open ThingResult
+		real []ThingResult
+	}{
+		{ThingResult{Reason: VariableDecides}, []ThingResult{yes, no(Documented)}},
+		{no(Documented), []ThingResult{no(Documented), no(Documented)}},
+		{no(TimeOver), []ThingResult{no(TimeOver), no(Documented)}},
+		{onlyIf("on", nil), []ThingResult{onlyIf("on", nil), yes}},
+		{onlyIf("on", &Limit{Period: week, AtLeast: true}), []ThingResult{onlyIf("on", &Limit{Period: month}), until(week, false)}},
+		{until(week, true), []ThingResult{until(week, false), until(month, false), yes}},
+		{until(week, false), []ThingResult{until(week, false), until(week, true)}},
+	} {
+		if why := contradicts(right.open, right.real); why != "" {
+			t.Errorf("%v %+v: refused, because of %s", right.open.Verdict, right.open.Limit, why)
+		}
+	}
+}
+
+// A mistake in the matcher must not take a value out of the comparison unseen.
+func TestAMarkedValueHasToBeStoppedForItsReason(t *testing.T) {
+	ask := everyCatalogue()[2].ask
+	for name, values := range map[string][]realValue{
+		"another reason":        {{"soft", "soft", ""}, {"soft", "other", Incomplete}},
+		"not stopped at all":    {{"soft", "soft", ""}, {"slow", "slow", ValueNotAccepted}, {"slow", "slow", ""}},
+		"stopped, not marked":   {{"soft", "other", ""}},
+		"no value left":         {{"soft", "soft", ""}, {"slow", "other", ValueNotAccepted}},
+		"not a reason for this": {{"soft", "soft", ""}, {"soft", "soft --foo", UnknownOption}},
+	} {
+		c := openCall{call: "demo seal a --mode VALUE", values: values}
+		if _, problems := c.realAnswers(ask, nil); len(problems) == 0 {
+			t.Errorf("%s: this has to be refused", name)
+		}
+	}
+}

@@ -1,0 +1,30 @@
+# A test in internal/cli reads this file line by line.
+name: Wrong or missing rule
+description: takebacks gave a wrong answer for a command, or does not know it
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Replace names, account numbers and secrets first, because the report is public.
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      description: As you gave it to takebacks, with --ran if you used it
+      placeholder: aws s3 rm s3://my-bucket/report.csv
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: The answer that you expected
+      description: YES, UNTIL, IF, NO or DON'T KNOW, and what is wrong with the answer you got
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: A link to the documentation, if there is one
+    validations:
+      required: false

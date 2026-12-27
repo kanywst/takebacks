@@ -22,8 +22,16 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 		worseOption         WorseOption
 		doubleDash          YesNo
 	}{
+		{"aws cognito-idp delete-user-pool", "AWS", None, No},
+		{"aws dynamodb delete-table", "AWS", None, No},
+		{"aws ec2 terminate-instances", "AWS", None, No},
 		{"aws kms schedule-key-deletion", "AWS", ShorterPeriod, No},
+		{"aws logs delete-log-group", "AWS", None, No},
+		{"aws organizations close-account", "AWS", None, No},
+		{"aws rds delete-db-instance", "AWS", Exists, No},
+		{"aws s3 rb", "AWS", Exists, No},
 		{"aws s3 rm", "AWS", Exists, No},
+		{"aws secretsmanager delete-secret", "AWS", Exists, No},
 		{"aws sqs purge-queue", "AWS", None, No},
 		{"docker compose down", "Docker", None, No},
 		{"docker volume rm", "Docker", None, Yes},

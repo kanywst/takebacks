@@ -1,9 +1,6 @@
 package rules
 
-import (
-	"slices"
-	"time"
-)
+import "slices"
 
 func awsKMSScheduleKeyDeletion() Rule {
 	const (
@@ -11,7 +8,7 @@ func awsKMSScheduleKeyDeletion() Rule {
 		cancel   = "https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html"
 		window   = "--pending-window-in-days"
 	)
-	key := []Placeholder{{Name: "<key>", FilledFrom: ThingPart, Source: WholeThing}}
+	key := wholeName("<key>")
 	anyOther := Outcome{
 		CaseName: "any other key",
 		WayBack:  Full,
@@ -48,14 +45,8 @@ func awsKMSScheduleKeyDeletion() Rule {
 		},
 		Period: &Period{OptionName: window},
 		UndoSteps: []UndoStep{
-			{Command: &CommandTemplate{
-				Text: "aws kms cancel-key-deletion --key-id <key>", Placeholders: key, IsReadOnly: No,
-				CommandEvidence: onDecember27(awsCommandReference+"kms/cancel-key-deletion.html", "cancel-key-deletion --key-id <value>"),
-			}},
-			{Command: &CommandTemplate{
-				Text: "aws kms enable-key --key-id <key>", Placeholders: key, IsReadOnly: No,
-				CommandEvidence: onDecember27(awsCommandReference+"kms/enable-key.html", "enable-key --key-id <value>"),
-			}},
+			changingAWS("aws kms cancel-key-deletion --key-id <key>", "cancel-key-deletion --key-id <value>", key),
+			changingAWS("aws kms enable-key --key-id <key>", "enable-key --key-id <value>", key),
 		},
 		Notes: []Note{
 			{Text: "until both steps are done, anything that uses the key fails", ShownWhen: NoteUntilOver},
@@ -84,29 +75,9 @@ func awsKMSScheduleKeyDeletion() Rule {
 		ShownWhen: NoteAlways,
 	})
 
-	return Rule{
-		CommandName: "aws kms schedule-key-deletion",
-		VendorTool:  "aws",
-		VendorName:  "AWS",
-		ActsOnline:  Yes,
-		Options: awsOptions(
-			Option{
-				Name: "--key-id", Spellings: []string{"--key-id"}, Position: AfterCommand,
-				TakesValue: Yes, Effect: NamesThing, SelectsPlace: No,
-			},
-			Option{
-				Name: window, Spellings: []string{window}, Position: AfterCommand,
-				TakesValue: Yes, Allowed: Allowed{Min: 7, Max: 30, Unit: 24 * time.Hour}, DefaultValue: "30",
-				Effect: SetsPeriod, SelectsPlace: No,
-			},
-		),
-		Things: ThingSource{
-			Kind: "key", TakenFrom: TakenFromOptionValue, OptionName: "--key-id", Min: 1, Max: 1,
-			Patterns: []string{"arn:<partition>:kms:<region>:<account>:key/<key-id>", "<key-id>"},
-		},
-		SupportsDoubleDash: No,
-		JoinsShortOptions:  No,
-		WorseOption:        ShorterPeriod,
-		Outcomes:           []Outcome{multiRegion, anyOther},
-	}
+	rule := awsRule("aws kms schedule-key-deletion", "key", "--key-id", "<key-id>", awsWindow(window))
+	rule.Things.Patterns = []string{"arn:<partition>:kms:<region>:<account>:key/<key-id>", "<key-id>"}
+	rule.WorseOption = ShorterPeriod
+	rule.Outcomes = []Outcome{multiRegion, anyOther}
+	return rule
 }

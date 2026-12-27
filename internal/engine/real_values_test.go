@@ -63,7 +63,52 @@ func openCalls() []openCall {
 			{"namespaces", "a --match-server-version --warnings-as-errors", ""},
 		}}
 	}
+	// aws makes the call for a rule of one thing that has only one case.
+	aws := func(command, option, name string, more ...realValue) openCall {
+		values := append([]realValue{
+			{"a name", name, ""}, {"a name", "", Incomplete}, {"a name", name + " b", UnexpectedWord},
+			{"a name", name + " --region x --output json", ""}, {"a name", name + " --profile x --color on --debug --no-cli-pager", ""},
+			{"a name", name + " --endpoint-url https://x", PlaceOption}, {"a name", name + " " + option + " b", RepeatedOption},
+		}, more...)
+		return openCall{"shipped", command, command + " " + option + " VALUE", single, values}
+	}
+	const (
+		secretRule = "aws secretsmanager delete-secret"
+		rdsRule    = "aws rds delete-db-instance"
+		window     = " --recovery-window-in-days "
+	)
 	return []openCall{
+		aws("aws dynamodb delete-table", "--table-name", "orders", realValue{"a name", "arn:aws:dynamodb:eu:1:table/orders", ValueNotAccepted}),
+		aws("aws ec2 terminate-instances", "--instance-ids", "i-1",
+			realValue{"a name", "i-1 --force --no-force", ""}, realValue{"a name", "i-1 --skip-os-shutdown --no-skip-os-shutdown", ""}),
+		aws("aws cognito-idp delete-user-pool", "--user-pool-id", "eu-west-1_a"),
+		aws("aws logs delete-log-group", "--log-group-name", "/aws/lambda/x"),
+		aws("aws organizations close-account", "--account-id", "123456789012"),
+		{"shipped", secretRule, secretRule + " --secret-id VALUE", quoted, []realValue{
+			{"a secret", "db", ""}, {"a secret", "prod/db", ""}, {"a secret", "arn:aws:secretsmanager:eu:1:secret:db-a", ""}, {"a secret", "''", Incomplete},
+		}},
+		{"shipped", secretRule, secretRule + " --secret-id db" + window + "VALUE", quoted, []realValue{
+			{"a number", "7", ""}, {"a number", "30", ""}, {"a number", "6", ValueNotAccepted}, {"a number", "31", ValueNotAccepted},
+		}},
+		{"shipped", secretRule, secretRule + " --secret-id db" + window + "VALUE", []string{"$X"}, []realValue{
+			{"a window", "7", ""}, {"no window", "7 --force-delete-without-recovery", ""}, {"a window", "", Incomplete},
+		}},
+		{"shipped", "aws s3 rb", "aws s3 rb s3://my-bucket VALUE", []string{"$X", `"$@"`, "*"}, []realValue{
+			{"an option", "", ""}, {"an option", "--force", ""}, {"an option", "s3://b", UnexpectedWord},
+		}},
+		{"shipped", rdsRule, rdsRule + " --db-instance-identifier VALUE", single, []realValue{
+			{"nothing else", "a", ""}, {"no snapshot", "a --skip-final-snapshot", ""}, {"a snapshot", "a --final-db-snapshot-identifier b", ""},
+			{"a snapshot", "", Incomplete},
+		}},
+		{"shipped", rdsRule, rdsRule + " --skip-final-snapshot --db-instance-identifier VALUE", quoted, []realValue{
+			{"no backups", "a", ""}, {"no backups", "''", Incomplete},
+		}},
+		{"shipped", rdsRule, rdsRule + " --skip-final-snapshot --db-instance-identifier VALUE", []string{"$X", `"$@"`, "*", "{a,b}"}, []realValue{
+			{"no backups", "a", ""}, {"backups", "a --no-delete-automated-backups", ""}, {"both", "a --final-db-snapshot-identifier b", ""},
+		}},
+		{"shipped", rdsRule, rdsRule + " --db-instance-identifier a --final-db-snapshot-identifier VALUE", quoted, []realValue{
+			{"a snapshot", "b", ""}, {"a snapshot", "''", Incomplete},
+		}},
 		namespaces("kubectl delete namespace"), namespaces("kubectl delete namespaces"), namespaces("kubectl delete ns"),
 		{"shipped", "kubectl delete pvc", `kubectl delete pvc "data-VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
 			{"a claim", "0", ""}, {"a claim", "web-1", ""}, {"a claim", "a/b", ValueNotAccepted},

@@ -166,7 +166,7 @@ A person should look at the undo before an agent runs it. It is a command that c
 | Google Cloud | `gcloud projects delete`, `gcloud secrets delete` |
 | Docker | `docker compose down`, `docker volume rm` |
 | Files | `rm` |
-| git | `git branch`, `git clean`, `git reset`, `git stash clear`, `git stash drop` |
+| git | `git branch`, `git clean`, `git push`, `git reset`, `git stash clear`, `git stash drop` |
 | GitHub | `gh repo archive`, `gh repo delete` |
 | Helm | `helm uninstall` |
 | Kubernetes | `kubectl delete namespace`, `kubectl delete namespaces`, `kubectl delete ns`, `kubectl delete persistentvolumeclaim`, `kubectl delete persistentvolumeclaims`, `kubectl delete pvc` |

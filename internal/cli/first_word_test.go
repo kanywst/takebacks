@@ -34,6 +34,20 @@ func TestAPasswordInTheFirstWordIsNotRepeated(t *testing.T) {
 	}
 }
 
+func TestAPasswordInTheAddressOfARemoteIsNotRepeated(t *testing.T) {
+	for _, force := range []string{"-f", "--force-with-lease"} {
+		for _, rest := range []string{"", " main", ` "fix/$NAME"`} {
+			command := "git push " + force + " https://user:s3cret@host/r.git" + rest
+			for _, r := range []result{piped(command).runBoth(t), piped(command, "--json").run(t)} {
+				if r.code != 3 || strings.Contains(r.stdout+r.stderr, "s3cret") ||
+					!strings.Contains(r.stdout, "git ls-remote <remote>") || !strings.Contains(r.stdout, "git push <remote> <old-commit>:refs/heads/rescue") {
+					t.Errorf("%s: got exit code %d and\n%s", command, r.code, r.stdout)
+				}
+			}
+		}
+	}
+}
+
 func TestThePlaceIsNoThingInTheOutput(t *testing.T) {
 	parts := shippedSteps()
 	parts.rules = demo.Second

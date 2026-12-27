@@ -233,6 +233,7 @@ var dryRuns = map[string][]string{
 	"kubectl":   {"--dry-run=client"},
 	"terraform": {"-dry-run"},
 	"git clean": {"-n"},
+	"git push":  {"-n"},
 }
 
 // claimsForNothing names each command that does nothing and gets an answer.

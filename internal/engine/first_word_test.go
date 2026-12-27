@@ -19,14 +19,33 @@ type placedRule struct {
 	shows func(place string, names []string) []string
 	// showsNothing has the options with which nothing is shown.
 	showsNothing []string
+	// refused has the options that lead to another place, so there is no answer.
+	refused []string
+	// needed is the option without which the rule covers nothing. It is in every
+	// call, and is typed right after the name when the call is about another option.
+	needed string
 }
 
 func placedRules() []placedRule {
-	all := demo.Second().All()
-	return []placedRule{{
-		rule: all[slices.IndexFunc(all, func(r rules.Rule) bool { return r.CommandName == "demo clear" })],
-		ask:  askSecond, most: 2, shows: clearCommands, showsNothing: []string{"--purge"},
-	}}
+	find := func(c rules.Catalogue, name string) rules.Rule {
+		all := c.All()
+		return all[slices.IndexFunc(all, func(r rules.Rule) bool { return r.CommandName == name })]
+	}
+	push := placedRule{
+		rule: find(rules.Shipped(), "git push"), ask: askShipped, most: 1, shows: pushCommands, refused: []string{"--git-dir", "--work-tree"},
+	}
+	leased := push
+	push.needed, leased.needed = "--force", "--force-with-lease"
+	return []placedRule{
+		{rule: find(demo.Second(), "demo clear"), ask: askSecond, most: 2, shows: clearCommands, showsNothing: []string{"--purge"}},
+		push, leased,
+	}
+}
+
+func pushCommands(remote string, _ []string) []string {
+	return []string{
+		"git ls-remote " + remote, "git show --no-patch <old-commit>", "git push " + remote + " <old-commit>:refs/heads/rescue",
+	}
 }
 
 func clearCommands(shelf string, names []string) []string {
@@ -46,12 +65,14 @@ type typedOption struct {
 	isBefore              bool // it is typed before the subcommand
 	addsBefore, addsAfter string
 	showsNothing          bool
+	isRefused             bool
+	needed                string // an option that is typed too
 }
 
 // typedOptions gives every option that the rule knows, in every form, once for
 // each side of the subcommand where it may stand.
 func (p placedRule) typedOptions() []typedOption {
-	all := []typedOption{{}}
+	all := []typedOption{{needed: p.needed}}
 	for _, option := range p.rule.Options {
 		for _, spelling := range option.Spellings {
 			forms := []string{spelling}
@@ -63,7 +84,10 @@ func (p placedRule) typedOptions() []typedOption {
 				forms = []string{spelling + " " + value, spelling + "=" + value}
 			}
 			for _, form := range forms {
-				o := typedOption{typed: form, showsNothing: slices.Contains(p.showsNothing, option.Name)}
+				o := typedOption{typed: form, showsNothing: slices.Contains(p.showsNothing, option.Name), isRefused: slices.Contains(p.refused, option.Name)}
+				if option.Name != p.needed {
+					o.needed = p.needed
+				}
 				if option.SelectsPlace == rules.Yes {
 					o.addsAfter = " " + option.Name + " west"
 				}
@@ -85,6 +109,9 @@ func (p placedRule) typedOptions() []typedOption {
 
 // calls gives the call with the option in every position where it may stand.
 func (o typedOption) calls(name string, words []string) []string {
+	if o.needed != "" {
+		name += " " + o.needed
+	}
 	tool, rest, _ := strings.Cut(name, " ")
 	if o.isBefore {
 		return []string{strings.Join(append([]string{tool, o.typed, rest}, words...), " ")}
@@ -129,6 +156,12 @@ func TestTheFirstWordIsAlwaysThePlace(t *testing.T) {
 			for _, call := range option.calls(name, words) {
 				asked++
 				got := onlyResult(t, p.ask(call, nil))
+				if option.isRefused {
+					if got.Reason != PlaceOption || len(commandsOf(got)) > 0 {
+						t.Errorf("%s: got %v %q with %q", call, got.Verdict, got.Reason, commandsOf(got))
+					}
+					continue
+				}
 				if want := option.addTo(p.shows(place, names)); !slices.Equal(commandsOf(got), want) {
 					t.Errorf("%s: got %v %q with\n%q\nwant\n%q", call, got.Verdict, got.Reason, commandsOf(got), want)
 				}

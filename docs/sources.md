@@ -1142,6 +1142,50 @@ The last two were read on 2026-12-27.
 <https://git-scm.com/docs/git-push>
 
 > blindly pushing with --force will lose their work.
+>
+> `The simplest way to push is git push <remote> <branch>.`
+>
+> `The format for a refspec is [+]<src>[:<dst>], for example main, main:other, or HEAD^:refs/heads/main.`
+>
+> This can leave unreferenced commits dangling in the origin repository.
+>
+> As such, these commits would be removed by a git gc command on the origin repository.
+>
+> the summary shows the old and new values of the ref in a form suitable for using as an argument to git log
+>
+> Suppress all output, including the listing of updated refs, unless an error occurs.
+>
+> Note that --force applies to all the refs that are pushed
+>
+> interacts very badly with anything that implicitly runs git fetch on the remote to be pushed to in the background
+
+The last one is about `--force-with-lease` without a value.
+
+<https://git-scm.com/docs/git-config>
+
+> By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.
+
+<https://git-scm.com/docs/git-reflog>
+
+> record when the tips of branches and other references were updated in the local repository.
+
+<https://git-scm.com/docs/git-ls-remote>
+
+> `git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]`
+>
+> Displays references available in a remote repository along with the associated object IDs.
+
+<https://git-scm.com/docs/git-show>
+
+> `git show [<options>]`
+>
+> For commits it shows the log message and textual diff.
+
+<https://docs.github.com/en/pull-requests/how-tos/commit-changes/troubleshooting-commits>
+
+> ask a collaborator who still has the commit in a local clone to push it to a new branch.
+
+Read on 2026-12-28.
 
 ### gh repo delete
 
@@ -1253,7 +1297,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -1284,6 +1328,7 @@ Each command was found on the linked page on 2026-12-26. Those for `git reset --
 | `helm uninstall --keep-history` | `helm rollback` | [docs](https://helm.sh/docs/helm/helm_uninstall/) |
 | `git reset --hard` | `git reflog`, then `git branch rescue <commit>` | [docs](https://git-scm.com/docs/git-reflog) |
 | `git branch -D` | `git branch <branch> <commit>` | [docs](https://git-scm.com/docs/git-branch) |
+| `git push --force` | `git push <remote> <old-commit>:refs/heads/rescue` | [docs](https://git-scm.com/docs/git-push) |
 | `git stash drop` | `git fsck --unreachable` | [docs](https://git-scm.com/docs/git-stash) |
 | `gh repo delete` | Settings > Deleted repositories | [docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository) |
 | `terraform state rm` | `terraform state push -force <backup>` | [docs](https://developer.hashicorp.com/terraform/cli/commands/state/push) |

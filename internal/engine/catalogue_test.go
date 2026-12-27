@@ -66,7 +66,12 @@ func everyCatalogue() []called {
 				"git branch -D topic", "git branch -d -f topic fix/a", "git -C ../site branch --delete --force topic", "git branch -d topic",
 				"git branch topic main",
 			},
-			"git clean":       {"git clean -fdx", "git clean -f -e keep build", "git clean -nfd", "git -C ../site clean --dry-run"},
+			"git clean": {"git clean -fdx", "git clean -f -e keep build", "git clean -nfd", "git -C ../site clean --dry-run"},
+			"git push": {
+				"git push --force origin main", "git push -f", "git -C ../site push origin main -fu", "git push --force-with-lease origin",
+				"git push --force-with-lease --force-if-includes origin fix/a", "git push --force --force-with-lease origin main",
+				"git push origin main", "git push",
+			},
 			"git reset":       {"git reset --hard HEAD~3", "git reset HEAD~3 --hard -q", "git -C ../site --no-pager reset --hard", "git reset --quiet HEAD~3"},
 			"git stash clear": {"git stash clear", "git -C ../site stash clear"},
 			"git stash drop":  {"git stash drop", "git stash drop -q stash@{2}", "git -C ../site stash drop 1"},

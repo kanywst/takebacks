@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -107,6 +108,128 @@ func TestExpectedAnswersForGitBranch(t *testing.T) {
 		)},
 	} {
 		test.check(t)
+	}
+}
+
+// pushRows are those of a forced push to a remote. The note about a fetch is the
+// only difference between the two ways to force it.
+func pushRows(ranGiven bool, remote, aboutFetch string) []string {
+	rows := []string{"lost: the commits that it replaced, if no clone has them"}
+	if !ranGiven {
+		rows = append(rows, "before: is the commit that this shows for your branch also in this folder? | git ls-remote "+remote)
+	}
+	rows = append(
+		rows,
+		"after: is the old commit still in this folder? | git show --no-patch <old-commit>",
+		"undo: | git push "+remote+" <old-commit>:refs/heads/rescue",
+		`note: the push printed the old commit before the "...". With --quiet it does not, and the reflog of the remote's branch, such as "origin/main", may show it`,
+		`note: the branch "rescue" has the old commits, and the branch that was overwritten stays as it is`,
+		"note: when this folder does not have them, somebody else who fetched them can do the same",
+		"note: without a branch in the command, settings decide which branches it overwrites, so read what it printed for each",
+	)
+	if aboutFetch != "" {
+		rows = append(rows, "note: "+aboutFetch)
+	}
+	return append(rows, triedToday)
+}
+
+func TestExpectedAnswersForGitPush(t *testing.T) {
+	const (
+		first      = "IF some clone still has the commits it replaced"
+		fetchFirst = "before the run, fetch first, so that this folder has what is about to be overwritten"
+		lease      = "--force-with-lease protects the work of others only as long as nothing has fetched since you last looked. After a fetch, look at what came in before you push"
+	)
+	forced := pushRows(false, "origin", fetchFirst)
+	for _, test := range []expected{
+		{"git push --force origin main", "", 3, first, forced},
+		{"git push origin main -f", "", 3, first, forced},
+		{"git push -f origin", "", 3, first, forced},
+		{"git push -fuq origin HEAD", "", 3, first, forced},
+		{"git push -f", "", 3, first, pushRows(false, "<remote>", fetchFirst)},
+		{"git push --force origin main", "2h", 3, first, pushRows(true, "origin", "")},
+		{"git push --force origin main", "400d", 3, first, pushRows(true, "origin", "")},
+		{"git -C ../site push -f origin main", "", 3, first, gitWithPlace(" -C ../site", forced...)},
+		{`git push -f origin "fix/$NAME"`, "", 3, first, forced},
+		{"git push -f https://user:s3cret@host/r.git main", "", 3, first, pushRows(false, "<remote>", fetchFirst)},
+		{"git push -f git@github.com:octo/demo.git main", "", 3, first, pushRows(false, "git@github.com:octo/demo.git", fetchFirst)},
+
+		{"git push --force-with-lease origin main", "", 3, first, pushRows(false, "origin", lease)},
+		{"git push --force-with-lease --force-if-includes", "2h", 3, first, pushRows(true, "<remote>", lease)},
+		// With both, --force counts, so the fetch before it helps.
+		{"git push --force-with-lease --force origin main", "", 3, first, forced},
+	} {
+		test.check(t)
+	}
+}
+
+func TestAPushThatIsNotCovered(t *testing.T) {
+	const unknown = `the option %s is not in the rule for "git push"`
+	for command, reason := range map[string]string{
+		"git push":                                       `the rule does not cover "git push"`,
+		"git push origin":                                `the rule does not cover "git push"`,
+		"git push origin main":                           `the rule does not cover "main"`,
+		"git push -u origin main":                        `the rule does not cover "main"`,
+		"git push --force-if-includes origin main":       `the rule does not cover "main"`,
+		"git push -f origin :main":                       `the rule does not cover ":main"`,
+		"git push origin :main":                          `the rule does not cover ":main"`,
+		"git push origin +main":                          `the rule does not cover "+main"`,
+		"git push -f origin +main":                       `the rule does not cover "+main"`,
+		"git push -f origin main:other":                  `the rule does not cover "main:other"`,
+		"git push -f origin HEAD~3":                      `the rule does not cover "HEAD~3"`,
+		"git push -f origin HEAD^":                       `the rule does not cover "HEAD^"`,
+		"git push -f origin 'refs/heads/*'":              `the rule does not cover "refs/heads/*"`,
+		"git push --force origin main topic":             `"topic" is not expected after "git push --force origin main"`,
+		"git push -f origin -- main":                     `"--" is not expected after "git push -f origin"`,
+		"git push --force --force origin main":           "--force is given twice",
+		"git push -f --force-with-lease=main:abc origin": strings.Replace(unknown, "%s", "--force-with-lease=main:abc", 1),
+		"git push --force-with-lease=main origin main":   strings.Replace(unknown, "%s", "--force-with-lease=main", 1),
+		"git push -fn origin main":                       strings.Replace(unknown, "%s", "-n", 1),
+		"git push -f origin $BRANCH":                     "$BRANCH has no quotes and could add options",
+		`git push -f "$REMOTE" main`:                     `"$REMOTE" stands alone and could be an option`,
+		"sudo git push -f origin main":                   "sudo may make git act on another account",
+		"git --git-dir=/x/.git push -f origin main":      "--git-dir may lead to another place",
+		"git -c push.default=matching push -f origin":    `the option -c is not in any rule for "git"`,
+	} {
+		noAnswer(t, command, reason)
+	}
+	for _, option := range []string{
+		"--delete", "-d", "--mirror", "--all", "--branches", "--tags", "--follow-tags", "--prune", "--dry-run", "-n",
+		"--receive-pack=x", "--exec=x", "--repo=x", "--push-option=x", "-o", "--signed", "--recurse-submodules=no",
+		"--no-force", "--no-force-with-lease",
+	} {
+		name, _, _ := strings.Cut(option, "=")
+		reason := strings.Replace(unknown, "%s", name, 1)
+		noAnswer(t, "git push "+option+" origin main", reason)
+		noAnswer(t, "git push -f origin main "+option, reason)
+	}
+}
+
+// Forcing the branch back would take away what others pushed since.
+func TestTheUndoOfAPushForcesNothing(t *testing.T) {
+	asked := 0
+	for _, pushed := range []string{
+		"git push FORCE", "git push FORCE origin", "git push FORCE origin main", "git -C ../site push FORCE https://host/r.git main -u",
+	} {
+		for _, force := range []string{"-f", "--force", "--force-with-lease", "--force --force-with-lease"} {
+			r := call(strings.Replace(pushed, "FORCE", force, 1), "--json").run(t)
+			for _, row := range rowsOf(t, r.stdout) {
+				_, command, isStep := strings.Cut(row, "undo: | ")
+				if !isStep {
+					continue
+				}
+				asked++
+				if words := strings.Fields(command); strings.ContainsAny(command, "+") ||
+					slices.ContainsFunc(words, func(word string) bool { return word == "-f" || strings.HasPrefix(word, "--force") }) {
+					t.Errorf("%s: the undo forces something: %s", pushed, command)
+				}
+				if !strings.HasSuffix(command, " <old-commit>:refs/heads/rescue") {
+					t.Errorf("%s: the undo does not make a new branch: %s", pushed, command)
+				}
+			}
+		}
+	}
+	if asked != 16 {
+		t.Errorf("got %d steps, want 16", asked)
 	}
 }
 
@@ -238,7 +361,6 @@ func TestLocalCommandsWithoutAnAnswer(t *testing.T) {
 		"git clean --dry-run build":                   `the rule does not cover "build"`,
 		"git clean -f -f":                             "-f is given twice",
 		"git clean -f $DIR":                           "$DIR has no quotes and could add options",
-		"git push --force origin main":                `no rule for "git push"`,
 		"gh repo delete ghe.example.com/octo/demo":    `"ghe.example.com/octo/demo" is not the kind of name this command needs`,
 		"sudo gh repo delete octo/demo":               "sudo may make gh act on another account",
 		"npm unpublish octo-demo --dry-run":           `the rule does not cover "octo-demo"`,

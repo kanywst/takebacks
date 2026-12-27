@@ -72,6 +72,7 @@ var oneForEachName = []struct {
 	{"gh repo delete", " octo/demo", 3},
 	{"git branch", " -D topic", 3},
 	{"git clean", " -fdx", 4},
+	{"git push", " -f origin main", 3},
 	{"git reset", " --hard HEAD~3", 3},
 	{"git stash clear", "", 4},
 	{"git stash drop", "", 4},

@@ -89,9 +89,13 @@ func (m *matcher) findRule(c rules.Catalogue) *refusal {
 	}
 	start := m.next
 	candidates := c.ForTool(tool.typed)
-	afterOptions, problem := m.passOptions(candidates, tool.typed)
-	if problem != nil {
-		return problem
+	afterOptions := start + 1
+	if !slices.ContainsFunc(candidates, rules.Rule.IsOneWord) {
+		// A subcommand has to follow, and options may stand before it.
+		var problem *refusal
+		if afterOptions, problem = m.passOptions(candidates, tool.typed); problem != nil {
+			return problem
+		}
 	}
 	words := append([]shell.Word{m.words[start]}, m.words[afterOptions:]...)
 	longest := 2 // the words that are named when there is no rule

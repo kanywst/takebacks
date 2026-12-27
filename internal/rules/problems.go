@@ -18,6 +18,7 @@ func (c Catalogue) Problems() []error {
 		check := checker{rule: rule}
 		check.wholeRule()
 		check.agreesWith(options)
+		check.oneWord(c)
 		if seen[rule.CommandName] {
 			check.report("the command name is used twice")
 		}
@@ -78,6 +79,19 @@ func (c *checker) agreesWith(known map[string]Option) {
 				"the rules of %s do not agree on the option %s", c.rule.VendorTool, spelling)
 			known[key] = o
 		}
+	}
+}
+
+// oneWord checks a command without a subcommand. Every word after the tool belongs
+// to it, so another rule of the tool could never be told apart from it.
+func (c *checker) oneWord(all Catalogue) {
+	if !c.rule.IsOneWord() {
+		return
+	}
+	c.place = ""
+	c.require(len(all.ForTool(c.rule.VendorTool)) == 1, "the command is the tool alone, so %s may have no other rule", c.rule.VendorTool)
+	for _, o := range c.rule.Options {
+		c.require(o.Position != BeforeSubcommand, "the option %s stands only before the subcommand, and there is none", o.Name)
 	}
 }
 

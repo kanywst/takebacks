@@ -121,6 +121,10 @@ func openCalls() []openCall {
 		{"demo.Second", "demo expire", "demo expire --name a --days VALUE", []string{"$X", `"$X"`}, []realValue{
 			{"a number", "7", ""}, {"a number", "30", ""}, {"a number", "6", ValueNotAccepted}, {"a number", "7 --name b", RepeatedOption},
 		}},
+		{"demo.OneWord", "erase", "erase VALUE", single, []realValue{
+			{"paths", "a", ""}, {"paths", "a b", ""}, {"paths", "", Incomplete}, {"paths", "-rf a", ""}, {"paths", "--recursive a", ""},
+			{"paths", "--force a", ""}, {"paths", "--shelf north a", ""}, {"paths", "-- -a", ""}, {"paths", "''", ValueNotAccepted},
+		}},
 	}
 }
 

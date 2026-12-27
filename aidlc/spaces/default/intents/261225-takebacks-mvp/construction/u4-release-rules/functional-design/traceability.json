@@ -1,0 +1,217 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-release-rules",
+  "upstream_ids": [
+    "AC2.6.1",
+    "AC2.6.2",
+    "AC2.6.3",
+    "AC2.6.4",
+    "AC2.6.5",
+    "AC2.6.7",
+    "AC2.6.6",
+    "AC2.7.1",
+    "AC2.7.2",
+    "AC2.7.3",
+    "AC2.7.4",
+    "AC2.8.1",
+    "AC2.8.2",
+    "AC2.8.3",
+    "AC2.8.4",
+    "AC2.8.5",
+    "AC2.8.6"
+  ],
+  "coverage": [
+    {
+      "id": "AC2.6.1",
+      "status": "OK",
+      "target": "BR19.1, BR20.1, BR21.1, BR22.1"
+    },
+    {
+      "id": "AC2.6.2",
+      "status": "OK",
+      "target": "BR20.6"
+    },
+    {
+      "id": "AC2.6.3",
+      "status": "OK",
+      "target": "BR19.6"
+    },
+    {
+      "id": "AC2.6.4",
+      "status": "OK",
+      "target": "BR19.1"
+    },
+    {
+      "id": "AC2.6.5",
+      "status": "OK",
+      "target": "BR20.4"
+    },
+    {
+      "id": "AC2.6.7",
+      "status": "OK",
+      "target": "BR21.1"
+    },
+    {
+      "id": "AC2.6.6",
+      "status": "OK",
+      "target": "BR20.3"
+    },
+    {
+      "id": "AC2.7.1",
+      "status": "OK",
+      "target": "BR19.1, BR23.1, BR23.3, BR23.4"
+    },
+    {
+      "id": "AC2.7.2",
+      "status": "OK",
+      "target": "BR23.3"
+    },
+    {
+      "id": "AC2.7.3",
+      "status": "OK",
+      "target": "BR23.4, BR19.6"
+    },
+    {
+      "id": "AC2.7.4",
+      "status": "OK",
+      "target": "BR19.1"
+    },
+    {
+      "id": "AC2.8.1",
+      "status": "OK",
+      "target": "BR19.1, BR24.1, BR25.1, BR25.2, BR25.3, BR25.4"
+    },
+    {
+      "id": "AC2.8.2",
+      "status": "OK",
+      "target": "BR19.6, BR24.1, BR24.2"
+    },
+    {
+      "id": "AC2.8.3",
+      "status": "OK",
+      "target": "BR24.1"
+    },
+    {
+      "id": "AC2.8.4",
+      "status": "OK",
+      "target": "BR19.1"
+    },
+    {
+      "id": "AC2.8.5",
+      "status": "OK",
+      "target": "BR25.4, BR19.8"
+    },
+    {
+      "id": "AC2.8.6",
+      "status": "OK",
+      "target": "BR24.1"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "BR19.2",
+      "status": "N/A",
+      "target": "FR7.1, second names of one command"
+    },
+    {
+      "id": "BR19.3",
+      "status": "N/A",
+      "target": "NFR5, the careful choice for every rule"
+    },
+    {
+      "id": "BR19.4",
+      "status": "N/A",
+      "target": "FR2.3 and NFR5, options that are left out"
+    },
+    {
+      "id": "BR19.5",
+      "status": "N/A",
+      "target": "NFR5, opposite switches"
+    },
+    {
+      "id": "BR19.7",
+      "status": "N/A",
+      "target": "scope of the unit: missing quotes go into docs/sources.md"
+    },
+    {
+      "id": "BR19.9",
+      "status": "N/A",
+      "target": "open finding of the review of U3"
+    },
+    {
+      "id": "BR20.2",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR20.5",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR20.7",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR20.8",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR21.2",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR22.2",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR22.3",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR23.2",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR23.5",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR24.3",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR24.4",
+      "status": "N/A",
+      "target": "one more rule of the release, counted for AC2.8.4"
+    },
+    {
+      "id": "BR4.5",
+      "status": "N/A",
+      "target": "a rule of u1-first-answers that is only mentioned here"
+    },
+    {
+      "id": "BR5.2",
+      "status": "N/A",
+      "target": "a rule of u1-first-answers that is only mentioned here"
+    },
+    {
+      "id": "BR12.6",
+      "status": "N/A",
+      "target": "a rule of u3-exact-answers that is only mentioned here"
+    },
+    {
+      "id": "BR18.4",
+      "status": "N/A",
+      "target": "a rule of u3-exact-answers that is only mentioned here"
+    }
+  ]
+}

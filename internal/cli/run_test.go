@@ -57,30 +57,44 @@ type result struct {
 
 func (c Invocation) run(t testing.TB) result {
 	t.Helper()
+	return c.runWith(t, shippedSteps())
+}
+
+func (c Invocation) runWith(t testing.TB, parts steps) result {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
-	code := Run(c, &stdout, &stderr)
+	code := parts.run(c, &stdout, &stderr)
 	r := result{code, stdout.String(), stderr.String()}
 	r.check(t, c)
 	return r
 }
 
-// runBoth runs a call as it is and with --json. The exit code and the streams have
-// to be the same, and both forms have to say the same.
 func (c Invocation) runBoth(t *testing.T) result {
 	t.Helper()
-	r := c.run(t)
-	if again, ok := c.StandardInput.(io.Seeker); ok {
-		if _, err := again.Seek(0, io.SeekStart); err != nil {
+	return c.runBothWith(t, shippedSteps())
+}
+
+// runBothWith runs a call as it is and with --json. The exit code and the streams
+// have to be the same, and both forms have to say the same.
+func (c Invocation) runBothWith(t *testing.T, parts steps) result {
+	t.Helper()
+	r := c.runWith(t, parts)
+	command := strings.Join(c.Arguments, " ")
+	if input, ok := c.StandardInput.(*strings.Reader); ok {
+		var typed strings.Builder
+		if _, err := io.Copy(&typed, io.NewSectionReader(input, 0, input.Size())); err != nil {
 			t.Fatal(err)
 		}
+		command = typed.String()
+		c.StandardInput = strings.NewReader(command)
 	}
 	c.Arguments = append(slices.Clone(c.Arguments), "--json")
-	asJSON := c.run(t)
+	asJSON := c.runWith(t, parts)
 	switch {
 	case asJSON.code != r.code || asJSON.stderr != r.stderr || (asJSON.stdout == "") != (r.stdout == ""):
 		t.Errorf("%.80q: got %d %q, and without --json %d %q", c.Arguments, asJSON.code, asJSON.stderr, r.code, r.stderr)
 	case r.stdout != "" && !c.OutputIsTerminal:
-		presenttest.CheckOutput(t, presenttest.Output{Command: strings.Join(c.Arguments, " "), Text: r.stdout, JSON: asJSON.stdout})
+		presenttest.CheckOutput(t, presenttest.Output{Command: command, Text: r.stdout, JSON: asJSON.stdout})
 	}
 	return r
 }
@@ -137,7 +151,7 @@ func columns(line string) int {
 }
 
 func isCommandOrLink(line string) bool {
-	return len(line) > 10 && regexp.MustCompile(`^(aws|gh|docker|https:/)[ /]`).MatchString(line[10:])
+	return len(line) > 10 && regexp.MustCompile(`^(aws|gh|docker|demo|https:/)[ /]`).MatchString(line[10:])
 }
 
 func firstLine(text string) string {

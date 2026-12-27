@@ -1,9 +1,13 @@
 package cli
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kanywst/takebacks/internal/demo"
+	"github.com/kanywst/takebacks/internal/rules"
 )
 
 var shippedCommands = []string{
@@ -19,18 +23,65 @@ func watch() (stop func() bool) {
 	return time.AfterFunc(time.Second, func() { panic("one input took longer than 1 second") }).Stop
 }
 
-// checkCommands looks at every command in an output. Apart from the place that a
+// placeholders are all that the rules have, first those of the shipped ones.
+// Nothing else may stand in angle brackets.
+var placeholders = []string{
+	"<bucket>", "<key>", "<repository>", "<region>", "<profile>", "<delete-marker-version>",
+	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
+}
+
+// checkCommands looks at every command in an output. Apart from the places that a
 // person fills in, it may have only plain names.
 func checkCommands(t testing.TB, output string) {
 	t.Helper()
-	const plain = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:@ "
 	for line := range strings.Lines(output) {
 		line = strings.TrimSuffix(line, "\n")
-		if len(line) < 11 || !strings.HasPrefix(line[10:], "aws ") && !strings.HasPrefix(line[10:], "gh ") && !strings.HasPrefix(line[10:], "docker ") {
+		if !isCommandOrLink(line) || strings.HasPrefix(line[10:], "https:") {
 			continue
 		}
-		if command := strings.ReplaceAll(line[10:], "<delete-marker-version>", ""); strings.Trim(command, plain) != "" {
-			t.Errorf("a command has more than plain names: %q", line)
+		if problem := problemOfCommand(line[10:]); problem != "" {
+			t.Errorf("%s: %q", problem, line)
+		}
+	}
+}
+
+// problemOfCommand looks at the words as a shell would see them. It takes what
+// follows a placeholder for the name of a file to write to, so nothing from the
+// input may stand there.
+func problemOfCommand(command string) string {
+	const plain = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:@ "
+	for _, name := range placeholders {
+		command = strings.ReplaceAll(command, name, "\x00")
+	}
+	if strings.Trim(strings.ReplaceAll(command, "\x00", ""), plain) != "" {
+		return "a command has more than plain names"
+	}
+	for _, piece := range strings.Split(command, "\x00")[1:] {
+		next, _, _ := strings.Cut(strings.TrimSpace(piece), " ")
+		// These come from the rules, after an option that stands before them.
+		isOfRule := strings.HasPrefix(next, "-") || slices.Contains([]string{"", "restore", "describe", "jobs"}, next)
+		if !isOfRule {
+			return "a name follows a placeholder"
+		}
+	}
+	return ""
+}
+
+func TestCommandsThatMustNotBeShown(t *testing.T) {
+	for command, isGood := range map[string]bool{
+		"demo restore a --as slow":                  true,
+		"demo restore <kind> <name> --as slow":      true,
+		"aws s3api x --bucket <bucket> --key <key>": true,
+		"demo -C <folder> restore a":                true,
+		"demo restore <name> x":                     false,
+		"demo restore <kind> x --as slow":           false,
+		"demo restore <other>":                      false,
+		"demo restore a;b":                          false,
+		"demo restore $X":                           false,
+		"demo restore a>b":                          false,
+	} {
+		if got := problemOfCommand(command); (got == "") != isGood {
+			t.Errorf("%s: got %q", command, got)
 		}
 	}
 }
@@ -47,9 +98,74 @@ func FuzzCommandText(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, text []byte) {
 		defer watch()()
-		r := piped(string(text)).run(t)
+		r := piped(string(text)).runBoth(t)
 		noCommand := strings.Trim(string(text), " \t\r\n") == "" || len(text) > 65536
 		if (r.code == 2) != noCommand || r.code == 1 {
+			t.Errorf("%q: got exit code %d", text, r.code)
+		}
+		checkCommands(t, r.stdout)
+	})
+}
+
+// openCommands have up to three places, each marked with a %.
+var openCommands = []struct {
+	catalogue func() rules.Catalogue
+	command   string
+}{
+	{rules.Shipped, "gh repo archive %"},
+	{rules.Shipped, "gh repo archive % --yes %"},
+	{rules.Shipped, "aws kms schedule-key-deletion --key-id % --pending-window-in-days % --region %"},
+	{rules.Shipped, "aws --profile % kms schedule-key-deletion --key-id=%"},
+	{rules.Shipped, "aws s3 rm s3://%/% --region %"},
+	{rules.Shipped, "aws s3 rm % %"},
+	{rules.Shipped, "aws sqs purge-queue --queue-url % %"},
+	{rules.Shipped, "docker volume rm % % %"},
+	{rules.Shipped, "sudo docker volume rm -f -- % %"},
+	{demo.First, "demo delete %/% --mode %"},
+	{demo.First, "demo delete setup/% -m% --site %"},
+	{demo.First, "demo delete every thing %"},
+	{demo.Second, "demo delete % % %"},
+	{demo.Second, "demo delete week/% never/% setup/%"},
+	{demo.Second, "demo -C % delete cleanup/% --place %"},
+	{demo.Second, "demo delete -- today/% range/% %"},
+	{demo.Second, "demo drop % %"},
+	{demo.Second, "demo wipe -- %"},
+	{demo.Second, "demo close % --mode %"},
+	{demo.Second, "demo seal % --mode=%"},
+	{demo.Second, "demo keep % --mode %"},
+	{demo.Second, "demo expire --name % --days % %"},
+}
+
+// ago are the moments that a random command is asked for, "" for none.
+var ago = []string{"", "2h", "8d", "31d", "400d"}
+
+func FuzzNamesAndValues(f *testing.F) {
+	for i := range len(openCommands) * len(ago) {
+		f.Add(uint8(i), "a", "7", "eu-west-1")
+	}
+	for i := range openCommands {
+		f.Add(uint8(i), `"$X"`, `"${Y:-7}"`, `"$Z"`)
+		f.Add(uint8(i), "$X", "pg*", "{a,b}")
+		f.Add(uint8(i), `"$@"`, "'a b;c>d'", "file:///x")
+		f.Add(uint8(i), "a\xffb", "\x1b[2J\u202e", "''")
+		f.Add(uint8(i), "~/x", `"a$X"`, "slow -x")
+	}
+	f.Fuzz(func(t *testing.T, number uint8, first, second, third string) {
+		defer watch()()
+		open := openCommands[int(number)%len(openCommands)]
+		text := open.command
+		for _, word := range []string{first, second, third} {
+			before, after, _ := strings.Cut(text, "%")
+			text = before + strings.ReplaceAll(word, "%", "") + after
+		}
+		var arguments []string
+		if ran := ago[int(number)/len(openCommands)%len(ago)]; ran != "" {
+			arguments = []string{"--ran", ran}
+		}
+		parts := shippedSteps()
+		parts.rules = open.catalogue
+		r := piped(text, arguments...).runBothWith(t, parts)
+		if r.code == 1 || (r.code == 2) != (len(text) > 65536) {
 			t.Errorf("%q: got exit code %d", text, r.code)
 		}
 		checkCommands(t, r.stdout)

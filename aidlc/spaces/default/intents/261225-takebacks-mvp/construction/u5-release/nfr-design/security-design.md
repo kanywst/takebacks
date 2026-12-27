@@ -1,6 +1,6 @@
 # Security Design: `u5-release`
 
-How `security-requirements.md` and the requirements in `tech-stack-decisions.md` are met. Built also on C6 and C7 in `contract-summary.md`. This unit is packaging, so it has no `functional-spec.md` and no design for performance, scaling, reliability or observing. The full text of the workflows comes in the pipeline design.
+How `security-requirements.md` and the requirements in `tech-stack-decisions.md` are met. Built also on C6 and C7 in `contract-summary.md`. This unit is packaging, so it has no `functional-spec.md`, `performance-requirements.md`, `scalability-requirements.md`, `reliability-requirements.md` or `observability-requirements.md`, and this is its only design file. The full text of the workflows comes in the pipeline design.
 
 The second review of the requirements left two findings. They are settled here, under "The Same Bytes Every Time" and "When a Run Stops Halfway". Where the requirements say something else, this file holds.
 
@@ -54,10 +54,19 @@ In words: `release.yml` looks at the version, then runs the checks, the quote ch
 | The draft | The same | `gh release create --draft --target <full hash>` |
 | `find` | The target of the draft | It has to be 40 letters and digits of a hash. GitHub's comparison with `main` has to say `ahead` or `identical`, seen from that commit |
 | `quotes`, `rebuild` | The output of `find` | Given as `ref` |
-| `publish` | The same | The draft is read again directly before it is published. Its target and its number have to be those of `find`, and no tag of that name may exist |
-| `after` | The same | The tag is read back and has to point to it |
+| `publish` | The same | It reads, compares and publishes the draft by its number from `find`, never by its name. Directly before publishing, the draft is read again. Its version and its target have to be the same, and no tag of that name may exist |
+| `after` | The same | The tag is read back. It has to be a plain tag that points to it |
 
 The jobs `checks` and `quotes` in `release.yml` are calls of the files `checks.yml` and `quote-check.yml` with `./`. So they come from the same commit too. `checks.yml` gets the trigger `workflow_call` without inputs. The name of its group for parallel runs is changed from the number of the run to `github.run_id`, because the number of a caller could be the number of another run.
+
+## What GitHub Made of It (NFR10.12, NFR10.17)
+
+`after` has two questions for GitHub, and it is red when one answer is another or does not come:
+
+1. The tag of the version has the type `commit` and the hash from `find`.
+2. The release that GitHub shows for the tag has the number from `find`, `draft` is `false` and `immutable` is `true`.
+
+`installs` needs `after`, so nothing is installed from a release that fails here.
 
 ## The Age of the Quote Check (NFR10.9)
 
@@ -74,8 +83,8 @@ One script, `.github/scripts/build-release.sh`, is used by `build` and `rebuild`
 | Other files in the folder, or no tag | The script makes a clone of the commit in a temporary folder and sets the tag only there. The repository of the person who starts it gets no tag |
 | Path of the folder | `-trimpath` |
 | C code | `CGO_ENABLED=0` |
-| Go version | The one named in `go.mod` |
-| Settings of the computer that change the program | The script sets `GOFLAGS`, `GOAMD64`, `GOARM64` and `GOEXPERIMENT` itself |
+| Go version | Exactly the one in the `toolchain` line of `go.mod`, also when a newer one is installed |
+| Settings of the computer that change the program | The script sets `GOFLAGS`, `GOAMD64`, `GOARM64`, `GOEXPERIMENT` and `GOWORK` itself. `GOENV=off` keeps Go from reading saved settings, which it does for an empty variable |
 | Order, owner, rights and times in the archive | A fixed list of three files, owner 0, fixed rights, and the time of the commit |
 | Time in the header of `gzip` | `gzip -n` |
 
@@ -87,6 +96,7 @@ The version of `gzip` or `tar` on the runner could change between the draft and 
 
 - Four archives, `takebacks_<version without v>_<system>_<processor>.tar.gz`. Each has `takebacks`, `LICENSE` and `LICENSE-go`, without a folder around them.
 - `checksums.txt` has one line for each archive, sorted by name.
+- The notes of the version, `docs/releases/<version>.md`, are handed from `build` to `draft` like the archives. `build` stops when the file is missing.
 - `publish` fetches all files of the draft into an empty folder. The list of names has to be exactly these five. Each file is compared byte by byte with the one from `rebuild`, `checksums.txt` too. So the list does not have to be trusted.
 
 ## What a Trial Looks At (NFR8.6, NFR8.7)
@@ -113,7 +123,9 @@ One script, `.github/scripts/try-release.sh`, takes the program and the version.
 - The version reaches a step as the variable `VERSION`. No `run` has `${{ }}` in it.
 - The first step of `version` and `find` compares it with `^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$`. This was tried on 2026-12-28 in the bash of macOS and of Linux with every sample of the requirement.
 - The same step asks for `refs/heads/main` as the branch of the run.
-- Whether a tag exists is asked with the list of tags that begin with the name. An empty list means no tag. A question that fails stops the step and is never read as "no tag".
+- `version` and `find` read the list of tags and look for one with exactly this name. So `v0.1.0-rc.1` does not stand in the way of `v0.1.0`. A question that fails stops the step and is never read as "no tag".
+- `version` also reads all releases, drafts included, and stops when one has this version. So a second start never makes a second draft.
+- `find` stops when there is not exactly one release with this version, or when it is not a draft. It passes on its number.
 - A version with a suffix becomes a pre-release, so that it is not offered as the newest one.
 
 ## When a Run Stops Halfway
@@ -126,10 +138,10 @@ This settles the second open finding.
 | In `draft` | There may be a draft without all files | Deletes the draft and starts again. `publish.yml` would refuse it |
 | `rebuild`, or the comparison, finds other files | The draft was changed, or the tools of the runner have changed | Deletes the draft and makes a new one |
 | In `publish`, before the request | The draft is still a draft | "Re-run failed jobs", or a new start |
-| In `publish`, after the request | The version is public, and the job is red | "Re-run failed jobs". `publish` sees that the release with the number from `find` is public already, publishes nothing and ends well. Then `after` and `installs` run for the first time |
+| In `publish`, after the request | The version is public, and the job is red | "Re-run failed jobs". `publish` compares the files as always. Then it sees that the release with the number from `find` is public, publishes nothing and ends well. After that, `after` and `installs` run for the first time |
 | In `after` or `installs` | The version is public | "Re-run failed jobs". If it stays red, the steps for a bad release |
 
-`publish` takes this way only for the same release number. `after` then looks at the tag, so a tag on another commit is still found.
+The order in `publish` is: compare the files, end well when this release is public already with the same version and target, look at the draft, the tag and the age, publish. So the age does not stop a repeated job when there is nothing left to publish.
 
 ## Two Runs at Once
 
@@ -137,8 +149,9 @@ Both workflows are in the group `release` for parallel runs, without stopping th
 
 ## The README and the Template (NFR5.13, NFR3.7, NFR7.6)
 
-- The test reads the code blocks of the README. A line that starts with `$ takebacks` is run by the same code as the program, with a fixed clock and a width of 80, and the lines below have to be the start of its output. A line `...` marks a cut.
-- It counts one example for each of the five answers and looks for the notice, the headings of the parts, and the four names of the archives.
+- The test reads the code blocks of the README. A line that starts with `$ takebacks` is run by the same code as the program, with a fixed clock and a width of 80, and the lines below have to be its whole output. Only when they end with a line `...` may the output go on.
+- It asks for exactly one example of each of the five answers.
+- It looks for each other part that NFR5.13 names: the four names of the archives, the `curl` and the checksum command, the `go install` command, the heading of what is not covered with text below it, the notice, the three things of a report with the link, and the sentence that a person should look before an agent runs an undo. One broken sample for each shows that a missing part is found.
 - The version in the download commands is a placeholder that the person sets once at the top, so that the README does not become wrong with each release.
 - The template is an issue form with three fields: the command, the expected answer and a link, of which only the last one may be empty. The text above them asks to replace names, account numbers and secrets. The address in the program stays as it is and names no command.
 
@@ -147,9 +160,9 @@ Both workflows are in the group `release` for parallel runs, without stopping th
 | Test | What it looks at |
 | --- | --- |
 | Text of the two files | Equal, line by line, to the text in the test, without comments and versions of actions, as for `quote-check.yml`. So no step, right or condition can be added or left out without changing the test |
-| Rules for every workflow | As today, with two exceptions that name the file and the job: `contents: write`, and `uses: ./.github/workflows/<name>` |
+| Rules for every workflow | As today, with three exceptions that name the file and the job: `contents: write`, `uses: ./.github/workflows/<name>`, and no time limit for a job that calls a workflow. GitHub does not allow one there, and the jobs of the called file have their own |
 | Broken samples | At least one for each requirement that names this test |
-| The shell steps of `version`, `find` and `publish` | Taken out of the files and started with `bash`, with a stand-in for `gh` that answers from files. All samples of NFR10.9, NFR10.11, NFR10.14 and NFR10.17 are here |
+| The shell steps of `version`, `find`, `publish` and `after` | Taken out of the files and started with `bash`, with a stand-in for `gh` that answers from files. All samples of NFR10.9, NFR10.11, NFR10.14 and NFR10.17 are here, and for NFR10.12 a release that is not locked. Added are `v0.1.0-rc.1` next to `v0.1.0`, two drafts of one version, and an answer of GitHub that does not come |
 | The two scripts | On Linux, in the job `build` of `checks.yml` |
 
 The stand-in is the only `gh` on the search path of these tests, so no test can reach GitHub.

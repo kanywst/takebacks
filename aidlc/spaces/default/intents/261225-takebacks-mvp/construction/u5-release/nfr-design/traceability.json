@@ -18,76 +18,105 @@
     "NFR10.16",
     "NFR8.6",
     "NFR8.7",
-    "NFR7.6"
+    "NFR7.6",
+    "NFR9.18",
+    "NFR9.19"
   ],
   "coverage": [
     {
       "id": "NFR10.8",
-      "status": "GAP"
+      "status": "OK",
+      "target": "Who May Do What: both workflows start by hand, `publish` creates the tag. By Hand"
     },
     {
       "id": "NFR10.9",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The Age of the Quote Check, and `quotes` for the commit from `find`"
     },
     {
       "id": "NFR10.10",
-      "status": "GAP"
+      "status": "OK",
+      "target": "Who May Do What: `draft` needs `checks`, `quotes` and `trial`"
     },
     {
       "id": "NFR10.11",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The Files: byte comparison with the second build"
     },
     {
       "id": "NFR10.17",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The Commit Goes Through Unchanged, and What GitHub Made of It"
     },
     {
       "id": "NFR6.10",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The Same Bytes Every Time"
     },
     {
       "id": "NFR10.12",
-      "status": "GAP"
+      "status": "OK",
+      "target": "What GitHub Made of It: the job `after`. By Hand: the setting"
     },
     {
       "id": "NFR10.13",
-      "status": "GAP"
+      "status": "OK",
+      "target": "Who May Do What: the table of rights"
     },
     {
       "id": "NFR10.14",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The Input"
     },
     {
       "id": "NFR5.13",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The README and the Template"
     },
     {
       "id": "NFR3.7",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The README and the Template"
     },
     {
       "id": "NFR10.15",
-      "status": "GAP"
+      "status": "OK",
+      "target": "Tests of the Workflows: the rules for every workflow"
     },
     {
       "id": "NFR10.1",
-      "status": "GAP"
+      "status": "OK",
+      "target": "Tests of the Workflows: the rules for every workflow"
     },
     {
       "id": "NFR10.16",
-      "status": "GAP"
+      "status": "OK",
+      "target": "By Hand: the steps for a bad release"
     },
     {
       "id": "NFR8.6",
-      "status": "GAP"
+      "status": "OK",
+      "target": "What a Trial Looks At: `trial`"
     },
     {
       "id": "NFR8.7",
-      "status": "GAP"
+      "status": "OK",
+      "target": "What a Trial Looks At: `installs`"
     },
     {
       "id": "NFR7.6",
-      "status": "GAP"
+      "status": "OK",
+      "target": "The README and the Template"
+    },
+    {
+      "id": "NFR9.18",
+      "status": "OK",
+      "target": "Tests of the Workflows"
+    },
+    {
+      "id": "NFR9.19",
+      "status": "OK",
+      "target": "By Hand: `docs/releasing.md`"
     }
   ]
 }

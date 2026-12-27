@@ -113,6 +113,12 @@
 
 
 
+- **Active Unit**: u5-release
+
+- **Unit Stage**: nfr-design
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -173,7 +179,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-27T18:58:20Z
+- **Last Updated**: 2026-12-27T19:27:36Z
 
 - **Construction Autonomy Mode**: autonomous
 

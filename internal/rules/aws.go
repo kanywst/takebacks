@@ -1,6 +1,72 @@
 package rules
 
-const awsCommandReference = "https://docs.aws.amazon.com/cli/latest/reference/"
+import (
+	"strings"
+	"time"
+)
+
+const (
+	awsDocs             = "https://docs.aws.amazon.com/"
+	awsCommandReference = awsDocs + "cli/latest/reference/"
+)
+
+// awsRule gives a rule for an aws command in which the option names one thing.
+func awsRule(command, kind, option, pattern string, own ...Option) Rule {
+	naming := Option{
+		Name: option, Spellings: []string{option}, Position: AfterCommand,
+		TakesValue: Yes, Effect: NamesThing, SelectsPlace: No,
+	}
+	return Rule{
+		CommandName: command,
+		VendorTool:  "aws",
+		VendorName:  "AWS",
+		ActsOnline:  Yes,
+		Options:     awsOptions(append([]Option{naming}, own...)...),
+		Things: ThingSource{
+			Kind: kind, TakenFrom: TakenFromOptionValue, OptionName: option, Min: 1, Max: 1, Patterns: []string{pattern},
+		},
+		SupportsDoubleDash: No,
+		JoinsShortOptions:  No,
+		WorseOption:        None,
+	}
+}
+
+// awsWindow is an option for a waiting period of 7 to 30 days, which is 30 without
+// it.
+func awsWindow(name string) Option {
+	return Option{
+		Name: name, Spellings: []string{name}, Position: AfterCommand,
+		TakesValue: Yes, Allowed: Allowed{Min: 7, Max: 30, Unit: 24 * time.Hour}, DefaultValue: "30",
+		Effect: SetsPeriod, SelectsPlace: No,
+	}
+}
+
+// awsPage gives the page of the reference for a command such as "aws rds
+// describe-db-instances", whatever comes after it.
+func awsPage(command string) string {
+	words := strings.Fields(command)
+	return awsCommandReference + words[1] + "/" + words[2] + ".html"
+}
+
+// readingAWS makes an aws command that only reads, with the quotes for its usage
+// and its output from its own page.
+func readingAWS(text, usage, output string, placeholders ...Placeholder) *CommandTemplate {
+	page := awsPage(text)
+	return readingWith(text, onDecember27(page, usage), onDecember27(page, output), placeholders...)
+}
+
+// changingAWS makes an undo step from an aws command, with the quote for its
+// usage from its own page.
+func changingAWS(text, usage string, placeholders ...Placeholder) UndoStep {
+	return UndoStep{Command: &CommandTemplate{
+		Text: text, Placeholders: placeholders, IsReadOnly: No, CommandEvidence: onDecember27(awsPage(text), usage),
+	}}
+}
+
+// wholeName is a place for the thing as it was typed.
+func wholeName(placeholder string) Placeholder {
+	return Placeholder{Name: placeholder, FilledFrom: ThingPart, Source: WholeThing}
+}
 
 // awsOptions gives the options that every aws command takes, after those of the
 // command itself. They may stand before the subcommand as well.

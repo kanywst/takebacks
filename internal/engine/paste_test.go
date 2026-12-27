@@ -94,6 +94,36 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 			},
 		},
 		{
+			"aws secretsmanager delete-secret --secret-id prod/db" + placeOptions,
+			[]string{
+				"aws secretsmanager restore-secret --secret-id prod/db" + placeOptions,
+				"aws secretsmanager describe-secret --secret-id prod/db" + placeOptions,
+			},
+		},
+		{
+			"aws dynamodb delete-table --table-name my_orders.1",
+			[]string{
+				"aws dynamodb describe-continuous-backups --table-name my_orders.1", "aws dynamodb list-backups --backup-type SYSTEM",
+				"aws dynamodb restore-table-from-backup --target-table-name my_orders.1 --backup-arn <backup-arn>",
+			},
+		},
+		{
+			"aws rds delete-db-instance --db-instance-identifier my-orders --final-db-snapshot-identifier=my-last" + placeOptions,
+			[]string{
+				"aws rds restore-db-instance-from-db-snapshot --db-instance-identifier my-orders --db-snapshot-identifier my-last" + placeOptions,
+				"aws rds describe-db-snapshots --db-snapshot-identifier my-last" + placeOptions,
+			},
+		},
+		{
+			"aws rds delete-db-instance --db-instance-identifier my-orders --skip-final-snapshot --no-delete-automated-backups",
+			[]string{
+				"aws rds describe-db-instances --db-instance-identifier my-orders", "aws rds describe-db-instance-automated-backups",
+				"aws rds restore-db-instance-to-point-in-time --source-dbi-resource-id <resource-id> --target-db-instance-identifier my-orders --use-latest-restorable-time",
+				"aws rds describe-db-instance-automated-backups",
+			},
+		},
+		{"aws organizations close-account --account-id 123456789012", []string{"aws organizations describe-account --account-id 123456789012"}},
+		{
 			"git -C ../site reset --hard HEAD~3",
 			[]string{
 				"git -C ../site status --short --untracked-files=all --ignore-submodules=none",
@@ -161,6 +191,13 @@ var placeholderCalls = []string{
 	"aws s3 rm 's3://x;reboot/INPUT-key' --region INPUT-region",
 	`aws s3 rm "s3://INPUT-bucket/$KEY"`,
 	`aws --profile "$P" s3 rm s3://INPUT-bucket/INPUT-key`,
+	`aws secretsmanager delete-secret --secret-id "$S" --region INPUT-region`,
+	`aws dynamodb delete-table --table-name "$T"`,
+	`aws rds delete-db-instance --db-instance-identifier "$DB" --final-db-snapshot-identifier INPUT-snapshot`,
+	`aws rds delete-db-instance --db-instance-identifier INPUT-db --final-db-snapshot-identifier "$S" --profile "$P"`,
+	`aws rds delete-db-instance --db-instance-identifier INPUT-db --skip-final-snapshot --no-delete-automated-backups`,
+	`aws ec2 terminate-instances --instance-ids INPUT-id --region "$R"`,
+	`aws organizations close-account --account-id "$ID" --profile INPUT-profile`,
 	`gh repo delete "$REPO"`,
 	`git -C "$DIR" reset --hard INPUT-commit`,
 	"git -C INPUT-folder reset --hard",
@@ -315,6 +352,12 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{s3Object + " --region 'NAME'", "NAME", "<region>"},
 	{s3Object + " --profile='NAME'", "NAME", "<profile>"},
 	{"aws sqs purge-queue --queue-url 'https://NAME'", "NAME", ""},
+	{"aws secretsmanager delete-secret --secret-id 'NAME'", "NAME", "<secret>"},
+	{"aws dynamodb delete-table --table-name 'NAME'", "NAME", "<table>"},
+	{"aws rds delete-db-instance --final-db-snapshot-identifier last --db-instance-identifier 'NAME'", "NAME", "<instance>"},
+	{"aws rds delete-db-instance --db-instance-identifier orders --final-db-snapshot-identifier='NAME'", "NAME", "<snapshot>"},
+	{"aws organizations close-account --account-id 'NAME'", "NAME", "<account-id>"},
+	{"aws logs delete-log-group --log-group-name 'NAME'", "NAME", ""},
 	{"docker volume rm 'NAME'", "NAME", ""},
 	{"gh repo delete 'octo/NAME'", "octo/NAME", "<repository>"},
 	{"git branch -D 'NAME'", "NAME", "<branch>"},

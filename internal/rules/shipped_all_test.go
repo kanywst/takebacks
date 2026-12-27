@@ -30,6 +30,14 @@ var readers = []struct {
 	{"aws s3api get-bucket-versioning --bucket", []string{""}},
 	{"aws s3api list-object-versions --bucket", []string{"--prefix"}},
 	{"aws s3api get-bucket-lifecycle-configuration --bucket", []string{""}},
+	{"aws secretsmanager describe-secret --secret-id", []string{""}},
+	{"aws dynamodb describe-continuous-backups --table-name", []string{""}},
+	{"aws dynamodb list-backups --backup-type SYSTEM", []string{""}},
+	{"aws rds describe-db-instances --db-instance-identifier", []string{""}},
+	{"aws rds describe-db-instance-automated-backups", []string{""}},
+	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual", "--snapshot-type awsbackup"}},
+	{"aws ec2 list-volumes-in-recycle-bin", []string{""}},
+	{"aws organizations describe-account --account-id", []string{""}},
 }
 
 func onlyReads(command string) bool {
@@ -77,6 +85,8 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"terraform state pull": true, "terraform state push -force <backup-file>": false, "kubectl get pv -w": false,
 		"gh repo view <repository>": false, "gh repo view --web": false, "gh repo delete <repository>": false,
 		"aws s3api delete-object --bucket <bucket>": false, "aws s3api list-object-versions --bucket <bucket>": false,
+		"aws rds describe-db-snapshots --db-snapshot-identifier <snapshot>": true, "aws secretsmanager get-secret-value --secret-id <secret>": false,
+		"aws rds delete-db-instance-automated-backup --dbi-resource-id <resource-id>": false, "aws rds describe-db-snapshots": false,
 	} {
 		if onlyReads(command) != want {
 			t.Errorf("%s: got %v", command, !want)

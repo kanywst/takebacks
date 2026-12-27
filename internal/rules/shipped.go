@@ -5,8 +5,16 @@ import "time"
 // Shipped gives the rules that are part of the program.
 func Shipped() Catalogue {
 	return New(
+		awsCognitoDeleteUserPool(),
+		awsDynamoDBDeleteTable(),
+		awsEC2TerminateInstances(),
 		awsKMSScheduleKeyDeletion(),
+		awsLogsDeleteLogGroup(),
+		awsOrganizationsCloseAccount(),
+		awsRDSDeleteDBInstance(),
+		awsS3Rb(),
 		awsS3Rm(),
+		awsSecretsManagerDeleteSecret(),
 		awsSQSPurgeQueue(),
 		dockerComposeDown(),
 		dockerVolumeRm(),

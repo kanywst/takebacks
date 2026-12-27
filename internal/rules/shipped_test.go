@@ -23,8 +23,16 @@ var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
 
 func TestShippedHasExactlyTheseCommands(t *testing.T) {
 	first := []string{
+		"aws cognito-idp delete-user-pool",
+		"aws dynamodb delete-table",
+		"aws ec2 terminate-instances",
 		"aws kms schedule-key-deletion",
+		"aws logs delete-log-group",
+		"aws organizations close-account",
+		"aws rds delete-db-instance",
+		"aws s3 rb",
 		"aws s3 rm",
+		"aws secretsmanager delete-secret",
 		"aws sqs purge-queue",
 		"docker compose down",
 		"docker volume rm",
@@ -115,6 +123,8 @@ func TestShippedQuotes(t *testing.T) {
 		},
 		"aws sqs purge-queue": {
 			{"it cannot be undone", "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.", "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
+			{"messages sent after it", purgeTakes, "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
+			{"messages sent after it", purgeAfter, "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
 		},
 		"docker volume rm": {
 			{"what the command does", "Remove one or more volumes", volumeRm},
@@ -122,11 +132,12 @@ func TestShippedQuotes(t *testing.T) {
 	}
 	maps.Copy(want, localQuotes)
 	maps.Copy(want, clusterQuotes)
+	maps.Copy(want, awsQuotes)
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {
 			checkDate := checkDate
-			if slices.Contains(aDayLater, quote[1]) {
+			if slices.Contains(aDayLater, quote[1]) || slices.Contains(awsLater, quote[1]) {
 				checkDate.Day = 28
 			}
 			if !slices.ContainsFunc(got, func(use QuoteUse) bool {
@@ -151,7 +162,13 @@ func TestShippedPagesRead(t *testing.T) {
 		{PageRead{Page: "https://docs.docker.com/reference/compose-file/volumes/", ReadOn: checkDate}, "docker compose down"},
 		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker compose down"},
 	}
-	want := slices.Concat(compose, compose, compose, []PageUse{ // three of its outcomes have them
+	logs := []PageUse{
+		{PageRead{Page: awsCLI + "logs/delete-log-group.html", ReadOn: checkDate}, "aws logs delete-log-group"},
+		{PageRead{Page: logsAPI + "API_DeleteLogGroup.html", ReadOn: checkDate}, "aws logs delete-log-group"},
+		{PageRead{Page: logsGuide + "Working-with-log-groups-and-streams.html", ReadOn: checkDate}, "aws logs delete-log-group"},
+		{PageRead{Page: logsGuide + "protecting-log-groups-from-deletion.html", ReadOn: checkDate}, "aws logs delete-log-group"},
+	}
+	want := slices.Concat(logs, compose, compose, compose, []PageUse{ // three outcomes of docker compose down have them
 		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker volume rm"},
 		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker volume rm"},
 		{PageRead{Page: gitDocs + "git-clean", ReadOn: checkDate}, "git clean"},

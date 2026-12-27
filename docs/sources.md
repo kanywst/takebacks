@@ -49,6 +49,42 @@ Read on 2026-12-27.
 > The minimum recovery window is 7 days.
 >
 > The default recovery window is 30 days.
+>
+> At any time before recovery window ends, you can use RestoreSecret to remove the DeletionDate and cancel the deletion of the secret.
+>
+> The number of days from 7 to 30 that Secrets Manager waits before permanently deleting the secret.
+>
+> If you don't use either, then by default Secrets Manager uses a 30 day recovery window.
+>
+> This value is the date and time of the delete request plus the number of days in RecoveryWindowInDays.
+>
+> When a secret is scheduled for deletion, you cannot retrieve the secret value.
+>
+> At the end of the recovery window, Secrets Manager deletes the secret permanently.
+>
+> Deletes a secret and all of its versions.
+>
+> When you delete a replica, it is deleted immediately.
+
+With `--force-delete-without-recovery`, on the same page:
+
+> If you delete a secret with the ForceDeleteWithoutRecovery parameter, then you have no opportunity to recover the secret.
+>
+> You lose the secret permanently.
+
+The undo, and what shows the state:
+
+<https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/restore-secret.html>
+
+> `restore-secret --secret-id <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html>
+
+> `describe-secret --secret-id <value>`
+>
+> If it is not scheduled for deletion, this field is omitted.
+
+All but the first two were read on 2026-12-27.
 
 ### aws s3 rm
 
@@ -111,12 +147,80 @@ Read on 2026-12-27.
 <https://docs.aws.amazon.com/AmazonS3/latest/userguide/delete-bucket.html>
 
 > If a bucket is deleted, it can't be restored by AWS.
+>
+> If you delete a bucket in the shared global namespace, be aware that another AWS account can use the same general purpose bucket name for a new bucket and can therefore potentially receive requests intended for the deleted bucket.
+>
+> We recommend creating buckets in your account regional namespace for assurance that only your account can ever own these bucket names.
+>
+> If versioning is enabled, using the rb command with the --force parameter doesn't delete versioned objects, so the bucket deletion fails because the bucket isn't empty.
+
+<https://docs.aws.amazon.com/cli/latest/reference/s3/rb.html>
+
+> Deletes an empty S3 bucket.
+>
+> Deletes all objects in the bucket including the bucket itself.
+
+The quote about a namespace of your own was read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws dynamodb delete-table
 
 <https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery_Howitworks.html>
 
 > When you delete a table that has point-in-time recovery enabled, DynamoDB automatically creates a backup snapshot called a system backup and retains it for 35 days (at no additional cost).
+>
+> The system backup will be created upon table deletion, and is a snapshot of the table right before the table is deleted.
+>
+> You can use the system backup to restore the deleted table to the state it was in before deletion.
+>
+> ContinuousBackupsStatus is always ENABLED for a DynamoDB table and can't be disabled.
+
+<https://docs.aws.amazon.com/cli/latest/reference/dynamodb/delete-table.html>
+
+> The DeleteTable operation deletes a table and all of its items.
+
+The undo and the checks:
+
+<https://docs.aws.amazon.com/cli/latest/reference/dynamodb/restore-table-from-backup.html>
+
+> `restore-table-from-backup --target-table-name <value> --backup-arn <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/dynamodb/describe-continuous-backups.html>
+
+> `describe-continuous-backups --table-name <value>`
+>
+> If point in time recovery is enabled, PointInTimeRecoveryStatus will be set to ENABLED.
+
+<https://docs.aws.amazon.com/cli/latest/reference/dynamodb/list-backups.html>
+
+> `list-backups [--table-name <value>]`
+>
+> SYSTEM - If you delete a table with point-in-time recovery enabled, a SYSTEM backup is automatically created and is retained for 35 days (at no additional cost).
+>
+> This SYSTEM on-demand backup expires automatically 35 days after its creation.
+>
+> Time at which the backup was created.
+>
+> Possible values: CREATING DELETED AVAILABLE
+
+What a restore does not bring back, and what it needs:
+
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CreateBackup.html>
+
+> You must manually set up the following on the restored table: Auto scaling policies AWS Identity and Access Management (IAM) policies Amazon CloudWatch metrics and alarms Tags Stream settings Time to Live (TTL) settings Deletion protection settings Point in time recovery (PITR) settings
+
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/encryption.usagenotes.html>
+
+> Any existing on-demand backups remain encrypted with the customer managed key that was used when those backups were created. You will need that same key to restore those backups.
+
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Point-in-time-recovery.html>
+
+> When you restore the table, the backup restores to an independent table that is not part of the global table.
+
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Restore.Tutorial.html>
+
+> Tables restored from backups are always created using the DynamoDB Standard table class.
+
+The last two about `list-backups` and those about a restore were read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws rds delete-db-instance
 
@@ -125,12 +229,174 @@ Read on 2026-12-27.
 > If you don't take a final snapshot, then no final snapshot exists that you can restore later.
 >
 > If you retain automated backups, RDS keeps them for the retention period that is in effect for the DB instance at the time when you delete it.
+>
+> If you take a final snapshot, you can use it to restore your deleted DB instance.
+>
+> You can't recover these backups.
+>
+> If your automated backups have been replicated to another AWS Region, RDS keeps them even if you don't choose to retain automated backups.
+>
+> If you need to restore an unintentionally deleted instance, contact AWS Support immediately.
+>
+> Recovery might be possible for a limited time after deletion, but it isn't guaranteed.
+>
+> Deleting a database instance removes all its data and can affect related resources.
+>
+> When you delete your DB instance, RDS doesn't delete manual DB snapshots.
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/delete-db-instance.html>
+
+> The default is to remove automated backups immediately after the DB instance is deleted.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.Retaining.html>
+
+> The final snapshot doesn't expire.
+>
+> Retained automated backups are removed by the system after their last system snapshot expires.
+>
+> You can remove a retained automated backup in the same way that you can delete a DB instance.
+>
+> Retained automated backups don't contain information about parameters or option groups.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html>
+
+> Setting the backup retention period to 0 disables automated backups.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_DeleteCluster.html>
+
+> When you delete the DB instances, the cluster and its associated cluster volume remain even after you delete all the DB instances.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html>
+
+> If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted.
+
+The last one was read on 2026-12-28, the others after the first two on 2026-12-27.
+
+### The undo and the checks for aws rds delete-db-instance
+
+From the final snapshot:
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-from-db-snapshot.html>
+
+> `restore-db-instance-from-db-snapshot --db-instance-identifier <value> [--db-snapshot-identifier <value>]`
+>
+> The target database is created from the source database restore point with most of the source's original configuration, including the default security group and DB parameter group.
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-snapshots.html>
+
+> `describe-db-snapshots [--db-instance-identifier <value>] [--db-snapshot-identifier <value>]`
+>
+> available - The DB snapshot is complete.
+>
+> manual - Return all DB snapshots that have been taken by my Amazon Web Services account.
+>
+> awsbackup - Return the DB snapshots managed by the Amazon Web Services Backup service.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html>
+
+> When you restore a DB instance, the default virtual private cloud (VPC), DB subnet group, and VPC security group are associated with the restored instance, unless you choose different ones.
+>
+> The default DB parameter group is associated with the restored instance, unless you choose a different one.
+>
+> If you don't specify a KMS key, the restored DB instance uses the same encryption settings as the DB snapshot.
+>
+> The key must be enabled, and you must have permission to use it.
+>
+> When you restore a snapshot of a magnetic volume, you must choose a different storage type
+>
+> if the source DB instance uses Oracle Transparent Data Encryption (TDE), the restored DB instance must use an option group that has the TDE option.
+
+From the kept automated backups:
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-to-point-in-time.html>
+
+> `restore-db-instance-to-point-in-time [--source-db-instance-identifier <value>] --target-db-instance-identifier <value>`
+>
+> The resource ID of the source DB instance from which to restore.
+>
+> Specifies whether the DB instance is restored from the latest backup time.
+>
+> The target database is created with most of the original configuration, but in a system-selected Availability Zone, with the default security group, the default subnet group, and the default DB parameter group.
+>
+> This operation doesn't apply to Aurora MySQL and Aurora PostgreSQL.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html>
+
+> RDS uploads transaction logs for DB instances to Amazon S3 every five minutes.
+>
+> If you don't specify a KMS key, the restored DB instance uses the same encryption settings as the source DB instance.
+>
+> Setting any database into one of these modes causes the latest restorable time to stop moving ahead for the whole instance.
+>
+> With the BYOL model, your RDS for Db2 DB instances must be associated with a custom parameter group that contains your IBM Site ID and your IBM Customer ID.
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instances.html>
+
+> `describe-db-instances [--db-instance-identifier <value>]`
+>
+> The number of days for which automatic DB snapshots are retained.
+>
+> The latest time to which a database in this DB instance can be restored with point-in-time restore.
+
+<https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instance-automated-backups.html>
+
+> `describe-db-instance-automated-backups [--dbi-resource-id <value>]`
+>
+> For example, use this operation to find details about automated backups for previously deleted instances.
+>
+> retained - Automated backups for deleted instances and after backup replication is stopped.
+>
+> The latest time you can restore an instance to.
+
+These were read on 2026-12-27 or 2026-12-28. The rule has the date of each.
 
 ### aws ec2 terminate-instances
 
 <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html>
 
 > Terminating an instance is permanent and irreversible.
+>
+> After you terminate an instance, you can no longer connect to it, and it can't be recovered.
+>
+> All attached Amazon EBS volumes that are configured to be deleted on termination are also permanently deleted and can't be recovered.
+
+<https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-termination-works.html>
+
+> When an instance terminates, the data on any instance store volumes and the data stored in the instance RAM is erased.
+>
+> For Amazon EBS root volumes and data volumes, the outcome depends on the Delete on termination setting of each volume.
+>
+> Any Elastic IP addresses associated with the instance are detached.
+
+The page about the Recycle Bin is more exact about the volumes than the first one:
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-factors.html>
+
+> Volumes deleted due to instance termination or root volume replacement are protected by Recycle Bin.
+>
+> Deleted resources are moved to the Recycle Bin only if they match an existing retention rule.
+>
+> You cannot restore these volumes but you can discover them if they have not yet been deleted.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/list-volumes-in-recycle-bin.html>
+
+> `list-volumes-in-recycle-bin [--volume-ids <value>]`
+>
+> Lists one or more volumes that are currently in the Recycle Bin.
+>
+> The date and time when the volume is to be permanently deleted from the Recycle Bin.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/terminate-instances.html>
+
+> To bypass the graceful shutdown, use the skipOsShutdown parameter; however, this might risk data integrity.
+>
+> If the graceful shutdown fails to complete within the timeout period, the instance shuts down forcibly without flushing the file system caches and metadata.
+
+<https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html>
+
+> We release the public IP address when the instance is stopped, hibernated, or terminated.
+
+"These volumes" are those whose time in the Recycle Bin is over. This quote, the one about the date and time, and those about IP addresses were read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws ec2 delete-volume, delete-snapshot, deregister-image
 
@@ -143,12 +409,72 @@ Read on 2026-12-27.
 <https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_DeleteUserPool.html>
 
 > In case of accidental deletion, contact Support within 14 days for restoration assistance.
+>
+> Amazon Cognito retains deleted user pools in an inactive state for 14 days, then begins a cleanup process that fully removes them from AWS systems.
+>
+> After you delete a user pool, users can no longer sign in to any associated applications.
+>
+> Amazon Cognito begins full deletion of all resources from deleted user pools after 14 days.
+
+All but the first were read on 2026-12-27.
 
 ### aws organizations close-account
 
+This command is run from the management account, and then only AWS Support can reopen the member account:
+
+<https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_reopen.html>
+
+> If the management account closed the member account, you can't reopen it yourself.
+>
+> In the case, ask AWS Support to reopen the member account.
+>
+> You can reopen a closed member account during the 90-day post-closure period.
+>
+> After 90 days, AWS permanently closes the account, and you can't reopen it.
+>
+> If the management account isn't active or has a billing issue, you can't reopen the member account.
+>
+> Your organization can block reopening with a service control policy (SCP) that denies the account:ReopenAccount action.
+
+<https://docs.aws.amazon.com/cli/latest/reference/organizations/close-account.html>
+
+> To reinstate a closed account, contact Amazon Web Services Support within the 90-day grace period while the account is in SUSPENDED status.
+>
+> Resources remaining within the account after closing will be automatically deleted after 90 days.
+>
+> If the Amazon Web Services account you attempt to close is linked to an Amazon Web Services GovCloud (US) account, the CloseAccount request will close both accounts.
+
+<https://docs.aws.amazon.com/cli/latest/reference/organizations/describe-account.html>
+
+> `describe-account --account-id <value>`
+>
+> Each state represents a specific phase in the account lifecycle.
+
+Domains can go earlier, and the account with them:
+
 <https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-closing.html>
 
+> After 30 days, Route 53 permanently deletes the domain.
+>
+> After the domain has been suspended, and depending on the domain's registrar, we will either delete the domain within 30 days or release the domain to its registrar.
+>
+> Without email, you cannot recover the account, and without the account, you cannot reinstate the domain.
+>
+> This also applies to member accounts whose root user email addresses use domains registered in this account.
+
+After it is reopened:
+
+<https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-reopening.html>
+
+> Some resources and subscriptions are not restored to a running state automatically.
+
+The page then names EC2 instances, RDS databases and AWS Marketplace subscriptions.
+
+The page about closing has this for an account that its owner closed, so the rule does not use it:
+
 > After you've closed it, you can reopen it within 90 days from the day you closed the account.
+
+The last two quotes about reopening from the management account, the last two about domains and the one about what is not restored were read on 2026-12-28, the others on 2026-12-27.
 
 ### aws logs delete-log-group
 
@@ -156,11 +482,28 @@ Read on 2026-12-27.
 
 > Deletes the specified log group and permanently deletes all the archived log events associated with the log group.
 
+<https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutLogEvents.html>
+
+> Events older than 14 days or preceding the log group's retention period are rejected while processing remaining valid events.
+
+The second page was read on 2026-12-28. The pages without a word about a way back were read on 2026-12-27:
+
+- <https://docs.aws.amazon.com/cli/latest/reference/logs/delete-log-group.html>
+- <https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_DeleteLogGroup.html>
+- <https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html>
+- <https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/protecting-log-groups-from-deletion.html>
+
 ### aws sqs purge-queue
 
 <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html>
 
 > When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.
+>
+> The message deletion process takes up to 60 seconds.
+>
+> Messages sent to the queue after you call PurgeQueue might be deleted while the queue is being purged.
+
+The last two were read on 2026-12-28.
 
 ## Google Cloud
 

@@ -25,6 +25,27 @@ func (c called) ask(command string, ranAt *time.Time) Answer {
 func everyCatalogue() []called {
 	return []called{
 		{"shipped", rules.Shipped(), map[string][]string{
+			"aws cognito-idp delete-user-pool": {"aws cognito-idp delete-user-pool --user-pool-id us-west-2_aaaaaaaaa --region us-west-2"},
+			"aws dynamodb delete-table":        {"aws dynamodb delete-table --table-name orders", "aws --profile prod dynamodb delete-table --table-name=orders"},
+			"aws ec2 terminate-instances": {
+				"aws ec2 terminate-instances --instance-ids i-1", "aws ec2 terminate-instances --instance-ids i-1 --force --skip-os-shutdown",
+			},
+			"aws logs delete-log-group":       {"aws logs delete-log-group --log-group-name /aws/lambda/x"},
+			"aws organizations close-account": {"aws organizations close-account --account-id 123456789012 --profile main"},
+			"aws rds delete-db-instance": {
+				"aws rds delete-db-instance --db-instance-identifier orders --skip-final-snapshot",
+				"aws rds delete-db-instance --db-instance-identifier orders --skip-final-snapshot --no-delete-automated-backups",
+				"aws rds delete-db-instance --db-instance-identifier orders --final-db-snapshot-identifier last --region eu-west-1",
+				"aws rds delete-db-instance --db-instance-identifier orders --final-db-snapshot-identifier=last --no-delete-automated-backups",
+				// The service refuses these two for a normal instance. The rule says nothing about them.
+				"aws rds delete-db-instance --db-instance-identifier orders",
+				"aws rds delete-db-instance --db-instance-identifier orders --skip-final-snapshot --final-db-snapshot-identifier last",
+			},
+			"aws s3 rb": {"aws s3 rb s3://my-bucket", "aws s3 rb s3://my-bucket --force"},
+			"aws secretsmanager delete-secret": {
+				"aws secretsmanager delete-secret --secret-id prod/db", "aws secretsmanager delete-secret --secret-id=db --recovery-window-in-days 7",
+				"aws secretsmanager delete-secret --secret-id db --force-delete-without-recovery --region eu-west-1",
+			},
 			"aws kms schedule-key-deletion": {
 				"aws kms schedule-key-deletion --key-id 1234 --pending-window-in-days 7 --region eu-west-1",
 				"aws kms schedule-key-deletion --key-id=1234",

@@ -1,0 +1,86 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u5-release",
+  "upstream_ids": [
+    "NFR10.9",
+    "NFR10.10",
+    "NFR10.17",
+    "NFR10.12",
+    "NFR6.10",
+    "NFR10.11",
+    "NFR8.6",
+    "NFR8.7",
+    "NFR10.14",
+    "NFR5.13",
+    "NFR3.7",
+    "NFR7.6",
+    "NFR9.18"
+  ],
+  "coverage": [
+    {
+      "id": "NFR10.9",
+      "status": "OK",
+      "target": "`publish.yml`: `find`, `quotes`, and the age in `publish`"
+    },
+    {
+      "id": "NFR10.10",
+      "status": "OK",
+      "target": "`release.yml`: `draft` needs `checks`, `quotes` and `trial`"
+    },
+    {
+      "id": "NFR10.17",
+      "status": "OK",
+      "target": "`--target` in `draft`, and `find`, `publish` and `after`"
+    },
+    {
+      "id": "NFR10.12",
+      "status": "OK",
+      "target": "The setting in `infrastructure-specification.md`, and `after`"
+    },
+    {
+      "id": "NFR6.10",
+      "status": "OK",
+      "target": "`build-release.sh`, and the step that builds twice"
+    },
+    {
+      "id": "NFR10.11",
+      "status": "OK",
+      "target": "`publish.yml`: `rebuild`, and the comparison in `publish`. `build-release.sh`: `go version -m`"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "OK",
+      "target": "`trial` with four systems"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "OK",
+      "target": "`installs`"
+    },
+    {
+      "id": "NFR10.14",
+      "status": "OK",
+      "target": "The first steps of `version` and `find`"
+    },
+    {
+      "id": "NFR5.13",
+      "status": "N/A",
+      "target": "The README and its test need no infrastructure beyond the job `tests`"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "N/A",
+      "target": "The form is a file in the repository. GitHub Issues are on already"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "N/A",
+      "target": "It is about the text of the README"
+    },
+    {
+      "id": "NFR9.18",
+      "status": "OK",
+      "target": "What the Tests of the Workflows Look At"
+    }
+  ]
+}

@@ -16,6 +16,9 @@ func (r Rule) Option(name string) (Option, bool) {
 	return r.Options[i], true
 }
 
+// IsOneWord says whether the command is the tool alone, without a subcommand.
+func (r Rule) IsOneWord() bool { return r.CommandName == r.VendorTool }
+
 // Accepts says whether the vendor accepts a value.
 func (a Allowed) Accepts(value string) bool {
 	if len(a.Words) > 0 {

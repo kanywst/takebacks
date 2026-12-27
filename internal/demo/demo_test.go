@@ -31,3 +31,12 @@ func TestTheRulesOfSecondAreComplete(t *testing.T) {
 		t.Error(problem)
 	}
 }
+
+func TestTheRuleOfOneWord(t *testing.T) {
+	if got, want := names(OneWord()), []string{"erase"}; !slices.Equal(got, want) {
+		t.Errorf("OneWord has %q, want %q", got, want)
+	}
+	for _, problem := range OneWord().Problems() {
+		t.Error(problem)
+	}
+}

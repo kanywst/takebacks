@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -137,6 +138,37 @@ func TestWhatIsCompleteNow(t *testing.T) {
 		for _, problem := range New(rule).Problems() {
 			t.Errorf("%s: %v", name, problem)
 		}
+	}
+}
+
+// The word after such a command belongs to it. So nobody could say which rule is
+// meant when the tool has another one, and no word is before a subcommand.
+func TestProblemsOfACommandOfOneWord(t *testing.T) {
+	oneWord := func() Rule {
+		rule := fullRule()
+		rule.CommandName = "demo"
+		return rule
+	}
+	otherTool := fullRule()
+	otherTool.CommandName, otherTool.VendorTool = "other wipe", "other"
+	for _, problem := range New(oneWord(), otherTool).Problems() {
+		if !strings.Contains(problem.Error(), "same tool") { // about the commands in otherTool
+			t.Errorf("one rule for each tool: %v", problem)
+		}
+	}
+	if problems := New(oneWord(), fullRule()).Problems(); !mentions(problems, "no other rule") {
+		t.Errorf("another rule of the tool: got %v", problems)
+	}
+
+	anywhere := oneWord()
+	anywhere.Options[2].Position = Anywhere
+	for _, problem := range New(anywhere).Problems() {
+		t.Errorf("an option that stands anywhere: %v", problem)
+	}
+	before := oneWord()
+	before.Options[2].Position = BeforeSubcommand
+	if problems := New(before).Problems(); !mentions(problems, "--final stands only before the subcommand") {
+		t.Errorf("an option that no word can reach: got %v", problems)
 	}
 }
 

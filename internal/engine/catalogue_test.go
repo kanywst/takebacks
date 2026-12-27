@@ -60,6 +60,9 @@ func everyCatalogue() []called {
 			"demo keep":   {"demo keep a", "demo keep a --mode usual", "demo keep a --mode timed"},
 			"demo expire": {"demo expire --name a", "demo expire --name=a --days 7", "demo expire --days=30 --name a"},
 		}},
+		{"demo.OneWord", demo.OneWord(), map[string][]string{
+			"erase": {"erase build", "erase -rf build", "erase --shelf north -r --force a b"},
+		}},
 	}
 }
 

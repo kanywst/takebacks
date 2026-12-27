@@ -111,22 +111,33 @@ func TestExpectedAnswersForGitBranch(t *testing.T) {
 	}
 }
 
-// pushRows are those of a forced push to a remote. The note about a fetch is the
-// only difference between the two ways to force it.
-func pushRows(ranGiven bool, remote, aboutFetch string) []string {
+const (
+	seenBefore = "shows only what this folder last saw there. That can be older than what was overwritten"
+	mayShowIt  = "may show it"
+)
+
+// pushRows are those of a forced push to a remote. The two ways to force it differ
+// in what the reflog shows and in the note about a fetch.
+func pushRows(ranGiven bool, remote, reflog, aboutFetch string) []string {
 	rows := []string{"lost: the commits that it replaced, if no clone has them"}
 	if !ranGiven {
-		rows = append(rows, "before: is the commit that this shows for your branch also in this folder? | git ls-remote "+remote)
+		rows = append(rows, "before: is the commit that this shows for each branch that will be overwritten also in this folder? | git ls-remote "+remote)
 	}
 	rows = append(
 		rows,
 		"after: is the old commit still in this folder? | git show --no-patch <old-commit>",
 		"undo: | git push "+remote+" <old-commit>:refs/heads/rescue",
-		`note: the push printed the old commit before the "...". With --quiet it does not, and the reflog of the remote's branch, such as "origin/main", may show it`,
-		`note: the branch "rescue" has the old commits, and the branch that was overwritten stays as it is`,
+		`note: the push printed the old commit before the "...". With --quiet it does not, and the reflog of the remote's branch, such as "origin/main", `+reflog,
+		`note: the undo makes the branch "rescue" and leaves the one that was overwritten as it is. Take another name for each further branch, and when "rescue" exists already`,
 		"note: when this folder does not have them, somebody else who fetched them can do the same",
-		"note: without a branch in the command, settings decide which branches it overwrites, so read what it printed for each",
+		"note: on GitHub, the activity of the repository may still show the old commit, also when no clone has it",
+		"note: the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits. Use a full clone then",
+		"note: settings can decide which branches it overwrites, also when you name one, so read what it printed for each",
+		"note: without a branch in the command, a remote that is set up as a mirror also loses every branch and tag that this folder does not have. The push prints no commit for them, and the undo then needs the address of the remote instead of its name",
 	)
+	if !ranGiven {
+		rows = append(rows, "note: a remote can have other addresses for pushing. The check before the run and a fetch do not look at them")
+	}
 	if aboutFetch != "" {
 		rows = append(rows, "note: "+aboutFetch)
 	}
@@ -136,25 +147,25 @@ func pushRows(ranGiven bool, remote, aboutFetch string) []string {
 func TestExpectedAnswersForGitPush(t *testing.T) {
 	const (
 		first      = "IF some clone still has the commits it replaced"
-		fetchFirst = "before the run, fetch first, so that this folder has what is about to be overwritten"
+		fetchFirst = "before the run, fetch each branch that will be overwritten, so that this folder has its commits"
 		lease      = "--force-with-lease protects the work of others only as long as nothing has fetched since you last looked. After a fetch, look at what came in before you push"
 	)
-	forced := pushRows(false, "origin", fetchFirst)
+	forced := pushRows(false, "origin", seenBefore, fetchFirst)
 	for _, test := range []expected{
 		{"git push --force origin main", "", 3, first, forced},
 		{"git push origin main -f", "", 3, first, forced},
 		{"git push -f origin", "", 3, first, forced},
 		{"git push -fuq origin HEAD", "", 3, first, forced},
-		{"git push -f", "", 3, first, pushRows(false, "<remote>", fetchFirst)},
-		{"git push --force origin main", "2h", 3, first, pushRows(true, "origin", "")},
-		{"git push --force origin main", "400d", 3, first, pushRows(true, "origin", "")},
+		{"git push -f", "", 3, first, pushRows(false, "<remote>", seenBefore, fetchFirst)},
+		{"git push --force origin main", "2h", 3, first, pushRows(true, "origin", seenBefore, "")},
+		{"git push --force origin main", "400d", 3, first, pushRows(true, "origin", seenBefore, "")},
 		{"git -C ../site push -f origin main", "", 3, first, gitWithPlace(" -C ../site", forced...)},
 		{`git push -f origin "fix/$NAME"`, "", 3, first, forced},
-		{"git push -f https://user:s3cret@host/r.git main", "", 3, first, pushRows(false, "<remote>", fetchFirst)},
-		{"git push -f git@github.com:octo/demo.git main", "", 3, first, pushRows(false, "git@github.com:octo/demo.git", fetchFirst)},
+		{"git push -f https://user:s3cret@host/r.git main", "", 3, first, pushRows(false, "<remote>", seenBefore, fetchFirst)},
+		{"git push -f git@github.com:octo/demo.git main", "", 3, first, pushRows(false, "git@github.com:octo/demo.git", seenBefore, fetchFirst)},
 
-		{"git push --force-with-lease origin main", "", 3, first, pushRows(false, "origin", lease)},
-		{"git push --force-with-lease --force-if-includes", "2h", 3, first, pushRows(true, "<remote>", lease)},
+		{"git push --force-with-lease origin main", "", 3, first, pushRows(false, "origin", mayShowIt, lease)},
+		{"git push --force-with-lease --force-if-includes", "2h", 3, first, pushRows(true, "<remote>", mayShowIt, lease)},
 		// With both, --force counts, so the fetch before it helps.
 		{"git push --force-with-lease --force origin main", "", 3, first, forced},
 	} {

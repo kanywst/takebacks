@@ -1157,6 +1157,12 @@ The last two were read on 2026-12-27.
 >
 > Note that --force applies to all the refs that are pushed
 >
+> `<src> without a :<dst> means to update the same ref as the <src>, unless the remote.<repository>.push configuration specifies a different <dst>.`
+>
+> `deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set.`
+>
+> Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined.
+>
 > interacts very badly with anything that implicitly runs git fetch on the remote to be pushed to in the background
 
 The last one is about `--force-with-lease` without a value.
@@ -1164,6 +1170,8 @@ The last one is about `--force-with-lease` without a value.
 <https://git-scm.com/docs/git-config>
 
 > By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.
+>
+> If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected.
 
 <https://git-scm.com/docs/git-reflog>
 
@@ -1184,6 +1192,8 @@ The last one is about `--force-with-lease` without a value.
 <https://docs.github.com/en/pull-requests/how-tos/commit-changes/troubleshooting-commits>
 
 > ask a collaborator who still has the commit in a local clone to push it to a new branch.
+>
+> If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository.
 
 Read on 2026-12-28.
 

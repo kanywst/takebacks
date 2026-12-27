@@ -1,0 +1,128 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-exact-answers",
+  "upstream_ids": [
+    "NFR1.5",
+    "NFR1.6",
+    "NFR1.7",
+    "NFR4.3",
+    "NFR5.4",
+    "NFR5.6",
+    "NFR5.5",
+    "NFR2.9",
+    "NFR2.7",
+    "NFR2.1",
+    "NFR3.5",
+    "NFR2.2",
+    "NFR4.18",
+    "NFR1.8",
+    "NFR9.11",
+    "NFR1.4",
+    "NFR6.6",
+    "NFR6.7",
+    "NFR7.4",
+    "NFR9.12"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR1.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: jobs tests and random-input"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md: jobs tests and random-input"
+    },
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: jobs tests and random-input"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job touches-nothing"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job touches-nothing"
+    },
+    {
+      "id": "NFR4.18",
+      "status": "OK",
+      "target": "cicd-pipeline.md: hand check of the schema on the developer's computer"
+    },
+    {
+      "id": "NFR1.8",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR9.11",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job timing"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    },
+    {
+      "id": "NFR9.12",
+      "status": "OK",
+      "target": "cicd-pipeline.md: job tests on Linux and macOS"
+    }
+  ]
+}

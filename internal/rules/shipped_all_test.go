@@ -35,7 +35,7 @@ var readers = []struct {
 	{"aws dynamodb list-backups --backup-type SYSTEM", []string{""}},
 	{"aws rds describe-db-instances --db-instance-identifier", []string{""}},
 	{"aws rds describe-db-instance-automated-backups", []string{""}},
-	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual"}},
+	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual", "--snapshot-type awsbackup"}},
 	{"aws ec2 list-volumes-in-recycle-bin", []string{""}},
 	{"aws organizations describe-account --account-id", []string{""}},
 }

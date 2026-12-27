@@ -1,0 +1,17 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-exact-answers",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.5, NFR1.6, NFR1.7, NFR1.8" },
+    { "id": "NFR2", "status": "OK", "target": "NFR2.7, NFR2.8, NFR2.9" },
+    { "id": "NFR3", "status": "OK", "target": "NFR3.5" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.18, NFR4.19, NFR4.20" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.4, NFR5.5, NFR5.6" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.6, NFR6.7" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.4" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.4" },
+    { "id": "NFR9", "status": "OK", "target": "NFR9.10, NFR9.11, NFR9.12, NFR9.13" },
+    { "id": "NFR10", "status": "N/A", "target": "no new workflow in this unit, and NFR10.1 to NFR10.3 of u1-first-answers hold for the one it extends" }
+  ]
+}

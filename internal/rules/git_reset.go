@@ -107,7 +107,7 @@ func gitReset() Rule {
 					{
 						Text: "does this print nothing? it does not show ignored files, or files marked with assume-unchanged", Moment: BeforeRun,
 						// Settings can hide untracked files and submodules from the short form.
-						Command: readingGit("git status --short --untracked-files=all --ignore-submodules=none",
+						Command: readingWith("git status --short --untracked-files=all --ignore-submodules=none",
 							onDecember27(status, "git status [<options>]"),
 							onDecember27(status, "Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).")),
 					},

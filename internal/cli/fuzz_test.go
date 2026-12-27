@@ -19,6 +19,10 @@ var shippedCommands = []string{
 	"gh repo delete octo/demo --yes",
 	"git -C ../site reset --hard HEAD~3", "git branch -D topic", "git clean -fdx", "git stash drop stash@{1}", "git stash clear",
 	"npm unpublish @octo/demo@1.0.0", "rm -rf build",
+	"kubectl delete namespace web", "kubectl delete namespaces web --wait", "kubectl delete ns web db --context prod",
+	"kubectl -n prod delete pvc data", "kubectl delete persistentvolumeclaim data", "kubectl delete persistentvolumeclaims data logs",
+	"helm uninstall web --keep-history -n prod",
+	"terraform state rm -lock=true aws_instance.web", "terraform destroy -auto-approve",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,
@@ -32,6 +36,9 @@ func watch() (stop func() bool) {
 var placeholders = []string{
 	"<bucket>", "<key>", "<repository>", "<region>", "<profile>", "<delete-marker-version>",
 	"<branch>", "<last-commit>", "<commit-from-the-reflog>",
+	"<release>", "<revision>", "<backup-file>", "<namespace>", "<context>", "<cluster>", "<kubeconfig>", "<server>", "<user>",
+	"<as>", "<as-group>", "<as-uid>", "<kube-context>", "<kube-apiserver>", "<kube-as-user>", "<kube-as-group>", "<kube-ca-file>",
+	"<kube-tls-server-name>",
 	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
 }
 
@@ -143,6 +150,15 @@ var openCommands = []struct {
 	{rules.Shipped, "git -C % stash drop % %"},
 	{rules.Shipped, "npm unpublish @%/% %"},
 	{rules.Shipped, "rm -rf % %"},
+	{rules.Shipped, "kubectl delete ns % --context % %"},
+	{rules.Shipped, "kubectl -n % delete pvc % --as=%"},
+	{rules.Shipped, "kubectl delete persistentvolumeclaim % --server % %"},
+	{rules.Shipped, "kubectl delete persistentvolumeclaims % % --kubeconfig=%"},
+	{rules.Shipped, "helm uninstall % %"},
+	{rules.Shipped, "helm uninstall --keep-history % % -n %"},
+	{rules.Shipped, "helm uninstall % --kube-context=% --keep-history --cascade %"},
+	{rules.Shipped, "terraform state rm % -var % %"},
+	{rules.Shipped, "terraform destroy -target % -lock=% %"},
 	{demo.First, "demo delete %/% --mode %"},
 	{demo.First, "demo delete setup/% -m% --site %"},
 	{demo.First, "demo delete every thing %"},
@@ -162,17 +178,18 @@ var openCommands = []struct {
 var ago = []string{"", "2h", "8d", "31d", "400d"}
 
 func FuzzNamesAndValues(f *testing.F) {
+	// A uint8 would be too small for every command at every moment.
 	for i := range len(openCommands) * len(ago) {
-		f.Add(uint8(i), "a", "7", "eu-west-1")
+		f.Add(uint16(i), "a", "7", "eu-west-1")
 	}
 	for i := range openCommands {
-		f.Add(uint8(i), `"$X"`, `"${Y:-7}"`, `"$Z"`)
-		f.Add(uint8(i), "$X", "pg*", "{a,b}")
-		f.Add(uint8(i), `"$@"`, "'a b;c>d'", "file:///x")
-		f.Add(uint8(i), "a\xffb", "\x1b[2J\u202e", "''")
-		f.Add(uint8(i), "~/x", `"a$X"`, "slow -x")
+		f.Add(uint16(i), `"$X"`, `"${Y:-7}"`, `"$Z"`)
+		f.Add(uint16(i), "$X", "pg*", "{a,b}")
+		f.Add(uint16(i), `"$@"`, "'a b;c>d'", "file:///x")
+		f.Add(uint16(i), "a\xffb", "\x1b[2J\u202e", "''")
+		f.Add(uint16(i), "~/x", `"a$X"`, "slow -x")
 	}
-	f.Fuzz(func(t *testing.T, number uint8, first, second, third string) {
+	f.Fuzz(func(t *testing.T, number uint16, first, second, third string) {
 		defer watch()()
 		open := openCommands[int(number)%len(openCommands)]
 		text := open.command

@@ -17,8 +17,17 @@ func Shipped() Catalogue {
 		gitReset(),
 		gitStashClear(),
 		gitStashDrop(),
+		helmUninstall(),
+		kubectlDeleteNamespace(),
+		namespaceNamed("namespaces"),
+		namespaceNamed("ns"),
+		kubectlDeletePvc(),
+		claimNamed("persistentvolumeclaim"),
+		claimNamed("persistentvolumeclaims"),
 		npmUnpublish(),
 		rm(),
+		terraformDestroy(),
+		terraformStateRm(),
 	)
 }
 

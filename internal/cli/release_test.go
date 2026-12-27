@@ -40,6 +40,18 @@ func (e expected) check(t *testing.T) {
 	}
 }
 
+// noAnswer checks that a command gets a DON'T KNOW with this reason and no row.
+func noAnswer(t *testing.T, command, reason string) {
+	t.Helper()
+	r := call(command).runBoth(t)
+	if got := beforeRows(r.stdout); r.code != 5 || got != "DON'T KNOW "+reason {
+		t.Errorf("%s: got %d %q\nwant %q", command, r.code, got, reason)
+	}
+	if rows := rowsOf(t, call(command, "--json").run(t).stdout); len(rows) > 0 {
+		t.Errorf("%s: it shows %q", command, rows)
+	}
+}
+
 // beforeRows gives the first line, which can go on in a second one.
 func beforeRows(output string) string {
 	first, _, _ := strings.Cut(output, "\n\n")

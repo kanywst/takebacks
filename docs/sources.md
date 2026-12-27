@@ -234,29 +234,169 @@ Read on 2026-12-27.
 
 > This deletes everything under the namespace!
 
+What happens to the volumes of its claims is in the entry for `kubectl delete pvc`.
+
+### The names of the kinds for kubectl delete
+
+<https://kubernetes.io/docs/reference/kubectl/>
+
+> Resource types are case-insensitive and you can specify the singular, plural, or abbreviated forms.
+>
+> namespaces ns v1 false Namespace
+>
+> persistentvolumeclaims pvc v1 true PersistentVolumeClaim
+
+The last two are rows of a table. Read on 2026-12-27.
+
 ### kubectl delete pvc
 
 <https://kubernetes.io/docs/concepts/storage/persistent-volumes/>
 
 > Volumes that were dynamically provisioned inherit the reclaim policy of their StorageClass, which defaults to Delete.
+>
+> For volume plugins that support the Delete reclaim policy, deletion removes both the PersistentVolume object from Kubernetes, as well as the associated storage asset in the external infrastructure.
+>
+> But it is not yet available for another claim because the previous claimant's data remains on the volume.
+>
+> If you want to reuse the same storage asset, create a new PersistentVolume with the same storage asset definition.
+>
+> However, if you want a PVC to bind to a specific PV, you need to pre-bind them.
+>
+> By specifying a PersistentVolume in a PersistentVolumeClaim, you declare a binding between that specific PV and PVC.
+>
+> Specify the relevant PersistentVolumeClaim in the claimRef field of the PV so that other PVCs can not bind to it.
+>
+> Manually clean up the data on the associated storage asset accordingly. Manually delete the associated storage asset.
+
+The last one is two steps of a list. They stand right before the sentence about reusing the storage asset, and they would delete the data.
+
+<https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/>
+
+> For dynamically provisioned PersistentVolumes, the default reclaim policy is "Delete".
+>
+> This means that a dynamically provisioned volume is automatically deleted when a user deletes the corresponding PersistentVolumeClaim.
+>
+> With the "Retain" policy, if a user deletes a PersistentVolumeClaim, the corresponding PersistentVolume will not be deleted.
+>
+> Instead, it is moved to the Released phase, where all of its data can be manually recovered.
+>
+> List the PersistentVolumes in your cluster: kubectl get pv
+>
+> In the preceding output, you can see that the volume bound to claim default/claim3 has reclaim policy Retain.
+
+The three about binding and the two steps were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### helm uninstall
 
 <https://helm.sh/docs/helm/helm_uninstall/>
 
 > It removes all of the resources associated with the last release of the chart as well as the release history, freeing it up for future use.
+>
+> remove all associated resources and mark the release as deleted, but retain the release history
+
+<https://helm.sh/docs/intro/using_helm/>
+
+> Note that because releases are now deleted by default, it is no longer possible to rollback an uninstalled resource.
+
+With `--keep-history`, the way back is there:
+
+<https://helm.sh/docs/intro/quickstart/>
+
+> If the flag --keep-history is provided, release history will be kept.
+>
+> Because Helm tracks your releases even after you've uninstalled them, you can audit a cluster's history, and even undelete a release (with helm rollback).
+
+<https://helm.sh/docs/helm/helm_rollback/>
+
+> `helm rollback <RELEASE> [REVISION] [flags]`
+>
+> This command rolls back a release to a previous revision.
+>
+> If this argument is omitted or set to 0, it will roll back to the previous release.
+>
+> To see revision numbers, run 'helm history RELEASE'.
+
+<https://helm.sh/docs/helm/helm_history/>
+
+> `helm history RELEASE_NAME [flags]`
+
+A new install with `--replace` goes on in the same history:
+
+<https://helm.sh/docs/helm/helm_install/>
+
+> reuse the given name, only if that name is a deleted release which remains in the history. This is unsafe in production
+
+What the chart did not bring, such as custom objects, does not come back:
+
+<https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/>
+
+> When you delete a CustomResourceDefinition, the server will uninstall the RESTful API endpoint and delete all custom objects stored in it.
+
+The last two and the sentence "This command rolls back a release to a previous revision." were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ### terraform destroy
 
 <https://developer.hashicorp.com/terraform/cli/commands/destroy>
 
 > The terraform destroy command deprovisions all objects managed by a Terraform configuration.
+>
+> You can use the -target option to destroy a particular resource and its dependencies.
+
+In a trial with terraform 1.17.3 on 2026-12-28, `-target` also destroyed the objects that depend on the chosen one, and left those that the chosen one depends on.
+
+The prompt of the command, as a tutorial shows it:
+
+<https://developer.hashicorp.com/terraform/tutorials/state/resource-targeting>
+
+> Terraform will destroy all your managed infrastructure, as shown above. There is no undo.
+
+The last two were read on 2026-12-28.
 
 ### terraform state rm
 
 <https://developer.hashicorp.com/terraform/cli/commands/state>
 
 > All terraform state subcommands that modify the state write backup files.
+>
+> Otherwise, backups are still written to disk and the CLI usage is the same as if it were local state.
+
+The second one is about remote state, and no rule quotes it. In a trial with terraform 1.17.3 and an `http` backend on 2026-12-28, `terraform state rm` wrote no backup file. A copy that `terraform state pull` had saved before could be pushed back with `-force`.
+
+<https://developer.hashicorp.com/terraform/cli/commands/state/rm>
+
+> This means that although the objects will still continue to exist in the remote system, a subsequent terraform plan will include an action to create a new object for each of the "forgotten" instances.
+
+<https://developer.hashicorp.com/terraform/cli/state/recover>
+
+> Write state data: Run the terraform state push command to write state files to the configured backend.
+
+The command itself raises the number "serial" of the state, so the undo needs `-force`:
+
+<https://developer.hashicorp.com/terraform/cli/commands/state/push>
+
+> `Usage: terraform state push [options] PATH`
+>
+> `-force - Disable the safety checks for differing lineage and higher remote serial.`
+>
+> A differing lineage suggests that the states are completely different and you may lose data.
+>
+> A higher serial suggests that data is in the destination state that isn't accounted for in the local state being pushed.
+>
+> Both of these safety checks can be disabled with the -force flag. This is not recommended.
+>
+> If you disable the safety checks and are pushing state, the destination state will be overwritten.
+
+<https://developer.hashicorp.com/terraform/cli/commands/state/pull>
+
+> `Usage: terraform state pull [options]`
+>
+> The terraform state pull downloads and outputs state information from a remote state or local state.
+
+<https://developer.hashicorp.com/terraform/cli/commands/import>
+
+> Import will find the existing resource from ID and import it into your Terraform state at the given ADDRESS.
+
+The sentences about a differing lineage and about what is not recommended were read on 2026-12-28, the others after the first on 2026-12-27.
 
 ## git, GitHub, npm, Docker, files
 
@@ -522,7 +662,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -555,4 +695,4 @@ Each command was found on the linked page on 2026-12-26. Those for `git reset --
 | `git branch -D` | `git branch <branch> <commit>` | [docs](https://git-scm.com/docs/git-branch) |
 | `git stash drop` | `git fsck --unreachable` | [docs](https://git-scm.com/docs/git-stash) |
 | `gh repo delete` | Settings > Deleted repositories | [docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository) |
-| `terraform state rm` | `terraform state push <backup>` | [docs](https://developer.hashicorp.com/terraform/cli/commands/state/push) |
+| `terraform state rm` | `terraform state push -force <backup>` | [docs](https://developer.hashicorp.com/terraform/cli/commands/state/push) |

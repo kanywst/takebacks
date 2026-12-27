@@ -105,9 +105,9 @@ In each Red step the tests are written first and run, and the output of the fail
 ### Environment and Documentation
 
 - [x] **Step 30. The workflow.** The four new names in `checks.yml`. The test of U1 that compares names fails first. Stories: US4.2.
-- [ ] **Step 31. The schema with another program.** Every JSON of the tests and the nine objects that must not fit are checked once with Python's `jsonschema` 4.26.0, as T11 in `tech-stack-decisions.md` says. It is fetched for this one run and never becomes a part of the project. Result and version go into `code-summary.md`. Stories: US4.2.
-- [ ] **Step 32. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs for all four targets. Then one real run of `quotecheck`, which looks up the new quote as well. A target that is missed is reported and never lowered. Stories: all of this unit.
-- [ ] **Step 33. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it, with the four of U2. Stories: all of this unit.
+- [x] **Step 31. The schema with another program.** Every JSON of the tests and the nine objects that must not fit are checked once with Python's `jsonschema` 4.26.0, as T11 in `tech-stack-decisions.md` says. It is fetched for this one run and never becomes a part of the project. Result and version go into `code-summary.md`. Stories: US4.2.
+- [x] **Step 32. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs for all four targets. Then one real run of `quotecheck`, which looks up the new quote as well. A target that is missed is reported and never lowered. Stories: all of this unit.
+- [x] **Step 33. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it, with the four of U2. Stories: all of this unit.
 
 ## Story Coverage
 

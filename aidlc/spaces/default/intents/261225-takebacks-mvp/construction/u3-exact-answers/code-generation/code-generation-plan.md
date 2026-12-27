@@ -98,13 +98,13 @@ In each Red step the tests are written first and run, and the output of the fail
 
 - [x] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
 - [x] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
-- [ ] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
-- [ ] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.
-- [ ] **Step 29. Time.** `TestSpeedOfManyThings`, `TestSpeedOfLongRows`, `TestTimeGrowsWithThings`, and `TestSpeedOfAnswers` with `--json`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US2.3, US4.2.
+- [x] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
+- [x] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.
+- [x] **Step 29. Time.** `TestSpeedOfManyThings`, `TestSpeedOfLongRows`, `TestTimeGrowsWithThings`, and `TestSpeedOfAnswers` with `--json`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US2.3, US4.2.
 
 ### Environment and Documentation
 
-- [ ] **Step 30. The workflow.** The four new names in `checks.yml`. The test of U1 that compares names fails first. Stories: US4.2.
+- [x] **Step 30. The workflow.** The four new names in `checks.yml`. The test of U1 that compares names fails first. Stories: US4.2.
 - [ ] **Step 31. The schema with another program.** Every JSON of the tests and the nine objects that must not fit are checked once with Python's `jsonschema` 4.26.0, as T11 in `tech-stack-decisions.md` says. It is fetched for this one run and never becomes a part of the project. Result and version go into `code-summary.md`. Stories: US4.2.
 - [ ] **Step 32. All checks here.** All tests, coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, and the builds of both programs for all four targets. Then one real run of `quotecheck`, which looks up the new quote as well. A target that is missed is reported and never lowered. Stories: all of this unit.
 - [ ] **Step 33. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it, with the four of U2. Stories: all of this unit.

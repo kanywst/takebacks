@@ -30,6 +30,7 @@ var readmeParts = []struct{ what, text string }{
 	{"the download", "\ncurl --fail --location --remote-name-all \"$address/$file\" \"$address/checksums.txt\"\n"},
 	{"the look at the checksum", "| shasum --algorithm 256 --check"},
 	{"the other way to install", "\ngo install github.com/kanywst/takebacks/cmd/takebacks@latest\n"},
+	{"the list of the commands", "\ntakebacks --list\n"},
 	{"the exit code of YES", "\n| `YES` | 0 | "},
 	{"the exit code of UNTIL", "\n| `UNTIL` | 0 | "},
 	{"the exit code of IF", "\n| `IF` | 3 | "},

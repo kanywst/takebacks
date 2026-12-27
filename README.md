@@ -73,9 +73,12 @@ Put the command in single quotes, so that your shell does not change it first.
 ```bash
 takebacks 'COMMAND'
 takebacks 'COMMAND' --ran 2h
+takebacks --list
 ```
 
 `--ran` says when the command ran: how long ago, such as `30m`, `2h` or `8d`, or a time, such as `2026-12-26T03:10`. With it, you see the end as a date and how much time is left. Leave it out when the command has not run yet.
+
+`--list` prints the commands that takebacks has a rule for, one on each line. A rule can cover only some options of its command.
 
 ## The five answers
 

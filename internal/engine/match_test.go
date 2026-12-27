@@ -158,7 +158,6 @@ func TestThings(t *testing.T) {
 	const kms = "aws kms schedule-key-deletion --key-id "
 	checkRefusals(t, askShipped, []badCall{
 		{"gh repo archive octo/demo now", "unexpected-word", "now", "gh repo archive octo/demo"},
-		{"sudo docker volume rm -f -- pgdata", "unexpected-word", "--", "sudo docker volume rm -f"},
 		{"aws sqs purge-queue orders", "unexpected-word", "orders", "aws sqs purge-queue"},
 		{"aws s3 rm s3://my-bucket", "value-not-accepted", "s3://my-bucket", ""},
 		{"aws s3 rm s3://my-bucket/", "value-not-accepted", "s3://my-bucket/", ""},
@@ -175,6 +174,16 @@ func TestThings(t *testing.T) {
 	checkRefusals(t, askDemo, []badCall{
 		{"demo delete a/b c/d", "not-yet", "c/d", ""},
 		{"demo delete -- --force/a", "not-yet", "--force/a", ""},
+	})
+}
+
+func TestTheEndOfTheOptions(t *testing.T) {
+	got := onlyResult(t, askShipped("sudo docker volume rm -f -- pgdata", nil))
+	if got.Verdict != No || got.Reason != "not-mentioned" || !slices.Equal(got.Things, []string{"pgdata"}) {
+		t.Errorf("got %+v", got)
+	}
+	checkRefusals(t, askShipped, []badCall{
+		{"aws s3 rm -- s3://b/a", "unexpected-word", "--", "aws s3 rm"},
 	})
 }
 

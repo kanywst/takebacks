@@ -81,7 +81,7 @@ func deleteOne() rules.Rule {
 		{Text: "say when it ran", ShownWhen: rules.WhenRanMissing},
 	}
 	return rules.Rule{
-		CommandName: "demo delete", VendorTool: "demo", ActsOnline: rules.No,
+		CommandName: "demo delete", VendorTool: "demo", VendorName: "Demo", ActsOnline: rules.No,
 		Options: []rules.Option{
 			harmless("--force", "-f"),
 			harmless("--quiet", "-q"),
@@ -112,7 +112,8 @@ func deleteOne() rules.Rule {
 				CaseName: "final", AppliesWhen: []rules.Test{{Kind: rules.OptionPresent, Option: "--final"}},
 				WayBack: rules.Documented,
 				Claims: []rules.Claim{{
-					Kind: rules.Loss, Wording: "the thing <name>", WordingWithoutName: "the thing",
+					Kind: rules.Loss, Wording: "the thing <name>",
+					WordingForSeveral: "the things <names>", WordingWithoutName: "the thing",
 					SourceHeading: "it is final", AppliesWhen: rules.Always, Evidence: []rules.Evidence{quoted("it is gone")},
 				}},
 			},
@@ -146,7 +147,7 @@ func harmless(spellings ...string) rules.Option {
 
 func deleteAll() rules.Rule {
 	return rules.Rule{
-		CommandName: "demo delete every thing", VendorTool: "demo", ActsOnline: rules.No,
+		CommandName: "demo delete every thing", VendorTool: "demo", VendorName: "Demo", ActsOnline: rules.No,
 		Things:             rules.ThingSource{Kind: "thing", TakenFrom: rules.Nowhere},
 		SupportsDoubleDash: rules.No, JoinsShortOptions: rules.No, WorseOption: rules.None,
 		Outcomes: []rules.Outcome{{

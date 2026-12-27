@@ -38,6 +38,30 @@ func (a Allowed) Length(value string) (time.Duration, bool) {
 	return time.Duration(number) * a.Unit, ok && a.Unit > 0
 }
 
+// ShortestAndLongest gives both ends of the range, or false when it is no range
+// of lengths.
+func (a Allowed) ShortestAndLongest() (shortest, longest time.Duration, ok bool) {
+	return time.Duration(a.Min) * a.Unit, time.Duration(a.Max) * a.Unit, a.Unit > 0
+}
+
+// StandsBefore says whether the option may stand directly after the tool.
+func (o Option) StandsBefore() bool {
+	return o.Position == BeforeSubcommand || o.Position == Anywhere
+}
+
+// StandsAfter says whether the option may stand after the command name.
+func (o Option) StandsAfter() bool {
+	return o.Position == AfterCommand || o.Position == Anywhere
+}
+
+// Placeholder gives what a command shows when the value cannot be copied.
+func (o Option) Placeholder() string {
+	if o.ValueName != "" {
+		return "<" + o.ValueName + ">"
+	}
+	return "<" + strings.TrimLeft(o.Name, "-") + ">"
+}
+
 // wholeNumber reads a number that has only digits and no leading zero.
 func wholeNumber(text string) (int, bool) {
 	if text == "" || len(text) > 1 && text[0] == '0' || strings.Trim(text, "0123456789") != "" {

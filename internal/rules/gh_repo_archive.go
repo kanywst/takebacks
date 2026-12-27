@@ -21,6 +21,7 @@ func ghRepoArchive() Rule {
 	return Rule{
 		CommandName: "gh repo archive",
 		VendorTool:  "gh",
+		VendorName:  "GitHub",
 		ActsOnline:  Yes,
 		Options:     []Option{harmlessSwitch("--yes", "-y")},
 		Things: ThingSource{

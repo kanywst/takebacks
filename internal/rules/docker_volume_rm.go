@@ -6,12 +6,13 @@ func dockerVolumeRm() Rule {
 	return Rule{
 		CommandName: "docker volume rm",
 		VendorTool:  "docker",
+		VendorName:  "Docker",
 		ActsOnline:  No,
 		Options:     []Option{harmlessSwitch("--force", "-f")},
 		Things: ThingSource{
 			Kind: "volume", TakenFrom: Words, Min: 1, Max: 0, Patterns: []string{"<volume>"},
 		},
-		SupportsDoubleDash: No,
+		SupportsDoubleDash: Yes, // tried on 2026-12-27 with a throwaway volume
 		JoinsShortOptions:  No,
 		WorseOption:        None,
 		Outcomes: []Outcome{{

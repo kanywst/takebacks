@@ -50,6 +50,9 @@ func decide(q Question, m matched) ThingResult {
 		return m.notCovered()
 	}
 	outcome := m.rule.Outcomes[i]
+	if p := outcome.Period; p != nil && (p.MayStartLater || p.Shortest != 0) {
+		return m.notCovered() // the limit cannot say yet that it is only the shortest one
+	}
 	result := ThingResult{Things: m.things}
 	switch outcome.WayBack {
 	case rules.Full:

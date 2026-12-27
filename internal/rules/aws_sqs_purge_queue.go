@@ -8,6 +8,7 @@ func awsSQSPurgeQueue() Rule {
 	return Rule{
 		CommandName: "aws sqs purge-queue",
 		VendorTool:  "aws",
+		VendorName:  "AWS",
 		ActsOnline:  Yes,
 		Options: awsOptions(Option{
 			Name: "--queue-url", Spellings: []string{"--queue-url"}, Position: AfterCommand,

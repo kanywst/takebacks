@@ -29,6 +29,7 @@ const (
 	None
 	Exists
 	NotKnown
+	ShorterPeriod // the option that sets the period is the only one
 )
 
 // TakenFrom says where the names of the things stand.
@@ -49,6 +50,8 @@ type Position int
 const (
 	positionNotSet Position = iota
 	AfterCommand
+	BeforeSubcommand // directly after the tool
+	Anywhere         // directly after the tool, or after the whole command name
 )
 
 // Effect says what an option does to the answer.
@@ -135,6 +138,8 @@ const (
 	WhenRanMissing
 	NoteUntilOver
 	NoteWhenOver
+	BeforeUsualEnd // only with --ran, as the next one
+	AfterUsualEnd
 )
 
 // FilledFrom says where the text for a Placeholder comes from.
@@ -166,6 +171,7 @@ const WholeThing = "*"
 type Rule struct {
 	CommandName        string // "aws s3 rm"
 	VendorTool         string // "aws", the first word of CommandName
+	VendorName         string // "AWS", as a person writes it
 	ActsOnline         YesNo
 	Options            []Option
 	Things             ThingSource
@@ -197,6 +203,9 @@ type Option struct {
 	Effect       Effect
 	SelectsPlace YesNo
 	CarriedOver  YesNo // needed when SelectsPlace is Yes
+	// ValueName is the placeholder for a value that cannot be copied, without its
+	// signs. When it is empty, the name without its dashes is taken.
+	ValueName string
 }
 
 // Allowed holds the values that the vendor accepts: words, or whole numbers from
@@ -214,6 +223,7 @@ type Outcome struct {
 	WayBack     WayBack
 	Claims      []Claim
 	Period      *Period
+	UsualPeriod time.Duration // never a limit, only for notes
 	UndoSteps   []UndoStep
 	Checks      []Check
 	Notes       []Note
@@ -242,10 +252,14 @@ type Claim struct {
 	Evidence           []Evidence
 }
 
-// Period is how long an undo is possible. Exactly one of the two is set.
+// Period is how long an undo is possible. Exactly one of Fixed, OptionName and
+// Shortest is set.
 type Period struct {
-	Fixed      time.Duration
-	OptionName string
+	Fixed         time.Duration
+	OptionName    string
+	Shortest      time.Duration
+	Longest       time.Duration // only with Shortest. Zero: none is documented
+	MayStartLater bool          // it can start after the command ran
 }
 
 // UndoStep is a command, or a step by hand, which needs the other three fields.
@@ -258,7 +272,7 @@ type UndoStep struct {
 
 // Check is a question whose answer settles a condition.
 type Check struct {
-	Text           string
+	Text           string           // empty when there is no command
 	Command        *CommandTemplate // nil: nothing can show it
 	Moment         Moment
 	ShowsOnlyToday bool

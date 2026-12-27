@@ -13,9 +13,11 @@ import (
 func (c Catalogue) Problems() []error {
 	var problems []error
 	seen := map[string]bool{}
+	options := map[string]Option{} // by the tool and the spelling
 	for _, rule := range c.rules {
 		check := checker{rule: rule}
 		check.wholeRule()
+		check.agreesWith(options)
 		if seen[rule.CommandName] {
 			check.report("the command name is used twice")
 		}
@@ -50,14 +52,33 @@ func (c *checker) wholeRule() {
 	words := strings.Fields(r.CommandName)
 	c.require(len(words) > 0 && strings.Join(words, " ") == r.CommandName, "the command name has to be words with one space between them")
 	c.require(len(words) > 0 && r.VendorTool == words[0], "the vendor tool has to be the first word of the command name")
+	c.require(r.VendorName != "", "the vendor name is missing")
 	c.require(r.ActsOnline != yesNoNotSet, "whether it acts online is not set")
 	c.require(r.SupportsDoubleDash != yesNoNotSet, "whether it supports the double dash is not set")
 	c.require(r.JoinsShortOptions != yesNoNotSet, "whether it joins short options is not set")
 	c.require(r.WorseOption != worseOptionNotSet, "whether there is a worse option is not set")
+	setsPeriod := slices.ContainsFunc(r.Options, func(o Option) bool { return o.Effect == SetsPeriod })
+	c.require(r.WorseOption != ShorterPeriod || setsPeriod, "a shorter period is the worst option, but no option sets one")
 	c.require(len(r.Outcomes) > 0, "it has no outcome")
+	c.require(r.MostCases() <= mostCases, "it has %d cases, and %d is the most", r.MostCases(), mostCases)
 	c.options()
 	c.things()
 	c.outcomes()
+}
+
+// agreesWith compares the options with those of the rules before, and adds them.
+// An option before the subcommand is read before anybody knows which rule it is.
+func (c *checker) agreesWith(known map[string]Option) {
+	c.place = ""
+	for _, o := range c.rule.Options {
+		for _, spelling := range o.Spellings {
+			key := c.rule.VendorTool + " " + spelling
+			other, twice := known[key]
+			c.require(!twice || other.Position == o.Position && other.TakesValue == o.TakesValue,
+				"the rules of %s do not agree on the option %s", c.rule.VendorTool, spelling)
+			known[key] = o
+		}
+	}
 }
 
 func (c *checker) things() {
@@ -115,7 +136,11 @@ func (c *checker) values(o Option) {
 	c.require(o.TakesValue == Yes || len(a.Words) == 0 && !hasRange, "it has allowed values, but takes none")
 	c.require(len(a.Words) == 0 || !hasRange, "the allowed values are words and a range")
 	c.require(!hasRange || 0 <= a.Min && a.Min <= a.Max && a.Unit >= 0, "the range of allowed values is wrong")
+	c.require(o.Effect != SetsPeriod || a.Min > 0, "the shortest period it can set has to be above zero")
 	if o.DefaultValue != "" {
 		c.require(o.TakesValue == Yes && a.Accepts(o.DefaultValue), "the default %q is not a value it accepts", o.DefaultValue)
 	}
+	needsName := o.CarriedOver == Yes && !strings.HasPrefix(o.Name, "--")
+	c.require(!needsName || o.ValueName != "", "it is carried over, so it needs a value name")
+	c.require(o.ValueName == "" || isPlaceholderName(o.ValueName), "the value name %q cannot be a placeholder", o.ValueName)
 }

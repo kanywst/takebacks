@@ -69,6 +69,7 @@ func TestShippedQuotes(t *testing.T) {
 			{"the period", "If you do not include a value, it defaults to 30.", awsKMS + "API_ScheduleKeyDeletion.html"},
 			{"the key has to be enabled again", "When this operation succeeds, the key state of the KMS key is Disabled.", awsKMS + "API_CancelKeyDeletion.html"},
 			{"the key has to be enabled again", "To enable the KMS key, use EnableKey.", awsKMS + "API_CancelKeyDeletion.html"},
+			{"the period may start later", "If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted.", awsKMS + "API_ScheduleKeyDeletion.html"},
 			{"what is lost when the time is over", "After the waiting period ends, AWS KMS deletes the KMS key.", awsKMS + "API_ScheduleKeyDeletion.html"},
 			{"what is lost when the time is over", "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable.", awsKMS + "API_ScheduleKeyDeletion.html"},
 			{"what is lost when the time is over", "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material.", awsKMS + "API_ScheduleKeyDeletion.html"},

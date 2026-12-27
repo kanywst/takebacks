@@ -17,6 +17,9 @@ func (c *checker) readingCommand(o Outcome, t *CommandTemplate) {
 
 func (c *checker) command(o Outcome, t CommandTemplate) {
 	c.require(t.Text != "", "a command has no text")
+	carriesOver := slices.ContainsFunc(c.rule.Options, func(x Option) bool { return x.CarriedOver == Yes })
+	c.require(!carriesOver || strings.HasPrefix(t.Text, c.rule.VendorTool+" "),
+		"the command %q has to start with the same tool, because an option is carried over to it", t.Text)
 	c.require(t.IsReadOnly != yesNoNotSet, "whether the command %q only reads is not set", t.Text)
 	c.evidence(t.CommandEvidence)
 	if t.OutputEvidence != nil {

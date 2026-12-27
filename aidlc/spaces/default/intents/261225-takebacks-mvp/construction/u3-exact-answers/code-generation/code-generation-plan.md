@@ -59,8 +59,8 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Data Model: the Rule Form
 
-- [ ] **Step 3. Red.** One broken rule for each new constraint in `entities.md`, BR15.2, BR15.3 and BR18.1. The list of cases, and a rule with 101 cases that has to be refused (NFR1.8). The five shipped rules with their new fields and the new quote (BR15.10, BR18.4). Stories: US2.2, US3.2, US3.3.
-- [ ] **Step 4. Green.** The new fields `VendorName`, `ValueName`, `UsualPeriod`, `Shortest`, `Longest` and `MayStartLater`, and the new choices `shorter-period`, `before-usual-end` and `after-usual-end` of `entities.md`. Their checks, the list of cases, the changes to the shipped rules. Stories: US2.2, US3.2, US3.3.
+- [x] **Step 3. Red.** One broken rule for each new constraint in `entities.md`, BR15.2, BR15.3 and BR18.1. The list of cases, and a rule with 101 cases that has to be refused (NFR1.8). The five shipped rules with their new fields and the new quote (BR15.10, BR18.4). Stories: US2.2, US3.2, US3.3.
+- [x] **Step 4. Green.** The new fields `VendorName`, `ValueName`, `UsualPeriod`, `Shortest`, `Longest` and `MayStartLater`, and the new choices `shorter-period`, `before-usual-end` and `after-usual-end` of `entities.md`. Their checks, the list of cases, the changes to the shipped rules. Stories: US2.2, US3.2, US3.3.
 - [ ] **Step 5. The test rules.** `demo.Second` with the seven rules, each complete. Stories: US2.2, US2.3, US3.2, US3.3, US3.4.
 - [ ] **Step 6. Refactor** while the tests stay green.
 

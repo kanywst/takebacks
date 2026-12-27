@@ -1,0 +1,93 @@
+{
+  "stage": "nfr-design",
+  "unit": "u5-release",
+  "upstream_ids": [
+    "NFR10.8",
+    "NFR10.9",
+    "NFR10.10",
+    "NFR10.11",
+    "NFR10.17",
+    "NFR6.10",
+    "NFR10.12",
+    "NFR10.13",
+    "NFR10.14",
+    "NFR5.13",
+    "NFR3.7",
+    "NFR10.15",
+    "NFR10.1",
+    "NFR10.16",
+    "NFR8.6",
+    "NFR8.7",
+    "NFR7.6"
+  ],
+  "coverage": [
+    {
+      "id": "NFR10.8",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.9",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.10",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.11",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.17",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR6.10",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.12",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.13",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.14",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR5.13",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.15",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.1",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR10.16",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR8.6",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR8.7",
+      "status": "GAP"
+    },
+    {
+      "id": "NFR7.6",
+      "status": "GAP"
+    }
+  ]
+}

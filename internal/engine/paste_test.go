@@ -19,11 +19,14 @@ type paster struct {
 	tools, folder string
 }
 
+// standIns are all tools that the rules have.
+var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "demo", "erase"}
+
 func newPaster(t *testing.T) paster {
 	t.Helper()
 	p := paster{tools: t.TempDir(), folder: t.TempDir()}
 	const standIn = "#!/bin/sh\nprintf '%s\\0' \"${0##*/}\" \"$@\"\n"
-	for _, tool := range []string{"aws", "gh", "docker", "demo"} {
+	for _, tool := range standIns {
 		if err := os.WriteFile(filepath.Join(p.tools, tool), []byte(standIn), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -90,13 +93,29 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 				"aws s3api get-bucket-lifecycle-configuration --bucket my-bucket" + placeOptions,
 			},
 		},
+		{
+			"git -C ../site reset --hard HEAD~3",
+			[]string{
+				"git -C ../site status --short --untracked-files=all --ignore-submodules=none",
+				"git -C ../site reflog", "git -C ../site branch rescue <commit-from-the-reflog>",
+				"git -C ../site config --get gc.reflogExpireUnreachable", "git -C ../site config --get gc.reflogExpire",
+			},
+		},
+		{
+			"git branch -D fix/a-b_c.1",
+			[]string{
+				"git show --no-patch <last-commit>", "git branch fix/a-b_c.1 <last-commit>", "git reflog", "git config --get gc.pruneExpire",
+			},
+		},
+		{"git -C ../site stash drop", []string{"git -C ../site fsck --unreachable"}},
+		{"gh repo delete octo/demo", []string{"gh repo view octo/demo --json isFork", "gh repo view octo/demo --json forkCount"}},
 	} {
 		commands := commandsOf(onlyResult(t, askShipped(test.command, nil)))
 		if !slices.Equal(commands, test.want) {
 			t.Errorf("%s: got\n%s", test.command, strings.Join(commands, "\n"))
 		}
 		for _, command := range commands {
-			filled := strings.ReplaceAll(command, "<delete-marker-version>", "PLACEHOLDER")
+			filled := regexp.MustCompile("<[a-z-]+>").ReplaceAllString(command, "PLACEHOLDER")
 			if got := p.paste(t, filled); !slices.Equal(got, strings.Fields(filled)) {
 				t.Errorf("%q arrived as %q", filled, got)
 			}
@@ -133,6 +152,13 @@ var placeholderCalls = []string{
 	"aws s3 rm 's3://x;reboot/INPUT-key' --region INPUT-region",
 	`aws s3 rm "s3://INPUT-bucket/$KEY"`,
 	`aws --profile "$P" s3 rm s3://INPUT-bucket/INPUT-key`,
+	`gh repo delete "$REPO"`,
+	`git -C "$DIR" reset --hard INPUT-commit`,
+	"git -C INPUT-folder reset --hard",
+	`git branch -D "INPUT-$NAME"`,
+	`git -C "$DIR" branch -D INPUT-branch 'INPUT;b'`,
+	`git -C "$DIR" stash drop INPUT-entry`,
+	`git -C "$DIR" stash clear`,
 	`demo -C "$DIR" delete week/INPUT-name --place INPUT-place`,
 	`demo drop "INPUT-$N"`,
 	"demo delete 'a;b/INPUT-name' --site INPUT-site",
@@ -263,22 +289,36 @@ func inSingleQuotes(text string) string {
 	return "'" + strings.ReplaceAll(text, "'", `'\''`) + "'"
 }
 
+// In hostilePlaces, NAME stands for every place that a name can come from. Its
+// answer is that of a plain name, with a placeholder where the text would be copied.
+var hostilePlaces = []struct{ command, copied, placeholder string }{
+	{"gh repo archive 'NAME'", "NAME", "<repository>"},
+	{"gh repo archive 'octo/NAME'", "octo/NAME", "<repository>"},
+	{"gh repo archive 'NAME/demo'", "NAME/demo", "<repository>"},
+	{kms + "--key-id 'NAME'", "NAME", "<key>"},
+	{kms + "--key-id='NAME'", "NAME", "<key>"},
+	{"aws s3 rm 's3://NAME/a'", "NAME", "<bucket>"},
+	{"aws s3 rm 's3://b/NAME'", "NAME", "<key>"},
+	{s3Object + " --region 'NAME'", "NAME", "<region>"},
+	{s3Object + " --profile='NAME'", "NAME", "<profile>"},
+	{"aws sqs purge-queue --queue-url 'https://NAME'", "NAME", ""},
+	{"docker volume rm 'NAME'", "NAME", ""},
+	{"gh repo delete 'octo/NAME'", "octo/NAME", "<repository>"},
+	{"git branch -D 'NAME'", "NAME", "<branch>"},
+	{"git branch -D 'fix/NAME'", "fix/NAME", "<branch>"},
+	{"git -C 'NAME' branch -D topic", "NAME", "<folder>"},
+	{"git -C 'NAME' reset --hard HEAD~3", "NAME", "<folder>"},
+	{"git reset --hard 'NAME'", "NAME", ""},
+	{"npm unpublish 'NAME'", "NAME", ""},
+	{"rm -rf 'NAME'", "NAME", ""},
+}
+
 func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
 	hostile := []string{
 		"x;>proof", "x$(>proof)", "x`>proof`", "x y", "x'y", `x"y`, "x\ny", "x\\", "x|y", "x&", "x>proof", "x<y", "x*", "x\x1b[2J", "x\u202ey", "x\xff", "x#", "~x", "x=y", "é",
 	}
-	const kms, plainName = "aws kms schedule-key-deletion --key-id", "zz-plain-zz"
-	// NAME stands for every place that a name can come from. Its answer is that of
-	// a plain name, with a placeholder where the text would be copied.
-	for _, place := range []struct{ command, copied, placeholder string }{
-		{"gh repo archive 'NAME'", "NAME", "<repository>"},
-		{"gh repo archive 'octo/NAME'", "octo/NAME", "<repository>"},
-		{"gh repo archive 'NAME/demo'", "NAME/demo", "<repository>"},
-		{kms + " 'NAME'", "NAME", "<key>"}, {kms + "='NAME'", "NAME", "<key>"},
-		{"aws s3 rm 's3://NAME/a'", "NAME", "<bucket>"}, {"aws s3 rm 's3://b/NAME'", "NAME", "<key>"},
-		{s3Object + " --region 'NAME'", "NAME", "<region>"}, {s3Object + " --profile='NAME'", "NAME", "<profile>"},
-		{"aws sqs purge-queue --queue-url 'https://NAME'", "NAME", ""}, {"docker volume rm 'NAME'", "NAME", ""},
-	} {
+	const plainName = "zz-plain-zz"
+	for _, place := range hostilePlaces {
 		sample := onlyResult(t, askShipped(strings.ReplaceAll(place.command, "NAME", plainName), nil))
 		var want []string
 		for _, command := range commandsOf(sample) {

@@ -15,6 +15,10 @@ var shippedCommands = []string{
 	"aws s3 rm s3://my-bucket/report.csv --region eu-west-1 --profile prod",
 	"aws sqs purge-queue --queue-url=https://sqs.example/orders",
 	"sudo docker volume rm -f pgdata",
+	"docker compose down --volumes --timeout 5",
+	"gh repo delete octo/demo --yes",
+	"git -C ../site reset --hard HEAD~3", "git branch -D topic", "git clean -fdx", "git stash drop stash@{1}", "git stash clear",
+	"npm unpublish @octo/demo@1.0.0", "rm -rf build",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,
@@ -27,6 +31,7 @@ func watch() (stop func() bool) {
 // Nothing else may stand in angle brackets.
 var placeholders = []string{
 	"<bucket>", "<key>", "<repository>", "<region>", "<profile>", "<delete-marker-version>",
+	"<branch>", "<last-commit>", "<commit-from-the-reflog>",
 	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
 }
 
@@ -53,13 +58,17 @@ func problemOfCommand(command string) string {
 	for _, name := range placeholders {
 		command = strings.ReplaceAll(command, name, "\x00")
 	}
-	if strings.Trim(strings.ReplaceAll(command, "\x00", ""), plain) != "" {
+	// These two are the only words with a sign that the rules have themselves.
+	withoutRules := strings.NewReplacer("\x00", "", " --untracked-files=all", "", " --ignore-submodules=none", "").Replace(command)
+	if strings.Trim(withoutRules, plain) != "" {
 		return "a command has more than plain names"
 	}
 	for _, piece := range strings.Split(command, "\x00")[1:] {
 		next, _, _ := strings.Cut(strings.TrimSpace(piece), " ")
 		// These come from the rules, after an option that stands before them.
-		isOfRule := strings.HasPrefix(next, "-") || slices.Contains([]string{"", "restore", "describe", "jobs"}, next)
+		isOfRule := strings.HasPrefix(next, "-") || slices.Contains([]string{
+			"", "restore", "describe", "jobs", "reflog", "branch", "status", "show", "fsck", "config",
+		}, next)
 		if !isOfRule {
 			return "a name follows a placeholder"
 		}
@@ -79,6 +88,10 @@ func TestCommandsThatMustNotBeShown(t *testing.T) {
 		"demo restore a;b":                          false,
 		"demo restore $X":                           false,
 		"demo restore a>b":                          false,
+		"demo restore a=b":                          false,
+		"demo restore a --as=slow":                  false,
+		"git status --short --untracked-files=all":  true,
+		"git status --short --untracked-files=no":   false,
 	} {
 		if got := problemOfCommand(command); (got == "") != isGood {
 			t.Errorf("%s: got %q", command, got)
@@ -121,6 +134,15 @@ var openCommands = []struct {
 	{rules.Shipped, "aws sqs purge-queue --queue-url % %"},
 	{rules.Shipped, "docker volume rm % % %"},
 	{rules.Shipped, "sudo docker volume rm -f -- % %"},
+	{rules.Shipped, "docker compose down --volumes --rmi % %"},
+	{rules.Shipped, "gh repo delete % %"},
+	{rules.Shipped, "git -C % branch -D % %"},
+	{rules.Shipped, "git -C % clean -f -e % %"},
+	{rules.Shipped, "git -C % reset --hard % %"},
+	{rules.Shipped, "git -C % stash clear %"},
+	{rules.Shipped, "git -C % stash drop % %"},
+	{rules.Shipped, "npm unpublish @%/% %"},
+	{rules.Shipped, "rm -rf % %"},
 	{demo.First, "demo delete %/% --mode %"},
 	{demo.First, "demo delete setup/% -m% --site %"},
 	{demo.First, "demo delete every thing %"},

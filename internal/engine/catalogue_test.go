@@ -36,7 +36,21 @@ func everyCatalogue() []called {
 			},
 			"aws sqs purge-queue": {"aws sqs purge-queue --queue-url https://sqs.example/orders --region=eu-west-1"},
 			"docker volume rm":    {"docker volume rm pgdata", "docker volume rm --force pgdata cache"},
-			"gh repo archive":     {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
+			"docker compose down": {
+				"docker compose down -v", "docker compose down web --volumes --rmi local -t 5", "docker compose down -v --rmi=all", "docker compose down --remove-orphans",
+			},
+			"gh repo archive": {"gh repo archive octo/demo", "gh repo archive --yes", "gh repo archive https://example.com/octo/demo -y"},
+			"gh repo delete":  {"gh repo delete octo/demo", "gh repo delete --yes", "gh repo delete https://github.com/octo/demo"},
+			"git branch": {
+				"git branch -D topic", "git branch -d -f topic fix/a", "git -C ../site branch --delete --force topic", "git branch -d topic",
+				"git branch topic main",
+			},
+			"git clean":       {"git clean -fdx", "git clean -f -e keep build", "git clean -nfd", "git -C ../site clean --dry-run"},
+			"git reset":       {"git reset --hard HEAD~3", "git reset HEAD~3 --hard -q", "git -C ../site --no-pager reset --hard", "git reset --quiet HEAD~3"},
+			"git stash clear": {"git stash clear", "git -C ../site stash clear"},
+			"git stash drop":  {"git stash drop", "git stash drop -q stash@{2}", "git -C ../site stash drop 1"},
+			"npm unpublish":   {"npm unpublish octo-demo@1.0.0", "npm unpublish @octo/demo --force", "npm unpublish", "npm unpublish --dry-run octo-demo"},
+			"rm":              {"rm -rf build", "rm -i a b", "rm build --recursive"},
 		}},
 		{"demo.First", demo.First(), map[string][]string{
 			"demo delete": {

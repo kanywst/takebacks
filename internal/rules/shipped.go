@@ -8,8 +8,17 @@ func Shipped() Catalogue {
 		awsKMSScheduleKeyDeletion(),
 		awsS3Rm(),
 		awsSQSPurgeQueue(),
+		dockerComposeDown(),
 		dockerVolumeRm(),
 		ghRepoArchive(),
+		ghRepoDelete(),
+		gitBranch(),
+		gitClean(),
+		gitReset(),
+		gitStashClear(),
+		gitStashDrop(),
+		npmUnpublish(),
+		rm(),
 	)
 }
 
@@ -17,6 +26,10 @@ func Shipped() Catalogue {
 // for letter, on 2026-12-27.
 func onDecember27(page, quote string) Evidence {
 	return Evidence{Quote: quote, Page: page, CheckedOn: december27()}
+}
+
+func onDecember28(page, quote string) Evidence {
+	return Evidence{Quote: quote, Page: page, CheckedOn: Date{Year: 2026, Month: time.December, Day: 28}}
 }
 
 func december27() Date {

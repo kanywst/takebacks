@@ -92,6 +92,31 @@ func openCalls() []openCall {
 		{"shipped", "gh repo archive", "gh repo archive VALUE", quoted, []realValue{
 			{"a name", "octo/demo", ""}, {"a name", "demo", ""}, {"a name", "https://x/octo/demo", ""}, {"a name", "''", ValueNotAccepted},
 		}},
+		{"shipped", "gh repo delete", "gh repo delete VALUE", []string{"$X", `"$@"`, "*", "{a,b}"}, []realValue{
+			{"a name", "octo/demo", ""}, {"a name", "github.com/octo/demo", ""}, {"no name", "", ""}, {"no name", "--yes", ""},
+			{"a name", "demo --accept-cascading-deletion-of-private-forks", ""}, {"a name", "a b", UnexpectedWord},
+		}},
+		{"shipped", "gh repo delete", "gh repo delete VALUE", quoted, []realValue{
+			{"a name", "octo/demo", ""}, {"a name", "https://x/octo/demo", ValueNotAccepted}, {"a name", "''", ValueNotAccepted},
+		}},
+		{"shipped", "git reset", `git reset --hard "origin/VALUE"`, []string{"$X", "${X:-main}"}, []realValue{{"a commit", "main", ""}, {"a commit", "a/b", ""}}},
+		{"shipped", "git branch", `git branch -D "fix/VALUE"`, []string{"$X", "${X:-a}"}, []realValue{{"a branch", "a", ""}, {"a branch", "a/b", ""}}},
+		{"shipped", "git branch", "git branch -D -- VALUE", single, []realValue{{"a branch", "a", ""}, {"a branch", "a b", ""}, {"a branch", "", Incomplete}}},
+		{"shipped", "git stash drop", "git stash drop VALUE", single, []realValue{
+			{"an entry", "1", ""}, {"an entry", "", ""}, {"an entry", "--quiet", ""}, {"an entry", "1 2", UnexpectedWord},
+		}},
+		{"shipped", "docker compose down", "docker compose down --volumes VALUE", single, []realValue{
+			{"services", "web", ""}, {"services", "web db", ""}, {"services", "", ""}, {"services", "--volumes", RepeatedOption},
+			{"services", "--remove-orphans", ""}, {"services", "--rmi local", ""}, {"services", "--timeout 5 web", ""},
+		}},
+		{"shipped", "docker compose down", "docker compose down -v --rmi VALUE", quoted, []realValue{
+			{"images", "all", ""}, {"images", "local", ""}, {"images", "none", ValueNotAccepted},
+		}},
+		{"shipped", "rm", "rm VALUE", single, []realValue{
+			{"paths", "a", ""}, {"paths", "a b", ""}, {"paths", "", Incomplete}, {"paths", "-rf a", ""}, {"paths", "-- -a", ""},
+			{"paths", "--recursive --dir --force a", ""}, {"paths", "-i -I --interactive --verbose a", ""},
+			{"paths", "--one-file-system --preserve-root --no-preserve-root a", ""}, {"paths", "-x a", ""},
+		}},
 
 		{"demo.First", "demo delete", "demo delete a/b --mode VALUE", quoted, []realValue{
 			{"slow", "slow", ""}, {"fast", "fast", ""}, {"no mode that is known", "other", ""},

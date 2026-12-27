@@ -109,7 +109,7 @@ func keyVaultCheckBefore(vault Placeholder) Check {
 
 func keyVaultHowLong() Note {
 	return Note{
-		Text:      `"softDeleteRetentionInDays" in the same output is the number of days. If "enablePurgeProtection" is true, nobody can purge it earlier`,
+		Text:      `the check before the run also shows "softDeleteRetentionInDays", which is the number of days. If "enablePurgeProtection" is true there, nobody can purge it earlier`,
 		ShownWhen: WhenRanMissing,
 	}
 }

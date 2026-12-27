@@ -76,7 +76,7 @@ const (
 	softDelete   = "IF soft-delete was on for the vault and nobody purges it, until at least "
 
 	integrated = "lost: services that were connected to the vault, such as role assignments and Event Grid subscriptions"
-	howLong    = `note: "softDeleteRetentionInDays" in the same output is the number of days. If "enablePurgeProtection" is true, nobody can purge it earlier`
+	howLong    = `note: the check before the run also shows "softDeleteRetentionInDays", which is the number of days. If "enablePurgeProtection" is true there, nobody can purge it earlier`
 )
 
 // vaultRows are those of az keyvault delete until its time may be over.

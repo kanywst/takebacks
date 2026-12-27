@@ -11,12 +11,36 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 > By default, AWS KMS applies a waiting period of 30 days, but you can specify a waiting period of 7-30 days.
 >
 > Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key.
+>
+> If you do not include a value, it defaults to 30.
+>
+> If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted.
+>
+> After the waiting period ends, AWS KMS deletes the KMS key.
+>
+> When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable.
+>
+> The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material.
+
+The last five were read on 2026-12-27.
 
 ### aws kms cancel-key-deletion (the undo)
 
 <https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html>
 
 > When this operation succeeds, the key state of the KMS key is Disabled.
+>
+> To enable the KMS key, use EnableKey.
+
+<https://docs.aws.amazon.com/cli/latest/reference/kms/cancel-key-deletion.html>
+
+> `cancel-key-deletion --key-id <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/kms/enable-key.html>
+
+> `enable-key --key-id <value>`
+
+Read on 2026-12-27.
 
 ### aws secretsmanager delete-secret
 
@@ -33,6 +57,54 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 > When versioning is enabled, a simple DELETE cannot permanently delete an object.
 >
 > You cannot recover permanently removed objects.
+
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html>
+
+> If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object.
+
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectsfromVersioningSuspendedBuckets.html>
+
+> you'll lose the content for the null version when a delete marker replaces it.
+
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html>
+
+> Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects.
+
+<https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLifecycleConfiguration.html>
+
+> The lifecycle configuration does not exist.
+
+The last four were read on 2026-12-27.
+
+### aws s3api delete-object (the undo) and the checks for aws s3 rm
+
+<https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html>
+
+> To undelete the object, you must delete this delete marker.
+
+<https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-object.html>
+
+> `delete-object --bucket <value> --key <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-versioning.html>
+
+> `get-bucket-versioning --bucket <value>`
+>
+> Returns the versioning state of a bucket.
+
+<https://docs.aws.amazon.com/cli/latest/reference/s3api/list-object-versions.html>
+
+> `list-object-versions --bucket <value>`
+>
+> Returns metadata about all versions of the objects in a bucket.
+
+<https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-lifecycle-configuration.html>
+
+> `get-bucket-lifecycle-configuration --bucket <value>`
+>
+> Returns the lifecycle configuration information set on the bucket.
+
+Read on 2026-12-27.
 
 ### aws s3 rb
 
@@ -188,23 +260,123 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 
 ## git, GitHub, npm, Docker, files
 
-### git reset --hard, git branch -D
+### git reset --hard
 
 <https://git-scm.com/docs/git-gc>
 
 > git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.
+
+<https://git-scm.com/docs/git-reset>
+
+> Running git reset --hard ORIG_HEAD will let you go back to where you were, but it will discard your local changes, which you do not want.
+>
+> `Overwrite all files and directories with the version from <commit>, and may overwrite untracked files.`
+>
+> using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject
+
+<https://git-scm.com/docs/git-config>
+
+> A boolean indicating if commands should enable the --recurse-submodules option by default.
+
+<https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified>
+
+> In this particular case, we still have the v3 version of our file in a commit in our Git DB, and we could get it back by looking at our reflog, but if we had not committed it, Git still would have overwritten the file and it would be unrecoverable.
+
+<https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery>
+
+> It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.
+
+The two quotes about submodules were read on 2026-12-28, the others after the first on 2026-12-27.
+
+### git branch -D
+
+The 30 days above do not hold here: the reflog of the branch goes away with the branch. How long the commits stay depends on when git cleans up.
+
+<https://git-scm.com/docs/git-gc>
+
+> Prune loose objects older than date (default is 2 weeks ago, overridable by the config variable gc.pruneExpire).
+>
+> When common porcelain operations that create objects are run, they will check whether the repository has grown substantially since the last maintenance, and if so run git gc automatically.
+
+<https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things>
+
+> Even commits that were on branches that were deleted or commits that were overwritten with an --amend commit can be recovered (see Data Recovery for data recovery).
+
+<https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery>
+
+> For example, you can start a branch named recover-branch at that commit (ab1afef):
+
+Read on 2026-12-27.
+
+### The undo and the checks for git reset --hard and git branch -D
+
+<https://git-scm.com/docs/git-reflog>
+
+> `git reflog [show] [<log-options>] [<ref>]`
+>
+> The "show" subcommand (which is also the default, in the absence of any subcommands) shows the log of the reference provided in the command-line (or HEAD, by default).
+
+<https://git-scm.com/docs/git-branch>
+
+> `[--recurse-submodules] <branch-name> [<start-point>]`
+
+<https://git-scm.com/docs/git-status>
+
+> `git status [<options>]`
+>
+> Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).
+
+<https://git-scm.com/docs/git-config>
+
+> `Replaced by git config get [--value=<pattern>] <name>.`
+>
+> Emits the value of the specified key.
+
+<https://git-scm.com/docs/git-show>
+
+> `git show [<options>]`
+>
+> For commits it shows the log message and textual diff.
+
+Read on 2026-12-27.
 
 ### git stash drop, git stash clear
 
 <https://git-scm.com/docs/git-stash>
 
 > If you mistakenly drop or clear stash entries, they cannot be recovered through the normal safety mechanisms.
+>
+> However, you can try the following incantation to get a list of stash entries that are still in your repository, but not reachable any more:
+>
+> `Unlike pop, <stash> may be any commit that looks like a commit created by stash push or stash create.`
+>
+> Remove a single stash entry from the list of stash entries.
+>
+> Remove all the stash entries.
+>
+> Note that those entries will then be subject to pruning, and may be impossible to recover (see EXAMPLES below for a possible strategy).
+
+<https://git-scm.com/docs/git-fsck>
+
+> `git fsck [--tags] [--root] [--unreachable]`
+>
+> Print out objects that exist but that aren’t reachable from any of the reference nodes.
+
+All after the first were read on 2026-12-27.
 
 ### git clean
 
 <https://git-scm.com/docs/git-clean>
 
 > Cleans the working tree by recursively removing files that are not under version control, starting from the current directory.
+>
+> Normally, only files unknown to Git are removed, but if the -x option is specified, ignored files are also removed.
+
+<https://git-scm.com/book/en/v2/Git-Tools-Stashing-and-Cleaning>
+
+> If you change your mind, there is often no retrieving the content of those files.
+
+The last two were read on 2026-12-27.
 
 ### git push --force
 
@@ -217,6 +389,36 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 <https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository>
 
 > A deleted repository can be restored within 90 days, unless the repository was part of a fork network that is not currently empty.
+>
+> If your repository was part of a fork network, it cannot be restored unless every other repository in the network is deleted or has been detached from the network.
+>
+> A fork network consists of a parent repository, the repository's forks, and forks of the repository's forks.
+>
+> Under "Repositories", click Deleted repositories.
+>
+> Next to the repository you want to restore, click Restore.
+>
+> Organization owners can restore deleted repositories that were owned by the organization.
+>
+> It can take up to an hour after a repository is deleted before that repository is available for restoration.
+>
+> Restoring a repository will not restore team permissions.
+
+<https://cli.github.com/manual/gh_repo_delete>
+
+> Deleting a private repository that is not itself a fork also deletes its forks, including forks you may not be able to see.
+>
+> With no argument, deletes the current repository.
+
+<https://cli.github.com/manual/gh_repo_view>
+
+> `gh repo view [<repository>] [flags]`
+>
+> isEmpty, isFork, isInOrganization
+>
+> forkCount, fundingLinks
+
+All after the first were read on 2026-12-27.
 
 ### gh repo archive
 
@@ -241,6 +443,16 @@ The usage line is `gh repo unarchive [<repository>] [flags]`. Read on 2026-12-27
 <https://docs.npmjs.com/policies/unpublish>
 
 > Once package@version has been used, you can never use it again.
+>
+> Once you have unpublished a package, you will not be able to undo the unpublish.
+>
+> If you entirely unpublish all versions of a package, you may not publish any new versions of that package until 24 hours have passed.
+
+<https://docs.npmjs.com/cli/v12/commands/npm-unpublish>
+
+> Even if you unpublish a package version, that specific name and version combination can never be reused.
+
+The last three were read on 2026-12-27.
 
 ### docker volume rm
 
@@ -253,6 +465,12 @@ The usage line is `gh repo unarchive [<repository>] [flags]`. Read on 2026-12-27
 <https://docs.docker.com/reference/cli/docker/compose/down/>
 
 > Remove named volumes declared in the "volumes" section of the Compose file and anonymous volumes attached to containers
+>
+> Stops containers and removes containers, networks, volumes, and images created by up.
+>
+> Networks and volumes defined as external are never removed.
+
+The last two were read on 2026-12-27.
 
 ### railway volume delete
 
@@ -265,10 +483,14 @@ The usage line is `gh repo unarchive [<repository>] [flags]`. Read on 2026-12-27
 <https://manpages.debian.org/bookworm/coreutils/rm.1.en.html>
 
 > Note that if you use rm to remove a file, it might be possible to recover some of its contents, given sufficient expertise and/or time.
+>
+> rm removes each specified file.
+
+The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26. None of them has been run against a real resource.
+Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -297,7 +519,8 @@ Each command was found on the linked page on 2026-12-26. None of them has been r
 | `az keyvault secret delete` | `az keyvault secret recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault/secret?view=azure-cli-latest) |
 | `kubectl delete pvc` | `kubectl get pv (RECLAIM POLICY)` | [docs](https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/) |
 | `helm uninstall --keep-history` | `helm rollback` | [docs](https://helm.sh/docs/helm/helm_uninstall/) |
-| `git reset --hard, git branch -D` | `git reflog` | [docs](https://git-scm.com/docs/git-reflog) |
+| `git reset --hard` | `git reflog`, then `git branch rescue <commit>` | [docs](https://git-scm.com/docs/git-reflog) |
+| `git branch -D` | `git branch <branch> <commit>` | [docs](https://git-scm.com/docs/git-branch) |
 | `git stash drop` | `git fsck --unreachable` | [docs](https://git-scm.com/docs/git-stash) |
 | `gh repo delete` | Settings > Deleted repositories | [docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository) |
 | `terraform state rm` | `terraform state push <backup>` | [docs](https://developer.hashicorp.com/terraform/cli/commands/state/push) |

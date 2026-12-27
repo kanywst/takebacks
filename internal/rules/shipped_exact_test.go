@@ -25,8 +25,17 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 		{"aws kms schedule-key-deletion", "AWS", ShorterPeriod, No},
 		{"aws s3 rm", "AWS", Exists, No},
 		{"aws sqs purge-queue", "AWS", None, No},
+		{"docker compose down", "Docker", None, No},
 		{"docker volume rm", "Docker", None, Yes},
 		{"gh repo archive", "GitHub", None, No},
+		{"gh repo delete", "GitHub", None, No},
+		{"git branch", "git", NotKnown, Yes},
+		{"git clean", "git", Exists, Yes},
+		{"git reset", "git", Exists, No},
+		{"git stash clear", "git", None, Yes},
+		{"git stash drop", "git", None, Yes},
+		{"npm unpublish", "npm", Exists, No},
+		{"rm", "rm", None, Yes},
 	} {
 		rule := shippedRule(t, test.command)
 		if rule.VendorName != test.vendorName || rule.WorseOption != test.worseOption || rule.SupportsDoubleDash != test.doubleDash {
@@ -35,21 +44,26 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 	}
 }
 
-func TestOnlyTheOptionsOfEveryAWSCommandStandAnywhere(t *testing.T) {
-	want := []string{"--color", "--debug", "--endpoint-url", "--no-cli-pager", "--output", "--profile", "--region"}
+func TestTheOptionsOfEachToolThatStandBeforeTheSubcommand(t *testing.T) {
+	type options struct{ onlyBefore, anywhere []string }
+	want := map[string]options{ // every other tool has none
+		"aws": {anywhere: []string{"--color", "--debug", "--endpoint-url", "--no-cli-pager", "--output", "--profile", "--region"}},
+		"git": {onlyBefore: []string{"--git-dir", "--no-advice", "--no-optional-locks", "--no-pager", "--paginate", "--work-tree", "-C"}},
+	}
 	for _, rule := range Shipped().All() {
-		var anywhere []string
+		var got options
 		for _, option := range rule.Options {
 			switch option.Position {
 			case Anywhere:
-				anywhere = append(anywhere, option.Name)
+				got.anywhere = append(got.anywhere, option.Name)
 			case BeforeSubcommand:
-				t.Errorf("%s: %s stands only before the subcommand", rule.CommandName, option.Name)
+				got.onlyBefore = append(got.onlyBefore, option.Name)
 			}
 		}
-		slices.Sort(anywhere)
-		if rule.VendorTool == "aws" && !slices.Equal(anywhere, want) || rule.VendorTool != "aws" && anywhere != nil {
-			t.Errorf("%s: got %q", rule.CommandName, anywhere)
+		slices.Sort(got.onlyBefore)
+		slices.Sort(got.anywhere)
+		if !reflect.DeepEqual(got, want[rule.VendorTool]) {
+			t.Errorf("%s: got %q", rule.CommandName, got)
 		}
 	}
 }

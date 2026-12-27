@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -20,14 +21,25 @@ const (
 
 var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
 
-func TestShippedHasExactlyTheFiveCommands(t *testing.T) {
-	want := []string{
+func TestShippedHasExactlyTheseCommands(t *testing.T) {
+	first := []string{
 		"aws kms schedule-key-deletion",
 		"aws s3 rm",
 		"aws sqs purge-queue",
+		"docker compose down",
 		"docker volume rm",
 		"gh repo archive",
+		"gh repo delete",
+		"git branch",
+		"git clean",
+		"git reset",
+		"git stash clear",
+		"git stash drop",
+		"npm unpublish",
+		"rm",
 	}
+	second := []string{} // other names of the ones above
+	want := slices.Sorted(slices.Values(slices.Concat(first, second)))
 	if got := names(Shipped().All()); !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -98,9 +110,14 @@ func TestShippedQuotes(t *testing.T) {
 			{"what the command does", "Remove one or more volumes", volumeRm},
 		},
 	}
+	maps.Copy(want, localQuotes)
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {
+			checkDate := checkDate
+			if quote[1] == submoduleSetting || quote[1] == submoduleReset {
+				checkDate.Day = 28
+			}
 			if !slices.ContainsFunc(got, func(use QuoteUse) bool {
 				return use.CommandName == command && strings.HasPrefix(use.Supports, quote[0]) &&
 					use.Evidence == Evidence{Quote: quote[1], Page: quote[2], CheckedOn: checkDate}
@@ -118,8 +135,14 @@ func TestShippedQuotes(t *testing.T) {
 
 func TestShippedPagesRead(t *testing.T) {
 	want := []PageUse{
+		{PageRead{Page: composeRm, ReadOn: checkDate}, "docker compose down"},
+		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker compose down"},
+		{PageRead{Page: "https://docs.docker.com/reference/compose-file/volumes/", ReadOn: checkDate}, "docker compose down"},
+		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker compose down"},
 		{PageRead{Page: volumeRm, ReadOn: checkDate}, "docker volume rm"},
 		{PageRead{Page: "https://docs.docker.com/engine/storage/volumes/", ReadOn: checkDate}, "docker volume rm"},
+		{PageRead{Page: gitDocs + "git-clean", ReadOn: checkDate}, "git clean"},
+		{PageRead{Page: gitBook + "Git-Tools-Stashing-and-Cleaning", ReadOn: checkDate}, "git clean"},
 	}
 	if got := Shipped().PagesRead(); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)

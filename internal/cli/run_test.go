@@ -150,8 +150,32 @@ func columns(line string) int {
 	return width
 }
 
+// shownTools are all tools that the rules have.
+var shownTools = []string{"aws", "gh", "docker", "git", "npm", "rm", "demo"}
+
+var startOfCommandOrLink = regexp.MustCompile(`^((` + strings.Join(shownTools, "|") + `) |https://)`)
+
+// labels stand before the rows of an answer, in the first ten columns.
+var labels = []string{"", "check", "undo", "lost", "note", "tried", "source"}
+
+// isCommandOrLink looks only at rows, because the first line of an answer may
+// quote the input and go on in the next line.
 func isCommandOrLink(line string) bool {
-	return len(line) > 10 && regexp.MustCompile(`^(aws|gh|docker|demo|https:/)[ /]`).MatchString(line[10:])
+	return len(line) > 10 && slices.Contains(labels, strings.TrimSpace(line[:10])) && startOfCommandOrLink.MatchString(line[10:])
+}
+
+func TestWhichLinesAreCommandsOrLinks(t *testing.T) {
+	for line, want := range map[string]bool{
+		"  undo    git reflog":                  true,
+		"          rm x":                        true,
+		"          https://example.com/a":       true,
+		"  lost    what rm removes":             false,
+		`  "aws s3 rm s3://demo/a\x10..." is x`: false,
+	} {
+		if got := isCommandOrLink(line); got != want {
+			t.Errorf("%q: got %t", line, got)
+		}
+	}
 }
 
 func firstLine(text string) string {
@@ -171,7 +195,7 @@ func TestTheAnswerDecidesTheExitCode(t *testing.T) {
 		{"docker volume rm pgdata", "NO way back is mentioned in the documentation", 4},
 		{"foo destroy everything", `DON'T KNOW no rule for "foo destroy"`, 5},
 		{archive + " --fast", `DON'T KNOW the option --fast is not in the rule for "gh repo archive"`, 5},
-		{`rm -rf "$HOME"/*`, `DON'T KNOW no rule for "rm"`, 5},
+		{`rm -rf "$HOME"/*`, onlyChance, 4},
 	} {
 		r := call(test.command).runBoth(t)
 		if r.code != test.code || firstLine(r.stdout) != test.first {

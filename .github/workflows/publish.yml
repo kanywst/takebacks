@@ -1,0 +1,190 @@
+# Publishes the draft that release.yml has made. Starting it is the go.
+# When it stops halfway, use "Re-run failed jobs" within 24 hours. Later, start it
+# again when the release is still a draft. docs/releasing.md says more.
+# A test in internal/checks has the whole text of this file, so a change has to be
+# made there too.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the draft, such as v0.1.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # It may write, because GitHub shows drafts only to those who may.
+  find:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      started: ${{ steps.find.outputs.started }}
+      number: ${{ steps.find.outputs.number }}
+      commit: ${{ steps.find.outputs.commit }}
+    steps:
+      - name: Find the draft and its commit
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          stop() { echo "$1"; exit 1; }
+          started=$(date +%s)
+          [[ "$BRANCH" == refs/heads/main ]] || stop "this has to be started on main"
+          pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$'
+          [[ "$VERSION" =~ $pattern ]] || stop "the version has to look like v0.1.0"
+          tags=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$VERSION" --jq '.[].ref')
+          ! grep -Fqx "refs/tags/$VERSION" <<< "$tags" || stop "there is a tag $VERSION already"
+          found=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name == env.VERSION) | "\(.id) \(.draft) \(.target_commitish)"')
+          [[ "$found" =~ ^([0-9]+)\ true\ ([0-9a-f]{40})$ ]] || stop "there is not exactly one draft $VERSION for a full commit hash: $found"
+          number=${BASH_REMATCH[1]} commit=${BASH_REMATCH[2]}
+          state=$(gh api "repos/$GH_REPO/compare/$commit...main" --jq .status)
+          [[ "$state" == ahead || "$state" == identical ]] || stop "$commit is not on main"
+          printf '%s\n' "started=$started" "number=$number" "commit=$commit" | tee -a "$GITHUB_OUTPUT"
+
+  quotes:
+    needs: find
+    uses: ./.github/workflows/quote-check.yml
+    with:
+      ref: ${{ needs.find.outputs.commit }}
+
+  rebuild:
+    needs: find
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build the files again from the commit of the draft
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          .github/scripts/build-release.sh "$VERSION" files
+          cat files/checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files
+          path: files/
+          if-no-files-found: error
+
+  # It may write, so it runs nothing that was built here. When this version is
+  # public already, it publishes nothing and lets the next jobs run.
+  publish:
+    needs: [find, quotes, rebuild]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: files
+          path: rebuilt
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          STARTED: ${{ needs.find.outputs.started }}
+          NUMBER: ${{ needs.find.outputs.number }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+        run: |
+          stop() { echo "$1"; exit 1; }
+          look() { gh api "repos/$GH_REPO/releases/$NUMBER" --jq '"\(.draft) \(.tag_name) \(.target_commitish)"'; }
+          mkdir drafted
+          gh api "repos/$GH_REPO/releases/$NUMBER/assets" --jq '.[] | "\(.id) \(.name)"' | while read -r asset name; do
+            gh api -H "Accept: application/octet-stream" "repos/$GH_REPO/releases/assets/$asset" > "drafted/${name//\//_}"
+          done
+          diff --recursive rebuilt drafted || stop "the draft has other files"
+          now=$(look)
+          if [[ "$now" == "false $VERSION $COMMIT" ]]; then
+            echo "$VERSION is public already"
+            exit 0
+          fi
+          [[ "$now" == "true $VERSION $COMMIT" ]] || stop "the draft has changed"
+          tags=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$VERSION" --jq '.[].ref')
+          ! grep -Fqx "refs/tags/$VERSION" <<< "$tags" || stop "there is a tag $VERSION already"
+          age=$(($(date +%s) - STARTED))
+          ((age <= 86400)) || stop "the quote check is more than 24 hours old"
+          gh api --method PATCH "repos/$GH_REPO/releases/$NUMBER" -F draft=false --jq .html_url
+
+  after:
+    needs: [find, publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: The tag is on the commit, and nothing can be changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          NUMBER: ${{ needs.find.outputs.number }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+        run: |
+          stop() { echo "$1"; exit 1; }
+          tag=$(gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --jq '"\(.object.type) \(.object.sha)"')
+          [[ "$tag" == "commit $COMMIT" ]] || stop "the tag is on $tag, and not on $COMMIT"
+          release=$(gh api "repos/$GH_REPO/releases/tags/$VERSION" --jq '"\(.id) \(.draft) \(.immutable)"')
+          [[ "$release" == "$NUMBER false true" ]] || stop "the release is not public or not locked: $release"
+
+  installs:
+    needs: [find, after]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            target: linux_amd64
+          - os: macos-26
+            target: darwin_arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.find.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install both ways and compare
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ matrix.target }}
+          ADDRESS: ${{ github.server_url }}/${{ github.repository }}/releases/download
+        run: |
+          mkdir download built
+          archive="takebacks_${VERSION#v}_$TARGET.tar.gz"
+          (
+            cd download
+            curl --fail --silent --show-error --location --remote-name-all "$ADDRESS/$VERSION/$archive" "$ADDRESS/$VERSION/checksums.txt"
+            grep -F "  $archive" checksums.txt | shasum --algorithm 256 --check
+            tar -xzf "$archive"
+          )
+          GOBIN="$PWD/built" go install "github.com/kanywst/takebacks/cmd/takebacks@$VERSION"
+          .github/scripts/try-release.sh download/takebacks "$VERSION" | tee download.txt
+          .github/scripts/try-release.sh built/takebacks "$VERSION" | tee built.txt
+          diff download.txt built.txt

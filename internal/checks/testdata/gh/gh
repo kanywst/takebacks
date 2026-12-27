@@ -1,0 +1,33 @@
+#!/bin/bash
+# Stands in for GitHub's gh in the tests of the release workflows. The answer to
+# "GET releases/7" is the file "GET releases_7" in the folder $ANSWERS. Without
+# that file it fails, as gh does when GitHub does not answer. The file asked gets
+# every call.
+set -euo pipefail
+
+echo "$*" >>"$ANSWERS/asked"
+if [[ "$1 $2" == "release create" ]]; then exit 0; fi
+[[ "$1" == api ]] || { echo "gh: the stand-in does not know $1" >&2; exit 1; }
+shift
+
+method=GET filter=. path='' raw=''
+while (($# > 0)); do
+  case $1 in
+    --paginate) ;;
+    --method) method=$2; shift ;;
+    --jq) filter=$2; shift ;;
+    -H) raw=yes; shift ;;
+    -F) shift ;;
+    -*) echo "gh: the stand-in does not know $1" >&2; exit 1 ;;
+    *) path=${1#"repos/$GH_REPO/"} ;;
+  esac
+  shift
+done
+
+answer="$ANSWERS/$method ${path//\//_}"
+[[ -e "$answer" ]] || { echo "gh: no answer for $method $path" >&2; exit 1; }
+if [[ -n "$raw" ]]; then
+  cat "$answer"
+else
+  jq -r "$filter" "$answer"
+fi

@@ -26,7 +26,7 @@ They follow W14 in `functional-spec.md`. Each is one squashed commit on `main` a
 | 4 | `feat/rules-more-google-cloud` | The four `gcloud` rules and `bq rm` | Yes |
 | 5 | `feat/rules-azure-railway` | `az ad app delete` and `railway volume delete` | Yes |
 
-The additions to the form and `git push` are two logical changes that need each other: a field that no shipped rule uses is dead code. In the branch they are two commits, and the first one passes all checks by itself.
+The second pull request is one logical change: a rule for `git push`, and the form grows by what this rule needs. A field that no shipped rule uses would be dead code, so the additions do not come alone. In the branch they are a commit of their own, which passes all checks by itself, so that they can be read apart from the rule.
 
 ## The Way of Each Pull Request
 
@@ -77,7 +77,10 @@ The last review of the technical design left one point open. The check of shown 
 
 | Point | Answer |
 | --- | --- |
-| Undoing a group | A pull request that reverts its commit. Its commands then give `no-rule` again, and `--list` and the README lose them in the same commit |
+| Undoing the last group that was merged | A pull request that reverts its commit. Its commands then give `no-rule` again, and `--list`, the README and `docs/sources.md` lose them in the same commit |
+| Undoing an earlier group of rules (2, 3 or 4) | Not a plain revert, because later groups build on it. A pull request takes out its rules, with their entries in the lists of the tests, their expected answers, their rows in the README and their quotes, and lowers the numbers of rules and names in the test of NFR9.21. Its commands stay in `docs/sources.md` with the reason why they have no rule |
+| The two additions to the form, when `git push` is undone | `SignsNotCovered` stays as long as `gcloud storage rm` or `bq rm` uses it, with its tests on the test rule. `FirstWord` is used by `git push` alone and goes with it |
+| Undoing `--list` | A pull request that takes out the option, its lines in the help and the README, and its tests. No rule needs it |
 | Undoing one rule after a release | A new version without it or with the correction, as `u5-release` says. The old version stays, marked as bad |
 | Secrets | None. No trial and no check has an account |
 

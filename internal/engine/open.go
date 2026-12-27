@@ -117,8 +117,12 @@ func (t text) cutValue() (spelling string, value text, attached bool) {
 		open := *t.open
 		open.knownStart = rest
 		value.open, value.typed = &open, t.typed
-		if after, ok := strings.CutPrefix(t.typed, spelling+"="); ok {
-			value.typed = after
+		// The quotes can stand around the value or around the whole option.
+		for _, typed := range []string{t.typed, withoutQuotes(t.typed)} {
+			if after, ok := strings.CutPrefix(typed, spelling+"="); ok {
+				value.typed = after
+				break
+			}
 		}
 	}
 	return spelling, value, true

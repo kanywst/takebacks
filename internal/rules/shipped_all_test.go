@@ -24,6 +24,9 @@ var readers = []struct {
 	{"git fsck --unreachable", []string{""}},
 	{"git config --get", []string{"gc.reflogExpireUnreachable", "gc.reflogExpire", "gc.pruneExpire"}},
 	{"gh repo view", []string{"--json isFork", "--json forkCount"}},
+	{"kubectl get pv", []string{""}},
+	{"helm history", []string{""}},
+	{"terraform state pull", []string{""}},
 	{"aws s3api get-bucket-versioning --bucket", []string{""}},
 	{"aws s3api list-object-versions --bucket", []string{"--prefix"}},
 	{"aws s3api get-bucket-lifecycle-configuration --bucket", []string{""}},
@@ -70,6 +73,8 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"git reflog expire": false, "git reflog delete": false, "git reflogs": false, "git stash": false,
 		"git fsck --unreachable --lost-found": false, "git show --no-patch --output": false,
 		"git config --get": false, "git config --get core.editor": false, "git config gc.pruneExpire": false,
+		"helm history <release>": true, "helm rollback <release> <revision>": false,
+		"terraform state pull": true, "terraform state push -force <backup-file>": false, "kubectl get pv -w": false,
 		"gh repo view <repository>": false, "gh repo view --web": false, "gh repo delete <repository>": false,
 		"aws s3api delete-object --bucket <bucket>": false, "aws s3api list-object-versions --bucket <bucket>": false,
 	} {

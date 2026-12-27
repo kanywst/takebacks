@@ -34,8 +34,13 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 		{"git reset", "git", Exists, No},
 		{"git stash clear", "git", None, Yes},
 		{"git stash drop", "git", None, Yes},
+		{"helm uninstall", "Helm", Exists, No},
+		{"kubectl delete namespace", "Kubernetes", None, No},
+		{"kubectl delete pvc", "Kubernetes", Exists, No},
 		{"npm unpublish", "npm", Exists, No},
 		{"rm", "rm", None, Yes},
+		{"terraform destroy", "Terraform", None, No},
+		{"terraform state rm", "Terraform", Exists, No},
 	} {
 		rule := shippedRule(t, test.command)
 		if rule.VendorName != test.vendorName || rule.WorseOption != test.worseOption || rule.SupportsDoubleDash != test.doubleDash {
@@ -47,8 +52,10 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 func TestTheOptionsOfEachToolThatStandBeforeTheSubcommand(t *testing.T) {
 	type options struct{ onlyBefore, anywhere []string }
 	want := map[string]options{ // every other tool has none
-		"aws": {anywhere: []string{"--color", "--debug", "--endpoint-url", "--no-cli-pager", "--output", "--profile", "--region"}},
-		"git": {onlyBefore: []string{"--git-dir", "--no-advice", "--no-optional-locks", "--no-pager", "--paginate", "--work-tree", "-C"}},
+		"aws":       {anywhere: []string{"--color", "--debug", "--endpoint-url", "--no-cli-pager", "--output", "--profile", "--region"}},
+		"git":       {onlyBefore: []string{"--git-dir", "--no-advice", "--no-optional-locks", "--no-pager", "--paginate", "--work-tree", "-C"}},
+		"kubectl":   {anywhere: []string{"--namespace"}},
+		"terraform": {onlyBefore: []string{"-chdir"}},
 	}
 	for _, rule := range Shipped().All() {
 		var got options

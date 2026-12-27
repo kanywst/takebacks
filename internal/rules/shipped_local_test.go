@@ -109,6 +109,7 @@ var localQuotes = map[string][][3]string{
 var aDayLater = []string{
 	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
 	branchReflog, composeContainers, composeImages, patternSetting, assumeUnchanged,
+	helmRollsBack, targetOption,
 }
 
 const (

@@ -51,6 +51,24 @@ func everyCatalogue() []called {
 			"git stash drop":  {"git stash drop", "git stash drop -q stash@{2}", "git -C ../site stash drop 1"},
 			"npm unpublish":   {"npm unpublish octo-demo@1.0.0", "npm unpublish @octo/demo --force", "npm unpublish", "npm unpublish --dry-run octo-demo"},
 			"rm":              {"rm -rf build", "rm -i a b", "rm build --recursive"},
+			"kubectl delete namespace": {
+				"kubectl delete namespace web", "kubectl delete namespace web db --wait --context prod", "kubectl -n x delete namespace web",
+			},
+			"kubectl delete namespaces": {"kubectl delete namespaces web"},
+			"kubectl delete ns":         {"kubectl delete ns web --now"},
+			"kubectl delete pvc": {
+				"kubectl delete pvc data", "kubectl delete pvc data logs --namespace prod", "kubectl -n prod delete pvc data --timeout=1m",
+			},
+			"kubectl delete persistentvolumeclaim":  {"kubectl delete persistentvolumeclaim data"},
+			"kubectl delete persistentvolumeclaims": {"kubectl delete persistentvolumeclaims data"},
+			"helm uninstall": {
+				"helm uninstall web", "helm uninstall web db --cascade foreground --wait", "helm uninstall web --keep-history",
+				"helm uninstall web db --keep-history --kube-context prod",
+			},
+			"terraform state rm": {
+				"terraform state rm aws_instance.web", "terraform state rm -lock=false -var size=1 module.a 'module.b[0]'",
+			},
+			"terraform destroy": {"terraform destroy", "terraform destroy -auto-approve -target=aws_instance.web -var size=1"},
 		}},
 		{"demo.First", demo.First(), map[string][]string{
 			"demo delete": {

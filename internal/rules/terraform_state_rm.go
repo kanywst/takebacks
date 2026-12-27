@@ -1,0 +1,82 @@
+package rules
+
+import "time"
+
+func terraformStateRm() Rule {
+	const (
+		state = terraformManual + "commands/state"
+		push  = state + "/push"
+		pull  = state + "/pull"
+	)
+	return Rule{
+		CommandName: "terraform state rm",
+		VendorTool:  "terraform",
+		VendorName:  "Terraform",
+		ActsOnline:  Yes,
+		Options:     terraformOptions(harmlessSwitch("-ignore-remote-version")),
+		Things: ThingSource{
+			Kind: "address", TakenFrom: Words, Min: 1, Max: 0, Patterns: []string{"<address...>"},
+		},
+		SupportsDoubleDash: No,
+		JoinsShortOptions:  No,
+		WorseOption:        Exists, // a page says that -backup=- writes no backup
+		Outcomes: []Outcome{{
+			CaseName: "any address",
+			WayBack:  OnlyIf,
+			Claims: []Claim{
+				{
+					Kind: SetupCondition, Wording: "you have the backup file and nothing has changed the state since",
+					SourceHeading: "there is a backup", AppliesWhen: Always,
+					Evidence: []Evidence{
+						onDecember27(state, "All terraform state subcommands that modify the state write backup files."),
+						onDecember27(state, "Otherwise, backups are still written to disk and the CLI usage is the same as if it were local state."),
+					},
+				},
+				{
+					Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: Always,
+					Evidence: []Evidence{onDecember27(terraformManual+"state/recover", "Write state data: Run the terraform state push command to write state files to the configured backend.")},
+				},
+				{
+					Kind: Loss, Wording: "every change of the state since then, if you use the undo",
+					SourceHeading: "what the undo discards", AppliesWhen: IfConditionFails,
+					Evidence: []Evidence{
+						onDecember27(push, "-force - Disable the safety checks for differing lineage and higher remote serial."),
+						onDecember27(push, "If you disable the safety checks and are pushing state, the destination state will be overwritten."),
+						onDecember27(push, "A higher serial suggests that data is in the destination state that isn't accounted for in the local state being pushed."),
+					},
+				},
+				{
+					Kind: WayBackClaim, SourceHeading: "the objects are made again", AppliesWhen: Always,
+					Evidence: []Evidence{onDecember27(state+"/rm", `This means that although the objects will still continue to exist in the remote system, a subsequent terraform plan will include an action to create a new object for each of the "forgotten" instances.`)},
+				},
+				{
+					Kind: WayBackClaim, SourceHeading: "when the state has changed", AppliesWhen: Always,
+					Evidence: []Evidence{onDecember27(terraformManual+"commands/import", "Import will find the existing resource from ID and import it into your Terraform state at the given ADDRESS.")},
+				},
+			},
+			// The command itself raises the serial, so a push without -force fails.
+			UndoSteps: []UndoStep{{Command: &CommandTemplate{
+				Text:            "terraform state push -force <backup-file>",
+				Placeholders:    []Placeholder{{Name: "<backup-file>", FilledFrom: Person}},
+				IsReadOnly:      No,
+				CommandEvidence: onDecember27(push, "Usage: terraform state push [options] PATH"),
+			}}},
+			Checks: []Check{{
+				Text: `is this the same as the backup file, apart from what you removed and the number "serial"?`, Moment: AfterRun,
+				Command: readingWith("terraform state pull",
+					onDecember27(pull, "Usage: terraform state pull [options]"),
+					onDecember27(pull, "The terraform state pull downloads and outputs state information from a remote state or local state.")),
+			}},
+			Notes: []Note{
+				{
+					Text:      `the command writes a backup to disk. In a trial with local state it was next to the state, and its name ended in ".backup"`,
+					ShownWhen: NoteAlways,
+				},
+				{Text: "the undo discards every change of the state since, so do not use it when something has changed", ShownWhen: NoteAlways},
+				{Text: "run no apply until it is undone, because it would create the objects again", ShownWhen: NoteAlways},
+				{Text: "when the state has changed, import the objects one at a time instead", ShownWhen: NoteAlways},
+			},
+			Tried: Tried{State: TriedYes, On: Date{2026, time.December, 28}, With: "terraform 1.17.3"},
+		}},
+	}
+}

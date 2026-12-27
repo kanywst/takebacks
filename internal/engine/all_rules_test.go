@@ -269,7 +269,12 @@ func TestACommandThatDoesNothingGetsNoClaim(t *testing.T) {
 
 // secondNames has the other documented names of a command, by hand, and the name
 // that has the same rule.
-var secondNames = map[string]string{}
+var secondNames = map[string]string{
+	"kubectl delete namespaces":             "kubectl delete namespace",
+	"kubectl delete ns":                     "kubectl delete namespace",
+	"kubectl delete persistentvolumeclaim":  "kubectl delete pvc",
+	"kubectl delete persistentvolumeclaims": "kubectl delete pvc",
+}
 
 const aboutTheName = "the name of the command"
 

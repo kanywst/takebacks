@@ -43,8 +43,9 @@ func choosingSwitch(spellings ...string) Option {
 
 func optionPresent(name string) Test { return Test{Kind: OptionPresent, Option: name} }
 
-// readingGit makes a command of git that only reads.
-func readingGit(text string, command, output Evidence, placeholders ...Placeholder) *CommandTemplate {
+// readingWith makes a command that only reads, with the quotes for its usage and
+// its output.
+func readingWith(text string, command, output Evidence, placeholders ...Placeholder) *CommandTemplate {
 	return &CommandTemplate{
 		Text: text, Placeholders: placeholders, IsReadOnly: Yes, CommandEvidence: command, OutputEvidence: &output,
 	}
@@ -52,7 +53,7 @@ func readingGit(text string, command, output Evidence, placeholders ...Placehold
 
 func gitReflog() *CommandTemplate {
 	const page = gitManual + "git-reflog"
-	return readingGit("git reflog",
+	return readingWith("git reflog",
 		onDecember27(page, "git reflog [show] [<log-options>] [<ref>]"),
 		onDecember27(page, `The "show" subcommand (which is also the default, in the absence of any subcommands) shows the log of the reference provided in the command-line (or HEAD, by default).`))
 }
@@ -60,7 +61,7 @@ func gitReflog() *CommandTemplate {
 // gitSetting shows a setting. It prints nothing when the default holds.
 func gitSetting(name string) *CommandTemplate {
 	const page = gitManual + "git-config"
-	return readingGit("git config --get "+name,
+	return readingWith("git config --get "+name,
 		onDecember27(page, "Replaced by git config get [--value=<pattern>] <name>."),
 		onDecember27(page, "Emits the value of the specified key."))
 }

@@ -13,6 +13,14 @@ import (
 // that is good without it.
 var takesSecrets = []struct{ call, option string }{
 	{"npm unpublish octo-demo", "--otp"},
+	{"kubectl delete pvc data", "--token"},
+	{"kubectl delete pvc data", "--username"},
+	{"kubectl delete pvc data", "--password"},
+	{"kubectl delete ns web", "--token"},
+	{"kubectl delete ns web", "--username"},
+	{"kubectl delete ns web", "--password"},
+	{"helm uninstall web", "--kube-token"},
+	{"helm uninstall web --keep-history", "--kube-token"},
 }
 
 const secret = "s3cret-value"
@@ -71,6 +79,24 @@ func TestAnOptionForASecretGetsNoAnswer(t *testing.T) {
 	}
 	if problem := secretProblem(t, "erase --"+secret, parts); problem != "the secret is repeated" {
 		t.Errorf("a secret that is repeated: got %q", problem)
+	}
+}
+
+// Terraform has no option of its own for a secret, but a variable can hold one.
+// The option is harmless, so there is an answer, and it does not repeat the value.
+func TestASecretInAVariableOfTerraformIsNotRepeated(t *testing.T) {
+	for command, code := range map[string]int{
+		"terraform destroy -var=password=" + secret:                     4,
+		"terraform destroy -var password=" + secret:                     4,
+		"terraform state rm -var=password=" + secret + " module.a":      3,
+		"terraform state rm -var 'password=" + secret + "' module.a":    3,
+		"terraform destroy -var=password=" + secret + " -out=somewhere": 5,
+	} {
+		for _, r := range []result{call(command).run(t), call(command, "--json").run(t)} {
+			if r.code != code || strings.Contains(r.stdout+r.stderr, secret) {
+				t.Errorf("%s: got %d %q", command, r.code, r.stdout+r.stderr)
+			}
+		}
 	}
 }
 

@@ -35,10 +35,20 @@ func TestShippedHasExactlyTheseCommands(t *testing.T) {
 		"git reset",
 		"git stash clear",
 		"git stash drop",
+		"helm uninstall",
+		"kubectl delete namespace",
+		"kubectl delete pvc",
 		"npm unpublish",
 		"rm",
+		"terraform destroy",
+		"terraform state rm",
 	}
-	second := []string{} // other names of the ones above
+	second := []string{ // other names of the ones above
+		"kubectl delete namespaces",
+		"kubectl delete ns",
+		"kubectl delete persistentvolumeclaim",
+		"kubectl delete persistentvolumeclaims",
+	}
 	want := slices.Sorted(slices.Values(slices.Concat(first, second)))
 	if got := names(Shipped().All()); !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
@@ -111,6 +121,7 @@ func TestShippedQuotes(t *testing.T) {
 		},
 	}
 	maps.Copy(want, localQuotes)
+	maps.Copy(want, clusterQuotes)
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {
@@ -146,6 +157,17 @@ func TestShippedPagesRead(t *testing.T) {
 		{PageRead{Page: gitDocs + "git-clean", ReadOn: checkDate}, "git clean"},
 		{PageRead{Page: gitBook + "Git-Tools-Stashing-and-Cleaning", ReadOn: checkDate}, "git clean"},
 	})
+	for _, name := range []string{"kubectl delete namespace", "kubectl delete namespaces", "kubectl delete ns"} {
+		want = append(
+			want,
+			PageUse{PageRead{Page: namespaceTask, ReadOn: checkDate}, name},
+			PageUse{PageRead{Page: kubernetesDocs + "concepts/overview/working-with-objects/namespaces/", ReadOn: checkDate}, name},
+			PageUse{PageRead{Page: kubernetesDocs + "reference/kubectl/generated/kubectl_delete/", ReadOn: checkDate}, name},
+		)
+	}
+	for _, page := range []string{"commands/destroy", "commands/apply", "commands/plan", "state/recover"} {
+		want = append(want, PageUse{PageRead{Page: terraformDocs + page, ReadOn: checkDate}, "terraform destroy"})
+	}
 	if got := Shipped().PagesRead(); !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}

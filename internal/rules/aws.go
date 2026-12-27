@@ -35,6 +35,21 @@ func awsOptions(own ...Option) []Option {
 	return append(own, everywhere...)
 }
 
+// harmlessValue is an option with a value that changes nothing.
+func harmlessValue(spellings ...string) Option {
+	option := harmlessSwitch(spellings...)
+	option.TakesValue = Yes
+	return option
+}
+
+// carriedPlace is an option that selects the place, for every command that is
+// shown as well.
+func carriedPlace(spellings ...string) Option {
+	option := harmlessValue(spellings...)
+	option.SelectsPlace, option.CarriedOver = Yes, Yes
+	return option
+}
+
 // harmlessSwitch is an option without a value that changes nothing.
 func harmlessSwitch(spellings ...string) Option {
 	return Option{

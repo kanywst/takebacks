@@ -20,7 +20,7 @@ type paster struct {
 }
 
 // standIns are all tools that the rules have.
-var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "demo", "erase"}
+var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "demo", "erase"}
 
 func newPaster(t *testing.T) paster {
 	t.Helper()
@@ -109,6 +109,15 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 		},
 		{"git -C ../site stash drop", []string{"git -C ../site fsck --unreachable"}},
 		{"gh repo delete octo/demo", []string{"gh repo view octo/demo --json isFork", "gh repo view octo/demo --json forkCount"}},
+		{
+			"kubectl -n prod delete pvc data-web-0 --context east",
+			[]string{"kubectl get pv --namespace prod --context east", "kubectl get pv --namespace prod --context east"},
+		},
+		{
+			"helm uninstall my-web.1 --keep-history -n prod",
+			[]string{"helm rollback my-web.1 <revision> --namespace prod", "helm history my-web.1 --namespace prod"},
+		},
+		{"terraform state rm module.a", []string{"terraform state pull", "terraform state push -force <backup-file>"}},
 	} {
 		commands := commandsOf(onlyResult(t, askShipped(test.command, nil)))
 		if !slices.Equal(commands, test.want) {
@@ -159,6 +168,10 @@ var placeholderCalls = []string{
 	`git -C "$DIR" branch -D INPUT-branch 'INPUT;b'`,
 	`git -C "$DIR" stash drop INPUT-entry`,
 	`git -C "$DIR" stash clear`,
+	`kubectl delete pvc INPUT-claim --context "$C" --cluster INPUT-cluster`,
+	`kubectl -n "$N" delete persistentvolumeclaim INPUT-claim --as=INPUT-user`,
+	`kubectl delete persistentvolumeclaims INPUT-claim --kubeconfig "$K"`,
+	`helm uninstall "INPUT-$R" INPUT-release --keep-history --kube-context "$C" --namespace INPUT-namespace`,
 	`demo -C "$DIR" delete week/INPUT-name --place INPUT-place`,
 	`demo drop "INPUT-$N"`,
 	"demo delete 'a;b/INPUT-name' --site INPUT-site",
@@ -311,6 +324,14 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"git reset --hard 'NAME'", "NAME", ""},
 	{"npm unpublish 'NAME'", "NAME", ""},
 	{"rm -rf 'NAME'", "NAME", ""},
+	{"kubectl delete ns 'NAME'", "NAME", ""},
+	{"kubectl delete pvc 'NAME'", "NAME", ""},
+	{"kubectl -n 'NAME' delete pvc data", "NAME", "<namespace>"},
+	{"kubectl delete pvc data --server='NAME'", "NAME", "<server>"},
+	{"helm uninstall 'NAME' --keep-history", "NAME", "<release>"},
+	{"helm uninstall web --keep-history --kube-context 'NAME'", "NAME", "<kube-context>"},
+	{"terraform state rm 'NAME'", "NAME", ""},
+	{"terraform destroy -target='NAME'", "NAME", ""},
 }
 
 func TestHostileNamesNeverGetIntoACommand(t *testing.T) {

@@ -254,12 +254,6 @@ func TestLocalCommandsWithoutAnAnswer(t *testing.T) {
 		"rm -P build":                                 `the option -P is not in the rule for "rm"`,
 		"rm -r -R build":                              "-R is given twice",
 	} {
-		r := call(command).runBoth(t)
-		if got := beforeRows(r.stdout); r.code != 5 || got != "DON'T KNOW "+first {
-			t.Errorf("%s: got %d %q\nwant %q", command, r.code, got, first)
-		}
-		if rows := rowsOf(t, call(command, "--json").run(t).stdout); len(rows) > 0 {
-			t.Errorf("%s: it shows %q", command, rows)
-		}
+		noAnswer(t, command, first)
 	}
 }

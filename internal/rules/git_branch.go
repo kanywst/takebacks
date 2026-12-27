@@ -56,7 +56,7 @@ func gitBranch() Rule {
 		}}},
 		Checks: []Check{{
 			Text: "is the commit still there?", Moment: AfterRun,
-			Command: readingGit("git show --no-patch <last-commit>",
+			Command: readingWith("git show --no-patch <last-commit>",
 				onDecember27(show, "git show [<options>]"),
 				onDecember27(show, "For commits it shows the log message and textual diff."), lastCommit),
 		}},

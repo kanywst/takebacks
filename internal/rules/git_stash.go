@@ -48,7 +48,7 @@ func gitStash(name, lost string, evidence ...Evidence) Rule {
 			},
 			Notes: []Note{{
 				Text: "this lists what git has not cleaned up yet. An entry is a commit there, and git can apply such a commit like an entry:",
-				Command: readingGit("git fsck --unreachable",
+				Command: readingWith("git fsck --unreachable",
 					onDecember27(fsck, "git fsck [--tags] [--root] [--unreachable]"),
 					onDecember27(fsck, "Print out objects that exist but that aren’t reachable from any of the reference nodes.")),
 				ShownWhen: NoteAlways,

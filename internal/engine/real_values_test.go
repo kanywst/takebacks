@@ -53,7 +53,33 @@ func openCalls() []openCall {
 		{"setup", "setup/a", ""}, {"no kind that is known", "other/a", ""}, {"never", "a", ValueNotAccepted},
 	}
 	quoted, single := []string{`"$X"`, `"${X:-a}"`}, []string{"$X", `"$@"`, "*", "{a,b}", `"$X"`}
+	namespaces := func(name string) openCall {
+		return openCall{"shipped", name, name + " VALUE", single, []realValue{
+			{"namespaces", "a", ""}, {"namespaces", "a b", ""}, {"namespaces", "", Incomplete}, {"namespaces", "a/b", ValueNotAccepted},
+			{"namespaces", "a --namespace x --context x --cluster x --user x --kubeconfig x --server x", ""},
+			{"namespaces", "a --as x --as-group x --as-uid x", ""},
+			{"namespaces", "a --cascade orphan --timeout 1m --output name --grace-period 0 --request-timeout 1m --cache-dir x", ""},
+			{"namespaces", "a --ignore-not-found --wait --interactive --now --disable-compression", ""},
+			{"namespaces", "a --match-server-version --warnings-as-errors", ""},
+		}}
+	}
 	return []openCall{
+		namespaces("kubectl delete namespace"), namespaces("kubectl delete namespaces"), namespaces("kubectl delete ns"),
+		{"shipped", "kubectl delete pvc", `kubectl delete pvc "data-VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"a claim", "0", ""}, {"a claim", "web-1", ""}, {"a claim", "a/b", ValueNotAccepted},
+		}},
+		{"shipped", "helm uninstall", `helm uninstall "web-VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"a release", "a", ""}, {"a release", "1.b", ""}, {"a release", "a/b", ValueNotAccepted},
+		}},
+		{"shipped", "helm uninstall", `helm uninstall --keep-history "web-VALUE" -n prod`, []string{"$X", "${X:-a}"}, []realValue{
+			{"a release", "a", ""}, {"a release", "1.b", ""},
+		}},
+		{"shipped", "helm uninstall", "helm uninstall web --keep-history --cascade VALUE", quoted, []realValue{
+			{"a way", "background", ""}, {"a way", "foreground", ""}, {"a way", "orphan", ValueNotAccepted},
+		}},
+		{"shipped", "terraform state rm", `terraform state rm "module.VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"an address", "a", ""}, {"an address", `'a["b/c"].d'`, ""},
+		}},
 		{"shipped", kmsRule, kmsRule + " --key-id VALUE", quoted, oneKey},
 		{"shipped", kmsRule, kmsRule + " --key-id VALUE" + wait + "7", quoted, oneKey},
 		{"shipped", kmsRule, kmsRule + " --key-id 1234" + wait + "VALUE", []string{"$X", "${X}", `"$X"`}, []realValue{

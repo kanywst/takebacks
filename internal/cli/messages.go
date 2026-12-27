@@ -70,7 +70,7 @@ func internalFailure(what string) string {
 }
 
 // shortened makes a part of the input safe to repeat in a message.
-func shortened(text string) string { return safe.Cut(text).String() }
+func shortened(text string) string { return safe.Cut(safe.WithoutPassword(text)).String() }
 
 func versionText() string {
 	version := ""

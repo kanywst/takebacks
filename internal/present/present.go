@@ -24,6 +24,7 @@ const (
 // Answer gives the whole output for an answer. With colour, the first answer word
 // is coloured and nothing else.
 func Answer(answer engine.Answer, colour bool) string {
+	answer = withoutPasswords(answer)
 	var p page
 	p.paragraph(safe.Make(opening(answer)))
 	for i, result := range answer.Results {
@@ -53,6 +54,17 @@ func Answer(answer engine.Answer, colour bool) string {
 		output = code + word + normal + strings.TrimPrefix(output, word)
 	}
 	return output
+}
+
+// withoutPasswords changes only the parts of the command that led to the answer.
+// The names of things stay as typed, because the undo steps need them.
+func withoutPasswords(answer engine.Answer) engine.Answer {
+	answer.Results = slices.Clone(answer.Results)
+	for i := range answer.Results {
+		r := &answer.Results[i]
+		r.Part, r.BeforePart = safe.WithoutPassword(r.Part), safe.WithoutPassword(r.BeforePart)
+	}
+	return answer
 }
 
 // opening gives the first line in one piece. It names the things of the first

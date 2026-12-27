@@ -110,3 +110,31 @@ func TestEveryCharacterComesOutValid(t *testing.T) {
 		}
 	}
 }
+
+func TestThePasswordInAnAddressIsHidden(t *testing.T) {
+	for text, want := range map[string]string{
+		"https://me:s3cret@host/r.git":            "https://***@host/r.git",
+		"https://s3cret@host":                     "https://***@host",
+		"ssh://git@host/r":                        "ssh://***@host/r",
+		"https://me:p@ss@host/r":                  "https://***@host/r",
+		"git clone https://a:b@c https://d:e@f/g": "git clone https://***@c https://***@f/g",
+		"--from=https://a:b@c":                    "--from=https://***@c",
+		"https://me:s3cret@":                      "https://***@",
+		"https://é:\x1b@host":                     "https://***@host",
+
+		// No address, or no name in front of the host.
+		"":                          "",
+		"a@b":                       "a@b",
+		"git@host:me/r.git":         "git@host:me/r.git",
+		"https://host/a@b":          "https://host/a@b",
+		"s3://bucket/a@b.txt":       "s3://bucket/a@b.txt",
+		"https://host?a@b#c@d":      "https://host?a@b#c@d",
+		"https://host a@b":          "https://host a@b",
+		"://":                       "://",
+		"https://host/://a:s3cret@": "https://host/://***@",
+	} {
+		if got := WithoutPassword(text); got != want {
+			t.Errorf("%q: got %q, want %q", text, got, want)
+		}
+	}
+}

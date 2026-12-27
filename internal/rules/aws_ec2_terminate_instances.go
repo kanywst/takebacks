@@ -54,6 +54,13 @@ func awsEC2TerminateInstances() Rule {
 				},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "what the Recycle Bin still has", AppliesWhen: Always,
+				Evidence: []Evidence{
+					onDecember28(awsCommandReference+"ec2/list-volumes-in-recycle-bin.html", "The date and time when the volume is to be permanently deleted from the Recycle Bin."),
+					onDecember28(recycleBin, "You cannot restore these volumes but you can discover them if they have not yet been deleted."),
+				},
+			},
+			{
 				Kind: WayBackClaim, SourceHeading: "the volumes that stay", AppliesWhen: Always,
 				Evidence: []Evidence{
 					onDecember27(howItWorks, "For Amazon EBS root volumes and data volumes, the outcome depends on the Delete on termination setting of each volume."),
@@ -70,7 +77,7 @@ func awsEC2TerminateInstances() Rule {
 		Notes: []Note{
 			{Text: "a volume that is not set to go with the instance is still there", ShownWhen: NoteAlways},
 			{
-				Text: "this shows the volumes that a Recycle Bin rule has kept:", ShownWhen: NoteAlways,
+				Text: `this shows the volumes that a Recycle Bin rule has kept. One can be restored only until its "RecycleBinExitTime":`, ShownWhen: NoteAlways,
 				Command: readingAWS(
 					"aws ec2 list-volumes-in-recycle-bin", "list-volumes-in-recycle-bin [--volume-ids <value>]",
 					"Lists one or more volumes that are currently in the Recycle Bin.",

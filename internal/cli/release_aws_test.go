@@ -62,7 +62,7 @@ func TestExpectedAnswersForSecretsManager(t *testing.T) {
 }
 
 func TestExpectedAnswersForS3Rb(t *testing.T) {
-	const name = "note: somebody else can take the name of the bucket, and then gets the requests that are still sent to it"
+	const name = "note: unless the name of the bucket is in the namespace of your account, somebody else can take it, and then gets the requests that are still sent to it"
 	for _, test := range []expected{
 		{"aws s3 rb s3://my-bucket", "", 4, isDocumented, []string{"lost: the bucket", name}},
 		{"aws s3 rb s3://my-bucket --force", "2h", 4, isDocumented, []string{
@@ -86,7 +86,7 @@ func tableRows(ranGiven bool, place string) []string {
 	}
 	rows = append(
 		rows,
-		"after: is there a backup of your table from the time of the run? | aws dynamodb list-backups --backup-type SYSTEM"+place,
+		`after: is there a backup of your table from the time of the run, with "BackupStatus" "AVAILABLE"? | aws dynamodb list-backups --backup-type SYSTEM`+place,
 		"undo: | aws dynamodb restore-table-from-backup --target-table-name orders --backup-arn <backup-arn>"+place,
 	)
 	if !ranGiven {
@@ -101,7 +101,7 @@ func tableRows(ranGiven bool, place string) []string {
 	)
 }
 
-const tableSettings = "settings that a restore does not bring back: auto scaling, IAM policies, alarms, tags, streams, time to live, deletion protection and point-in-time recovery"
+const tableSettings = "settings that a restore does not bring back: auto scaling, IAM policies, alarms, tags, streams, time to live, table class, deletion protection and point-in-time recovery"
 
 func TestExpectedAnswersForDynamoDB(t *testing.T) {
 	const (
@@ -130,6 +130,9 @@ const (
 
 	withDefaults = "note: the undo makes a new instance with the default network, security group and parameter group, unless you name others"
 	needsTheKey  = "note: if the instance was encrypted with a KMS key of your own, the undo needs that key"
+	password     = "lost: its master password, if RDS kept it in Secrets Manager"
+	forSnapshot  = "note: some instances need more options in the undo, for example with magnetic storage or Oracle TDE"
+	forTime      = "note: some instances need more options in the undo, for example Db2 with your own licence"
 	inTheRegion  = "note: automated backups that were replicated to another Region are still there"
 )
 
@@ -139,7 +142,7 @@ func snapshotRows(place string, lost, more []string) []string {
 		lost,
 		"undo: | aws rds restore-db-instance-from-db-snapshot --db-instance-identifier orders --db-snapshot-identifier last"+place,
 		`note: the snapshot is complete when this says "available": | aws rds describe-db-snapshots --db-snapshot-identifier last`+place,
-		withDefaults, needsTheKey,
+		withDefaults, needsTheKey, forSnapshot,
 	), append(more, notOnARealAccount)...)
 }
 
@@ -147,11 +150,12 @@ func snapshotRows(place string, lost, more []string) []string {
 func keptRows(ranGiven bool) []string {
 	rows := []string{
 		"lost: some of its settings",
+		password,
 		"lost: the changes of its last minutes, if no backup has them yet",
 		"lost: all data of the instance, if automated backups were off",
 	}
 	if !ranGiven {
-		rows = append(rows, `before: is "BackupRetentionPeriod" above 0, and is there a "LatestRestorableTime"? | aws rds describe-db-instances --db-instance-identifier orders`)
+		rows = append(rows, `before: is "BackupRetentionPeriod" above 0, and is "LatestRestorableTime" only a few minutes ago? | aws rds describe-db-instances --db-instance-identifier orders`)
 	}
 	return append(
 		rows,
@@ -159,7 +163,7 @@ func keptRows(ranGiven bool) []string {
 		"undo: | aws rds restore-db-instance-to-point-in-time --source-dbi-resource-id <resource-id> --target-db-instance-identifier orders --use-latest-restorable-time",
 		"note: kept backups expire after a while. This shows the resource ID for the undo, and the times that can still be restored: | aws rds describe-db-instance-automated-backups",
 		"note: the kept backups do not say which parameter and option groups it used",
-		withDefaults, needsTheKey,
+		withDefaults, needsTheKey, forTime,
 		"note: an Aurora instance keeps its data in the cluster, and this undo is not for it",
 		notOnARealAccount,
 	)
@@ -177,11 +181,12 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 		"lost: all data of the instance and its automated backups, unless a recovery happens to work",
 		"note: contact AWS Support at once, because a recovery is possible only for a limited time, if at all",
 		"note: a manual snapshot that was taken earlier is still there. Is there one of your instance? | aws rds describe-db-snapshots --snapshot-type manual",
+		"note: a snapshot of AWS Backup is not in that list. Is there one of your instance in this one? | aws rds describe-db-snapshots --snapshot-type awsbackup",
 		inTheRegion,
 		"note: an Aurora instance keeps its data in the cluster",
 	}
 	final := func(place string) []string {
-		return snapshotRows(place, []string{lostBackups, lostSetting}, []string{inTheRegion})
+		return snapshotRows(place, []string{lostBackups, lostSetting, password}, []string{inTheRegion})
 	}
 	for _, test := range []expected{
 		{withSkip, "", 4, onlyChance, nothing},
@@ -193,7 +198,7 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 		{withFinal, "", 3, backups, final("")},
 		{withFinal + placed, "400d", 3, backups, final(placed)},
 		{withFinal + " --no-skip-final-snapshot" + doNotKeep, "", 3, backups, final("")},
-		{withFinal + keep, "", 3, settings, snapshotRows("", []string{lostSetting}, nil)},
+		{withFinal + keep, "", 3, settings, snapshotRows("", []string{lostSetting, password}, nil)},
 
 		// Two opposite switches, in both orders.
 		{rdsDelete + " --skip-final-snapshot --no-skip-final-snapshot", "", 4, onlyChance, nothing},
@@ -213,7 +218,7 @@ func TestExpectedAnswersForEC2(t *testing.T) {
 		"lost: the EBS volumes that are set to go with it, unless a Recycle Bin rule covered them",
 		"lost: its public IP address, unless it is an Elastic IP address",
 		"note: a volume that is not set to go with the instance is still there",
-		"note: this shows the volumes that a Recycle Bin rule has kept: | aws ec2 list-volumes-in-recycle-bin",
+		`note: this shows the volumes that a Recycle Bin rule has kept. One can be restored only until its "RecycleBinExitTime": | aws ec2 list-volumes-in-recycle-bin`,
 		"note: when the instance is not shut down properly, as with --skip-os-shutdown, data that was not written yet can be missing on every volume",
 	}
 	for _, command := range []string{
@@ -250,6 +255,7 @@ func TestExpectedAnswersForCognitoAndOrganizations(t *testing.T) {
 			`undo: sign in to the management account, open a case of the type "Account and billing" in the AWS Support Center, and ask to reopen the member account with this ID`,
 			"note: it cannot be reopened while the management account is not active or has a billing issue, and a service control policy can block it",
 			"note: if the email address of its root user has a domain that is registered in the same account, the account may be lost with the domain",
+			"note: after it is reopened, EC2 instances have to be started, RDS databases restored from snapshots, and AWS Marketplace subscriptions made again",
 			`note: "State" in this shows how far the account is closed: | aws organizations describe-account --account-id 123456789012`,
 			linked,
 			notOnARealAccount,

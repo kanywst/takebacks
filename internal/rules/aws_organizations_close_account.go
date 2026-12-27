@@ -51,6 +51,12 @@ func awsOrganizationsCloseAccount() Rule {
 				},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "what does not start by itself", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember28(awsDocs+"accounts/latest/reference/manage-acct-reopening.html", "Some resources and subscriptions are not restored to a running state automatically."),
+				},
+			},
+			{
 				Kind: Loss, Wording: "everything in the account",
 				SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
@@ -78,6 +84,10 @@ func awsOrganizationsCloseAccount() Rule {
 			},
 			{
 				Text:      "if the email address of its root user has a domain that is registered in the same account, the account may be lost with the domain",
+				ShownWhen: NoteUntilOver,
+			},
+			{
+				Text:      "after it is reopened, EC2 instances have to be started, RDS databases restored from snapshots, and AWS Marketplace subscriptions made again",
 				ShownWhen: NoteUntilOver,
 			},
 			{

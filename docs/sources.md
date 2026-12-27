@@ -150,6 +150,8 @@ Read on 2026-12-27.
 >
 > If you delete a bucket in the shared global namespace, be aware that another AWS account can use the same general purpose bucket name for a new bucket and can therefore potentially receive requests intended for the deleted bucket.
 >
+> We recommend creating buckets in your account regional namespace for assurance that only your account can ever own these bucket names.
+>
 > If versioning is enabled, using the rb command with the --force parameter doesn't delete versioned objects, so the bucket deletion fails because the bucket isn't empty.
 
 <https://docs.aws.amazon.com/cli/latest/reference/s3/rb.html>
@@ -158,7 +160,7 @@ Read on 2026-12-27.
 >
 > Deletes all objects in the bucket including the bucket itself.
 
-All but the first were read on 2026-12-27.
+The quote about a namespace of your own was read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws dynamodb delete-table
 
@@ -197,6 +199,8 @@ The undo and the checks:
 > This SYSTEM on-demand backup expires automatically 35 days after its creation.
 >
 > Time at which the backup was created.
+>
+> Possible values: CREATING DELETED AVAILABLE
 
 What a restore does not bring back, and what it needs:
 
@@ -212,7 +216,11 @@ What a restore does not bring back, and what it needs:
 
 > When you restore the table, the backup restores to an independent table that is not part of the global table.
 
-The last four were read on 2026-12-28, the others after the first one on 2026-12-27.
+<https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Restore.Tutorial.html>
+
+> Tables restored from backups are always created using the DynamoDB Standard table class.
+
+The last two about `list-backups` and those about a restore were read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws rds delete-db-instance
 
@@ -258,7 +266,11 @@ The last four were read on 2026-12-28, the others after the first one on 2026-12
 
 > When you delete the DB instances, the cluster and its associated cluster volume remain even after you delete all the DB instances.
 
-All but the first two were read on 2026-12-27.
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html>
+
+> If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted.
+
+The last one was read on 2026-12-28, the others after the first two on 2026-12-27.
 
 ### The undo and the checks for aws rds delete-db-instance
 
@@ -277,6 +289,8 @@ From the final snapshot:
 > available - The DB snapshot is complete.
 >
 > manual - Return all DB snapshots that have been taken by my Amazon Web Services account.
+>
+> awsbackup - Return the DB snapshots managed by the Amazon Web Services Backup service.
 
 <https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html>
 
@@ -287,6 +301,10 @@ From the final snapshot:
 > If you don't specify a KMS key, the restored DB instance uses the same encryption settings as the DB snapshot.
 >
 > The key must be enabled, and you must have permission to use it.
+>
+> When you restore a snapshot of a magnetic volume, you must choose a different storage type
+>
+> if the source DB instance uses Oracle Transparent Data Encryption (TDE), the restored DB instance must use an option group that has the TDE option.
 
 From the kept automated backups:
 
@@ -307,6 +325,10 @@ From the kept automated backups:
 > RDS uploads transaction logs for DB instances to Amazon S3 every five minutes.
 >
 > If you don't specify a KMS key, the restored DB instance uses the same encryption settings as the source DB instance.
+>
+> Setting any database into one of these modes causes the latest restorable time to stop moving ahead for the whole instance.
+>
+> With the BYOL model, your RDS for Db2 DB instances must be associated with a custom parameter group that contains your IBM Site ID and your IBM Customer ID.
 
 <https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instances.html>
 
@@ -353,12 +375,16 @@ The page about the Recycle Bin is more exact about the volumes than the first on
 > Volumes deleted due to instance termination or root volume replacement are protected by Recycle Bin.
 >
 > Deleted resources are moved to the Recycle Bin only if they match an existing retention rule.
+>
+> You cannot restore these volumes but you can discover them if they have not yet been deleted.
 
 <https://docs.aws.amazon.com/cli/latest/reference/ec2/list-volumes-in-recycle-bin.html>
 
 > `list-volumes-in-recycle-bin [--volume-ids <value>]`
 >
 > Lists one or more volumes that are currently in the Recycle Bin.
+>
+> The date and time when the volume is to be permanently deleted from the Recycle Bin.
 
 <https://docs.aws.amazon.com/cli/latest/reference/ec2/terminate-instances.html>
 
@@ -370,7 +396,7 @@ The page about the Recycle Bin is more exact about the volumes than the first on
 
 > We release the public IP address when the instance is stopped, hibernated, or terminated.
 
-The quotes about IP addresses were read on 2026-12-28, the others after the first one on 2026-12-27.
+"These volumes" are those whose time in the Recycle Bin is over. This quote, the one about the date and time, and those about IP addresses were read on 2026-12-28, the others after the first one on 2026-12-27.
 
 ### aws ec2 delete-volume, delete-snapshot, deregister-image
 
@@ -436,11 +462,19 @@ Domains can go earlier, and the account with them:
 >
 > This also applies to member accounts whose root user email addresses use domains registered in this account.
 
-The same page has this for an account that its owner closed, so the rule does not use it:
+After it is reopened:
+
+<https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-reopening.html>
+
+> Some resources and subscriptions are not restored to a running state automatically.
+
+The page then names EC2 instances, RDS databases and AWS Marketplace subscriptions.
+
+The page about closing has this for an account that its owner closed, so the rule does not use it:
 
 > After you've closed it, you can reopen it within 90 days from the day you closed the account.
 
-The last two quotes about reopening and the last two about domains were read on 2026-12-28, the others on 2026-12-27.
+The last two quotes about reopening from the management account, the last two about domains and the one about what is not restored were read on 2026-12-28, the others on 2026-12-27.
 
 ### aws logs delete-log-group
 
@@ -464,6 +498,12 @@ The second page was read on 2026-12-28. The pages without a word about a way bac
 <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html>
 
 > When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.
+>
+> The message deletion process takes up to 60 seconds.
+>
+> Messages sent to the queue after you call PurgeQueue might be deleted while the queue is being purged.
+
+The last two were read on 2026-12-28.
 
 ## Google Cloud
 

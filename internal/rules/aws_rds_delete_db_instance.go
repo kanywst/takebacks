@@ -75,6 +75,14 @@ func rdsSnapshotAndBackups(final string) Outcome {
 					onDecember28(restoring, "The default DB parameter group is associated with the restored instance, unless you choose a different one."),
 				},
 			},
+			rdsMasterPassword(),
+			{
+				Kind: WayBackClaim, SourceHeading: "what the undo needs more", AppliesWhen: Always,
+				Evidence: []Evidence{
+					onDecember28(restoring, "When you restore a snapshot of a magnetic volume, you must choose a different storage type"),
+					onDecember28(restoring, "if the source DB instance uses Oracle Transparent Data Encryption (TDE), the restored DB instance must use an option group that has the TDE option."),
+				},
+			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the key of the instance", AppliesWhen: Always,
 				Evidence: []Evidence{
@@ -99,6 +107,7 @@ func rdsSnapshotAndBackups(final string) Outcome {
 			},
 			{Text: rdsNewInstance, ShownWhen: NoteAlways},
 			{Text: rdsNeedsTheKey, ShownWhen: NoteAlways},
+			{Text: "some instances need more options in the undo, for example with magnetic storage or Oracle TDE", ShownWhen: NoteAlways},
 		},
 		Tried: Tried{State: NotOnARealAccount},
 	}
@@ -165,6 +174,7 @@ func rdsKeptBackups() Outcome {
 					onDecember27(restoring, "The target database is created with most of the original configuration, but in a system-selected Availability Zone, with the default security group, the default subnet group, and the default DB parameter group."),
 				},
 			},
+			rdsMasterPassword(),
 			{
 				Kind: Loss, Wording: "the changes of its last minutes, if no backup has them yet",
 				SourceHeading: "its last minutes", AppliesWhen: Always,
@@ -178,6 +188,7 @@ func rdsKeptBackups() Outcome {
 			{
 				Kind: WayBackClaim, SourceHeading: "what shows that there are backups", AppliesWhen: Always,
 				Evidence: []Evidence{
+					onDecember28(inTime, "Setting any database into one of these modes causes the latest restorable time to stop moving ahead for the whole instance."),
 					onDecember28(instances, "The latest time to which a database in this DB instance can be restored with point-in-time restore."),
 					onDecember27(listed, "retained - Automated backups for deleted instances and after backup replication is stopped."),
 					onDecember28(listed, "The latest time you can restore an instance to."),
@@ -186,6 +197,12 @@ func rdsKeptBackups() Outcome {
 			{
 				Kind: WayBackClaim, SourceHeading: "what the backups do not say", AppliesWhen: Always,
 				Evidence: []Evidence{onDecember27(rdsRetaining, "Retained automated backups don't contain information about parameters or option groups.")},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "what the undo needs more", AppliesWhen: Always,
+				Evidence: []Evidence{
+					onDecember28(inTime, "With the BYOL model, your RDS for Db2 DB instances must be associated with a custom parameter group that contains your IBM Site ID and your IBM Customer ID."),
+				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the key of the instance", AppliesWhen: Always,
@@ -206,7 +223,7 @@ func rdsKeptBackups() Outcome {
 		)},
 		Checks: []Check{
 			{
-				Text: `is "BackupRetentionPeriod" above 0, and is there a "LatestRestorableTime"?`, Moment: BeforeRun,
+				Text: `is "BackupRetentionPeriod" above 0, and is "LatestRestorableTime" only a few minutes ago?`, Moment: BeforeRun,
 				Command: readingAWS(
 					"aws rds describe-db-instances --db-instance-identifier <instance>", "describe-db-instances [--db-instance-identifier <value>]",
 					"The number of days for which automatic DB snapshots are retained.", instance,
@@ -225,6 +242,7 @@ func rdsKeptBackups() Outcome {
 			{Text: "the kept backups do not say which parameter and option groups it used", ShownWhen: NoteAlways},
 			{Text: rdsNewInstance, ShownWhen: NoteAlways},
 			{Text: rdsNeedsTheKey, ShownWhen: NoteAlways},
+			{Text: "some instances need more options in the undo, for example Db2 with your own licence", ShownWhen: NoteAlways},
 			{Text: "an Aurora instance keeps its data in the cluster, and this undo is not for it", ShownWhen: NoteAlways},
 		},
 		Tried: Tried{State: NotOnARealAccount},
@@ -270,8 +288,27 @@ func rdsNothingKept() Outcome {
 					onDecember28(snapshots, "manual - Return all DB snapshots that have been taken by my Amazon Web Services account."),
 				),
 			},
+			{
+				Text: "a snapshot of AWS Backup is not in that list. Is there one of your instance in this one?", ShownWhen: NoteAlways,
+				Command: readingWith(
+					"aws rds describe-db-snapshots --snapshot-type awsbackup",
+					onDecember27(snapshots, "describe-db-snapshots [--db-instance-identifier <value>] [--db-snapshot-identifier <value>]"),
+					onDecember28(snapshots, "awsbackup - Return the DB snapshots managed by the Amazon Web Services Backup service."),
+				),
+			},
 			rdsOtherRegionNote(),
 			{Text: "an Aurora instance keeps its data in the cluster", ShownWhen: NoteAlways},
+		},
+	}
+}
+
+// rdsMasterPassword goes at once, whatever else is kept.
+func rdsMasterPassword() Claim {
+	return Claim{
+		Kind: Loss, Wording: "its master password, if RDS kept it in Secrets Manager",
+		SourceHeading: "its master password", AppliesWhen: Always,
+		Evidence: []Evidence{
+			onDecember28(rdsGuide+"rds-secrets-manager.html", "If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted."),
 		},
 	}
 }

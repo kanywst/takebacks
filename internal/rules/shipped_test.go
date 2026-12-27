@@ -123,6 +123,8 @@ func TestShippedQuotes(t *testing.T) {
 		},
 		"aws sqs purge-queue": {
 			{"it cannot be undone", "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.", "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
+			{"messages sent after it", purgeTakes, "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
+			{"messages sent after it", purgeAfter, "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"},
 		},
 		"docker volume rm": {
 			{"what the command does", "Remove one or more volumes", volumeRm},

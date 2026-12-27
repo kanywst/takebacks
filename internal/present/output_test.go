@@ -244,11 +244,22 @@ func TestMockup4a(t *testing.T) {
 NO the documentation says it cannot be undone
 
   lost    every message in the queue
+  note    messages that are sent in the 60 seconds after the run can be deleted
+          too
   source  it cannot be undone:
           "When you use the PurgeQueue action, you can't retrieve any messages
           deleted from a queue."
           https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
           checked 2026-12-27
+
+          messages sent after it:
+          "The message deletion process takes up to 60 seconds."
+          https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
+          checked 2026-12-28
+          "Messages sent to the queue after you call PurgeQueue might be
+          deleted while the queue is being purged."
+          https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
+          checked 2026-12-28
 
 Information from vendor documentation, not a guarantee.
 `)

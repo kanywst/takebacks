@@ -19,11 +19,12 @@ func awsS3Rb() Rule {
 					Kind: WayBackClaim, SourceHeading: "the name of the bucket", AppliesWhen: Always,
 					Evidence: []Evidence{
 						onDecember27(guide, "If you delete a bucket in the shared global namespace, be aware that another AWS account can use the same general purpose bucket name for a new bucket and can therefore potentially receive requests intended for the deleted bucket."),
+						onDecember28(guide, "We recommend creating buckets in your account regional namespace for assurance that only your account can ever own these bucket names."),
 					},
 				},
 			},
 			Notes: []Note{{
-				Text:      "somebody else can take the name of the bucket, and then gets the requests that are still sent to it",
+				Text:      "unless the name of the bucket is in the namespace of your account, somebody else can take it, and then gets the requests that are still sent to it",
 				ShownWhen: NoteAlways,
 			}},
 		}

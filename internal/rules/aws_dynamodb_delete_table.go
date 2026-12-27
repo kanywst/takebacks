@@ -38,10 +38,11 @@ func awsDynamoDBDeleteTable() Rule {
 			},
 			{
 				Kind:          Loss,
-				Wording:       "settings that a restore does not bring back: auto scaling, IAM policies, alarms, tags, streams, time to live, deletion protection and point-in-time recovery",
+				Wording:       "settings that a restore does not bring back: auto scaling, IAM policies, alarms, tags, streams, time to live, table class, deletion protection and point-in-time recovery",
 				SourceHeading: "what is always lost", AppliesWhen: Always,
 				Evidence: []Evidence{
 					onDecember28(guide+"CreateBackup.html", "You must manually set up the following on the restored table: Auto scaling policies AWS Identity and Access Management (IAM) policies Amazon CloudWatch metrics and alarms Tags Stream settings Time to Live (TTL) settings Deletion protection settings Point in time recovery (PITR) settings"),
+					onDecember28(guide+"Restore.Tutorial.html", "Tables restored from backups are always created using the DynamoDB Standard table class."),
 				},
 			},
 			{
@@ -57,6 +58,7 @@ func awsDynamoDBDeleteTable() Rule {
 				Evidence: []Evidence{
 					onDecember27(recovery, "ContinuousBackupsStatus is always ENABLED for a DynamoDB table and can't be disabled."),
 					onDecember28(backups, "Time at which the backup was created."),
+					onDecember28(backups, "Possible values: CREATING DELETED AVAILABLE"),
 				},
 			},
 			{
@@ -88,7 +90,7 @@ func awsDynamoDBDeleteTable() Rule {
 			},
 			{
 				// The list can have the backup of an older table with the same name.
-				Text: "is there a backup of your table from the time of the run?", Moment: AfterRun,
+				Text: `is there a backup of your table from the time of the run, with "BackupStatus" "AVAILABLE"?`, Moment: AfterRun,
 				Command: readingAWS(
 					"aws dynamodb list-backups --backup-type SYSTEM", "list-backups [--table-name <value>]",
 					"SYSTEM - If you delete a table with point-in-time recovery enabled, a SYSTEM backup is automatically created and is retained for 35 days (at no additional cost).",

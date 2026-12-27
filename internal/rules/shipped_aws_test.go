@@ -40,6 +40,22 @@ const (
 	latestBefore  = "The latest time to which a database in this DB instance can be restored with point-in-time restore."
 	latestAfter   = "The latest time you can restore an instance to."
 
+	secretGoes   = "If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted."
+	timeStops    = "Setting any database into one of these modes causes the latest restorable time to stop moving ahead for the whole instance."
+	noMagnetic   = "When you restore a snapshot of a magnetic volume, you must choose a different storage type"
+	needsTDE     = "if the source DB instance uses Oracle Transparent Data Encryption (TDE), the restored DB instance must use an option group that has the TDE option."
+	needsIBM     = "With the BYOL model, your RDS for Db2 DB instances must be associated with a custom parameter group that contains your IBM Site ID and your IBM Customer ID."
+	backupsOfAWS = "awsbackup - Return the DB snapshots managed by the Amazon Web Services Backup service."
+
+	standardClass = "Tables restored from backups are always created using the DynamoDB Standard table class."
+	tableStatus   = "Possible values: CREATING DELETED AVAILABLE"
+	ownNamespace  = "We recommend creating buckets in your account regional namespace for assurance that only your account can ever own these bucket names."
+	exitTime      = "The date and time when the volume is to be permanently deleted from the Recycle Bin."
+	afterExit     = "You cannot restore these volumes but you can discover them if they have not yet been deleted."
+	notRunning    = "Some resources and subscriptions are not restored to a running state automatically."
+	purgeTakes    = "The message deletion process takes up to 60 seconds."
+	purgeAfter    = "Messages sent to the queue after you call PurgeQueue might be deleted while the queue is being purged."
+
 	elasticIP = "Any Elastic IP addresses associated with the instance are detached."
 	publicIP  = "We release the public IP address when the instance is stopped, hibernated, or terminated."
 
@@ -56,6 +72,8 @@ var awsLater = []string{
 	snapDefaults, snapParameter, snapKey, snapKeyOn, timeKey, everyFive, notForAurora, latestBefore, latestAfter,
 	"manual - Return all DB snapshots that have been taken by my Amazon Web Services account.",
 	elasticIP, publicIP, oldEvents, billingIssue, policyBlocks, noEmail, noEmailToo,
+	secretGoes, timeStops, noMagnetic, needsTDE, needsIBM, backupsOfAWS,
+	standardClass, tableStatus, ownNamespace, exitTime, afterExit, notRunning, purgeTakes, purgeAfter,
 }
 
 var (
@@ -68,6 +86,9 @@ var (
 		{"its settings", "The target database is created from the source database restore point with most of the source's original configuration, including the default security group and DB parameter group.", awsCLI + fromSnap},
 		{"its settings", snapDefaults, rdsPages + "USER_RestoreFromSnapshot.html"},
 		{"its settings", snapParameter, rdsPages + "USER_RestoreFromSnapshot.html"},
+		{"its master password", secretGoes, rdsPages + "rds-secrets-manager.html"},
+		{"what the undo needs more", noMagnetic, rdsPages + "USER_RestoreFromSnapshot.html"},
+		{"what the undo needs more", needsTDE, rdsPages + "USER_RestoreFromSnapshot.html"},
 		{"the key of the instance", snapKey, rdsPages + "USER_RestoreFromSnapshot.html"},
 		{"the key of the instance", snapKeyOn, rdsPages + "USER_RestoreFromSnapshot.html"},
 		{"its automated backups are lost", "The default is to remove automated backups immediately after the DB instance is deleted.", awsCLI + "rds/delete-db-instance.html"},
@@ -83,6 +104,8 @@ var (
 		{"the backups expire", "You can remove a retained automated backup in the same way that you can delete a DB instance.", retaining},
 		{"its settings", "The target database is created with most of the original configuration, but in a system-selected Availability Zone, with the default security group, the default subnet group, and the default DB parameter group.", awsCLI + toTime},
 		{"its last minutes", everyFive, rdsPages + "USER_PIT.html"},
+		{"what the undo needs more", needsIBM, rdsPages + "USER_PIT.html"},
+		{"what shows that there are backups", timeStops, rdsPages + "USER_PIT.html"},
 		{"the key of the instance", timeKey, rdsPages + "USER_PIT.html"},
 		{"what the backups do not say", "Retained automated backups don't contain information about parameters or option groups.", retaining},
 		{"lost if automated backups were off", "If you don't take a final snapshot, then no final snapshot exists that you can restore later.", rdsPages + "USER_DeleteInstance.html"},
@@ -104,6 +127,7 @@ var (
 		{"what is lost", "Deleting a database instance removes all its data and can affect related resources.", rdsPages + "USER_DeleteInstance.html"},
 		{"what is lost", "If you don't take a final snapshot, then no final snapshot exists that you can restore later.", rdsPages + "USER_DeleteInstance.html"},
 		{"what is lost", "The default is to remove automated backups immediately after the DB instance is deleted.", awsCLI + "rds/delete-db-instance.html"},
+		{"the output of aws rds describe-db-snapshots", backupsOfAWS, awsCLI + "rds/describe-db-snapshots.html"},
 		{"earlier manual snapshots stay", "When you delete your DB instance, RDS doesn't delete manual DB snapshots.", rdsPages + "USER_DeleteInstance.html"},
 		{"the output of aws rds describe-db-snapshots", "manual - Return all DB snapshots that have been taken by my Amazon Web Services account.", awsCLI + "rds/describe-db-snapshots.html"},
 	}
@@ -132,6 +156,7 @@ var awsQuotes = map[string][][3]string{
 		{"what is lost", "Deletes an empty S3 bucket.", awsCLI + "s3/rb.html"},
 		{"what is lost", "Deletes all objects in the bucket including the bucket itself.", awsCLI + "s3/rb.html"},
 		{"the name of the bucket", "If you delete a bucket in the shared global namespace, be aware that another AWS account can use the same general purpose bucket name for a new bucket and can therefore potentially receive requests intended for the deleted bucket.", awsS3 + "userguide/delete-bucket.html"},
+		{"the name of the bucket", ownNamespace, awsS3 + "userguide/delete-bucket.html"},
 		{"a bucket with versioning", "If versioning is enabled, using the rb command with the --force parameter doesn't delete versioned objects, so the bucket deletion fails because the bucket isn't empty.", awsS3 + "userguide/delete-bucket.html"},
 	},
 	"aws dynamodb delete-table": {
@@ -140,6 +165,8 @@ var awsQuotes = map[string][][3]string{
 		{"the period", "The system backup will be created upon table deletion, and is a snapshot of the table right before the table is deleted.", tablePITR},
 		{"the undo", "You can use the system backup to restore the deleted table to the state it was in before deletion.", tablePITR},
 		{"what is always lost", tableSettings, awsSite + "amazondynamodb/latest/developerguide/CreateBackup.html"},
+		{"what is always lost", standardClass, awsSite + "amazondynamodb/latest/developerguide/Restore.Tutorial.html"},
+		{"what the check does not count", tableStatus, systemList},
 		{"what is lost without the backup", "The DeleteTable operation deletes a table and all of its items.", deleteTable},
 		{"what the check does not count", "ContinuousBackupsStatus is always ENABLED for a DynamoDB table and can't be disabled.", tablePITR},
 		{"what the check does not count", tableBackupTime, systemList},
@@ -159,6 +186,8 @@ var awsQuotes = map[string][][3]string{
 		{"the volumes that go with it", "All attached Amazon EBS volumes that are configured to be deleted on termination are also permanently deleted and can't be recovered.", ec2Guide + "terminating-instances.html"},
 		{"the volumes that go with it", "Volumes deleted due to instance termination or root volume replacement are protected by Recycle Bin.", awsSite + "ebs/latest/userguide/recycle-bin-factors.html"},
 		{"the volumes that go with it", "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule.", awsSite + "ebs/latest/userguide/recycle-bin-factors.html"},
+		{"what the Recycle Bin still has", exitTime, awsCLI + "ec2/list-volumes-in-recycle-bin.html"},
+		{"what the Recycle Bin still has", afterExit, awsSite + "ebs/latest/userguide/recycle-bin-factors.html"},
 		{"the volumes that stay", "For Amazon EBS root volumes and data volumes, the outcome depends on the Delete on termination setting of each volume.", ec2Guide + "how-ec2-instance-termination-works.html"},
 		{"its IP address", publicIP, ec2Guide + "using-instance-addressing.html"},
 		{"its IP address", elasticIP, ec2Guide + "how-ec2-instance-termination-works.html"},
@@ -190,6 +219,7 @@ var awsQuotes = map[string][][3]string{
 		{"domains can go earlier", "After the domain has been suspended, and depending on the domain's registrar, we will either delete the domain within 30 days or release the domain to its registrar.", closing},
 		{"the email address of the account", noEmail, closing},
 		{"the email address of the account", noEmailToo, closing},
+		{"what does not start by itself", notRunning, awsSite + "accounts/latest/reference/manage-acct-reopening.html"},
 		{"what is lost when the time is over", "After 90 days, AWS permanently closes the account, and you can't reopen it.", reopening},
 		{"what is lost when the time is over", "Resources remaining within the account after closing will be automatically deleted after 90 days.", closeRef},
 		{"a linked account", "If the Amazon Web Services account you attempt to close is linked to an Amazon Web Services GovCloud (US) account, the CloseAccount request will close both accounts.", closeRef},

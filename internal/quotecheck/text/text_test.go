@@ -39,23 +39,45 @@ func TestWhatNoReaderSeesIsLeftOut(t *testing.T) {
 		"a<script>no</script b":            "a",
 		"a<style>no<script></style>b":      "ab",
 		"a<template>no</template>b":        "ab",
-		"a<template>no<template>no</template>no</template>b": "ab",
-		"a<template>no<template>no</template>no":             "a",
-		"a<svg><text>no</text></svg>b":                       "ab",
-		"a<svg>no<svg>no</svg>no</svg>b":                     "ab",
-		"a<svg/>b":                                           "ab",
-		"a<svg width='1' />b":                                "ab",
-		"a<svg width=1/>no</svg>b":                           "ab", // the slash belongs to the value
-		"a<svg>no<svg/>no</svg>b":                            "ab",
-		"a<template/>no</template>b":                         "ab", // only svg can close itself
-		"a<script/>no</script>b":                             "ab",
-		"a<template>no<svg>no</template>b":                   "ab", // the other name does not count
-		"a<template>no</svg>no</template>b":                  "ab",
-		"a<svg>no<template>no</svg>b":                        "ab",
-		"a<svg>no":                                           "a",
-		"a<p hidden>b</p><p style='display:none'>c</p>":      "a b c", // cannot be told apart
-		"a<scripted>b</scripted>":                            "a b",
-		"a</script>b</template>c</svg>d":                     "a b c d",
+		"a<template>no<template>no</template>no</template>b":    "ab",
+		"a<template>no<template>no</template>no":                "a",
+		"a<svg><text>no</text></svg>b":                          "ab",
+		"a<svg>no<svg>no</svg>no</svg>b":                        "ab",
+		"a<svg/>b":                                              "ab",
+		"a<svg width='1' />b":                                   "ab",
+		"a<svg width=1/>no</svg>b":                              "ab", // the slash belongs to the value
+		"a<svg>no<svg/>no</svg>b":                               "ab",
+		"a<template/>no</template>b":                            "ab", // only svg can close itself
+		"a<script/>no</script>b":                                "ab",
+		"a<template>no<svg>no</template>b":                      "ab", // the other name does not count
+		"a<template>no</svg>no</template>b":                     "ab",
+		"a<svg>no<template>no</svg>b":                           "ab",
+		"a<svg>no":                                              "a",
+		"a<p hidden>b</p><p style='display:none'>c</p>":         "a b c", // cannot be told apart
+		"a<scripted>b</scripted>":                               "a b",
+		"a</script>b</template>c</svg>d":                        "a b c d",
+		"a<iframe>no</iframe>b":                                 "ab",
+		"a<IFRAME src='x'><p>no</p></Iframe >b":                 "ab",
+		"a<noembed>no</noembed>b":                               "ab",
+		"a<noframes><p>no</p></noframes>b":                      "ab",
+		"a<iframe>no<!-- </iframe>b":                            "ab", // nothing in it is a comment
+		"a<iframe>no":                                           "a",
+		"a<template><iframe></template></iframe>no</template>b": "ab",
+	})
+}
+
+// The end of a tag that has no name is a comment for a browser, up to the next >.
+func TestAnEndWithoutANameIsAComment(t *testing.T) {
+	checkTexts(t, map[string]string{
+		"a</>b":                          "ab",
+		"a</ p>b":                        "ab",
+		"a</1 no>b":                      "ab",
+		"a</é no>b":                      "ab",
+		"a</ no '>' b":                   "a' b", // a quote mark hides nothing in it
+		"a</ no":                         "a",
+		"a</":                            "a</", // nothing comes after it
+		"a<template></ </template>no":    "a",   // the closing tag is a part of the comment
+		"a<template></ x>no</template>b": "ab",
 	})
 }
 
@@ -102,10 +124,7 @@ func TestWhereATagStartsAndEnds(t *testing.T) {
 		"a<1>b":                "a<1>b",
 		"a<>b":                 "a<>b",
 		"a< p>b":               "a< p>b",
-		"a</>b":                "a</>b",
-		"a</ p>b":              "a</ p>b",
 		"a<":                   "a<",
-		"a</":                  "a</",
 		"a<é>b":                "a<é>b",
 		"<<<<":                 "<<<<",
 		"a > b":                "a > b",

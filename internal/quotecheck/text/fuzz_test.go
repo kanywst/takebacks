@@ -84,6 +84,7 @@ var unseen = []string{
 	"<template><title></template></title>@</template>", "<template><b x='</template>'>@</template>",
 	"<svg><!-- </svg> -->@</svg>", "<svg><script></svg></script>@</svg>", "<svg><style></svg></style>@</svg>",
 	"<svg><![CDATA[></svg>]]>@</svg>", "<svg></template>@</svg>", "<template></svg>@</template>",
+	"<iframe>@</iframe>", "<noembed>@</noembed>", "<noframes>@</noframes>", "<iframe>@", "</ @>", "</ @",
 }
 
 func FuzzUnseen(f *testing.F) {

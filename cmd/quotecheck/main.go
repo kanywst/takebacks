@@ -15,12 +15,15 @@ import (
 )
 
 func main() {
+	arguments := os.Args[min(1, len(os.Args)):] // a caller can leave out even the name
+	os.Exit(start(shippedCall(arguments), os.Stdout, os.Stderr))
+}
+
+// shippedCall looks up everything that ships. It names no way to the sites, so
+// the real ones are asked.
+func shippedCall(arguments []string) quotecheck.Invocation {
 	shipped := rules.Shipped()
-	os.Exit(start(quotecheck.Invocation{
-		Arguments: os.Args[min(1, len(os.Args)):], // a caller can leave out even the name
-		Quotes:    shipped.Quotes(),
-		Pages:     shipped.PagesRead(),
-	}, os.Stdout, os.Stderr))
+	return quotecheck.Invocation{Arguments: arguments, Quotes: shipped.Quotes(), Pages: shipped.PagesRead()}
 }
 
 // start is everything but the shipped rules and the real sites. A crash is not

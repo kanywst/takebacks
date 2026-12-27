@@ -206,7 +206,7 @@ func fitsStep(a, b Shown) bool {
 
 // realAnswers asks for each real value at one moment. It gives a problem when a
 // value that is stopped is not marked, or the other way round.
-func (c openCall) realAnswers(ask func(string, *time.Time) Answer, ran *time.Time) (all []ThingResult, problems []string) {
+func (c openCall) realAnswers(ask func(string, *time.Time) Answer, ran *time.Time) (all []realAnswer, problems []string) {
 	left := map[string]bool{}
 	for _, value := range c.values {
 		command := strings.ReplaceAll(c.call, "VALUE", value.text)
@@ -222,7 +222,7 @@ func (c openCall) realAnswers(ask func(string, *time.Time) Answer, ran *time.Tim
 		case value.stoppedBy != "" && reason != value.stoppedBy:
 			problems = append(problems, fmt.Sprintf("%q gives %q and not %q", command, reason, value.stoppedBy))
 		case value.stoppedBy == "":
-			all = append(all, results[0]) // the answer for the whole command
+			all = append(all, realAnswer{command, results[0]}) // the answer for the whole command
 		}
 	}
 	for name, hasValue := range left {
@@ -243,8 +243,8 @@ func TestTheAnswerForAnOpenWordIsTrueForEveryValue(t *testing.T) {
 		periods := []time.Duration{day}
 		real, _ := c.realAnswers(ask, nil)
 		for _, r := range real {
-			if r.Limit != nil && !slices.Contains(periods, r.Limit.Period) {
-				periods = append(periods, r.Limit.Period)
+			if limit := r.result.Limit; limit != nil && !slices.Contains(periods, limit.Period) {
+				periods = append(periods, limit.Period)
 			}
 		}
 		for _, open := range c.open {
@@ -256,8 +256,8 @@ func TestTheAnswerForAnOpenWordIsTrueForEveryValue(t *testing.T) {
 				}
 				// The first result is the answer for the command.
 				answer := ask(command, ran).Results[0]
-				if why := contradicts(answer, real); why != "" {
-					t.Errorf("%s at %v: got %v %q %+v: %s", command, ran, answer.Verdict, answer.Reason, answer.Limit, why)
+				if message := promisesTooMuch(c.rule, command, ran, answer, real); message != "" {
+					t.Error(message)
 				}
 			}
 		}

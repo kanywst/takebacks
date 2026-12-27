@@ -184,7 +184,7 @@ func TestNothingMakesAnAnswerBetter(t *testing.T) {
 						after := c.ask(changed, ran).Results[0]
 						compared++
 						if helped(before, after) {
-							t.Errorf("%q: %v\n%q: %v %+v", call, before.Verdict, changed, after.Verdict, after.Limit)
+							t.Error(betterAnswer(rule.CommandName, call, changed, ran, before, after))
 						}
 					}
 					for _, changed := range unknownOptions {

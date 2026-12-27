@@ -147,8 +147,12 @@ func drop() rules.Rule {
 func wipe() rules.Rule {
 	r := rule("demo wipe", rules.NotKnown)
 	r.SupportsDoubleDash, r.Things.Min = rules.Yes, 0
+	one := restorable("one thing", []rules.Test{{Kind: rules.ThingNamed}}, "A wiped thing can be restored at any time.", nil)
+	fromCopy := command("demo restore <thing> --copy <copy>", false)
+	fromCopy.Placeholders = append(fromCopy.Placeholders, rules.Placeholder{Name: "<copy>", FilledFrom: rules.Person})
+	one.UndoSteps = []rules.UndoStep{{Command: fromCopy}}
 	r.Outcomes = []rules.Outcome{
-		restorable("one thing", []rules.Test{{Kind: rules.ThingNamed}}, "A wiped thing can be restored at any time.", nil),
+		one,
 		{
 			CaseName: "all of them", WayBack: rules.Documented,
 			Claims: []rules.Claim{

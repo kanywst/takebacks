@@ -97,7 +97,7 @@ In each Red step the tests are written first and run, and the output of the fail
 ### What Holds for the Whole Program
 
 - [x] **Step 25. What the code may use.** First the samples that have to be found, then the lists: `encoding/json` in `internal/present` only, and no way from the program to `internal/demo` or `internal/present/presenttest`. Stories: US4.2.
-- [ ] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
+- [x] **Step 26. Every part of the form is used.** The test with reflection over both catalogues, which names what no test rule uses (BR18.2, NFR9.11). Stories: US2.2, US3.2.
 - [ ] **Step 27. Built program.** The watched runs grow from nine to eleven, and the environment and files named like variables and wildcards change nothing (NFR3.5). Stories: US4.2.
 - [ ] **Step 28. Random input.** `FuzzNamesAndValues`, and `FuzzCommandText` in both forms. Each runs for 15 seconds here as well. Stories: US2.2, US3.1.
 - [ ] **Step 29. Time.** `TestSpeedOfManyThings`, `TestSpeedOfLongRows`, `TestTimeGrowsWithThings`, and `TestSpeedOfAnswers` with `--json`. They run when `TAKEBACKS_RUNNER_TESTS` is set. Here they are tried once in a throwaway Linux container. Stories: US2.3, US4.2.

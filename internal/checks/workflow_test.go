@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -28,7 +29,25 @@ const triggers = `  pull_request:
   push:
     branches: [main]
     paths-ignore: ["aidlc/**"]
-  workflow_dispatch:`
+  workflow_dispatch:
+  workflow_call:`
+
+// The number of a run is not enough here: a workflow that calls this one gives it
+// its own number, and that could be the number of another run.
+const parallelRuns = `  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: true`
+
+// releaseTrial stands in the job build. So a broken script shows in a pull request
+// and not at a release.
+const releaseTrial = `      - name: Build a release twice, with the same result, and try it
+        run: |
+          .github/scripts/build-release.sh v0.0.0 files
+          sleep 2
+          .github/scripts/build-release.sh v0.0.0 again
+          diff --recursive files again
+          mkdir unpacked
+          tar -xzf files/takebacks_0.0.0_linux_amd64.tar.gz -C unpacked
+          .github/scripts/try-release.sh unpacked/takebacks v0.0.0`
 
 var (
 	pinnedAction = regexp.MustCompile(`^(- )?uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$`)
@@ -80,8 +99,25 @@ func jobs(workflow string) []string {
 	return names
 }
 
+// These are the only exceptions from the rules for every workflow, each for one job
+// of one file. GitHub allows no time limit for a job that calls a workflow, and
+// the jobs of the called file have their own.
+var (
+	mayWrite = map[string][]string{
+		"release.yml": {"version", "draft"},
+		"publish.yml": {"find", "publish"},
+	}
+	mayCall = map[string]map[string]string{
+		"release.yml": {
+			"checks": "uses: ./.github/workflows/checks.yml",
+			"quotes": "uses: ./.github/workflows/quote-check.yml",
+		},
+		"publish.yml": {"quotes": "uses: ./.github/workflows/quote-check.yml"},
+	}
+)
+
 // problemsOfEveryWorkflow has the rules that hold for each file in the folder.
-func problemsOfEveryWorkflow(workflow string) []string {
+func problemsOfEveryWorkflow(name, workflow string) []string {
 	var found []string
 	report := func(format string, values ...any) { found = append(found, fmt.Sprintf(format, values...)) }
 
@@ -90,23 +126,59 @@ func problemsOfEveryWorkflow(workflow string) []string {
 			report("the word %s", word)
 		}
 	}
-	if got := block(workflow, "permissions:"); strings.Count(workflow, "permissions") != 1 || !slices.Equal(got, []string{"  contents: read"}) {
-		report("other permissions: %q", got)
-	}
 	if !slices.Equal(block(workflow, "defaults:"), []string{"  run:", "    shell: bash"}) {
 		report("the shell is not bash")
 	}
+	permissions, calls := 1, 0 // the ones that are allowed
 	for _, job := range jobs(workflow) {
-		if !slices.ContainsFunc(block(workflow, "  "+job+":"), timeLimit.MatchString) {
+		lines := block(workflow, "  "+job+":")
+		text := strings.Join(lines, "\n")
+		called, isCall := mayCall[name][job]
+		switch {
+		case isCall && slices.Contains(lines, "    "+called):
+			calls++
+		case !slices.ContainsFunc(lines, timeLimit.MatchString):
 			report("%s has no time limit", job)
 		}
+		if slices.Contains(mayWrite[name], job) && slices.Equal(block(text, "    permissions:"), []string{"      contents: write"}) {
+			permissions++
+			for action := range countActions(text) {
+				if action != "actions/download-artifact" {
+					report("%s may write and uses %s", job, action)
+				}
+			}
+			if usesGo.MatchString(text) || strings.Contains(text, "scripts/") {
+				report("%s may write and runs our code", job)
+			}
+		}
+	}
+	if got := block(workflow, "permissions:"); strings.Count(workflow, "permissions") != permissions || !slices.Equal(got, []string{"  contents: read"}) {
+		report("other permissions: %q", got)
 	}
 
 	lines := map[string]int{}
+	command := -1 // how far to the right the command starts that a line belongs to
 	for line := range strings.SplitSeq(workflow, "\n") {
+		start := indent(line)
 		line = strings.TrimSpace(line)
 		lines[line]++
-		if strings.Contains(line, "uses:") && !pinnedAction.MatchString(line) {
+		if line != "" && start <= command {
+			command = -1
+		}
+		if entry, isFirst := strings.CutPrefix(line, "- "); strings.HasPrefix(entry, "run:") {
+			command = start
+			if isFirst {
+				command += 2
+			}
+		}
+		if command >= 0 && strings.Contains(line, "${{") {
+			report("a value inside a command: %s", line)
+		}
+		switch {
+		case !strings.Contains(line, "uses:") || pinnedAction.MatchString(line):
+		case calls > 0 && slices.Contains(slices.Collect(maps.Values(mayCall[name])), line):
+			calls--
+		default:
 			report("an action without a full hash: %s", line)
 		}
 		if strings.Contains(line, "go-version") && line != "go-version-file: go.mod" {
@@ -135,11 +207,17 @@ func countActions(workflow string) map[string]int {
 }
 
 func (c checkFiles) problems() []string {
-	found := problemsOfEveryWorkflow(c.workflow)
+	found := problemsOfEveryWorkflow("checks.yml", c.workflow)
 	report := func(format string, values ...any) { found = append(found, fmt.Sprintf(format, values...)) }
 
 	if got := strings.Join(block(c.workflow, "on:"), "\n"); got != triggers {
 		report("other triggers: %q", got)
+	}
+	if got := strings.Join(block(c.workflow, "concurrency:"), "\n"); got != parallelRuns {
+		report("other rules for parallel runs: %q", got)
+	}
+	if !strings.HasSuffix(strings.Join(block(c.workflow, "  build:"), "\n"), "\n"+releaseTrial) {
+		report("no release is built and tried")
 	}
 
 	c.versions(report)
@@ -397,6 +475,10 @@ func TestBrokenChecksAreFound(t *testing.T) {
 		{"more permissions", workflow, "  contents: read\n", "  contents: read\n  packages: write\n", "other permissions"},
 		{"permission to write", workflow, "  contents: read\n", "  contents: write\n", "other permissions"},
 		{"permissions of a job", workflow, "  linters:\n", "  linters:\n    permissions: write-all\n", "other permissions"},
+		{"permission to write for a job", workflow, "  linters:\n", "  linters:\n    permissions:\n      contents: write\n", "other permissions"},
+		{"a call of another workflow", workflow, "  all-checks:\n", "  quotes:\n    uses: ./.github/workflows/quote-check.yml\n  all-checks:\n", "an action without a full hash"},
+		{"a job that calls a workflow and may not", workflow, "  all-checks:\n", "  quotes:\n    uses: ./.github/workflows/quote-check.yml\n  all-checks:\n", "quotes has no time limit"},
+		{"a value inside a command", workflow, "        run: go vet ./...\n", "        run: go vet ${{ github.ref }}\n", "a value inside a command"},
 		{"a secret", workflow, "CGO_ENABLED: 0", "KEY: ${{ secrets.KEY }}", "the word secrets"},
 		{"more rights for foreign code", workflow, "  pull_request:\n", "  pull_request_target:\n", "other triggers"},
 		{"a pull request that is not checked", workflow, "  pull_request:\n", "  pull_request:\n    paths-ignore: [docs/**]\n", "other triggers"},
@@ -409,6 +491,11 @@ func TestBrokenChecksAreFound(t *testing.T) {
 		{"a cache", workflow, "          cache: false\n", "", "a cache"},
 		{"another cache", workflow, "actions/checkout@", "actions/cache@", "the word actions/cache"},
 		{"another shell", workflow, "    shell: bash\n", "    shell: sh\n", "the shell is not bash"},
+		{"no release build", workflow, "\n" + releaseTrial + "\n", "\n", "no release is built and tried"},
+		{"two release builds that are not compared", workflow, "          diff --recursive files again\n", "", "no release is built and tried"},
+		{"a release that is not tried", workflow, "          .github/scripts/try-release.sh unpacked/takebacks v0.0.0\n", "", "no release is built and tried"},
+		{"no other workflow can call it", workflow, "  workflow_call:\n", "", "other triggers"},
+		{"two runs that share a number", workflow, "github.run_id", "github.run_number", "other rules for parallel runs"},
 		{"nolintlint is off", linter, "    - nolintlint\n", "", "nolintlint is off"},
 		{"a reason is not needed", linter, "require-explanation: true", "require-explanation: false", "nolintlint asks for something else"},
 		{"the linter is not named", linter, "      require-specific: true\n", "", "nolintlint asks for something else"},

@@ -63,27 +63,32 @@ var versionOfAction = regexp.MustCompile(`(?m)^( *- uses: [\w./-]+)@.*$`)
 // quoteWorkflowProblems compares the file with the text above, and its versions
 // with those of the other workflow.
 func quoteWorkflowProblems(workflow, checks string) []string {
-	found := problemsOfEveryWorkflow(workflow)
+	found := append(problemsOfEveryWorkflow("quote-check.yml", workflow), otherText(workflow, quoteWorkflow)...)
+	for line := range strings.Lines(workflow) {
+		if strings.Contains(line, "uses:") && !strings.Contains(checks, line) {
+			found = append(found, "another version than in checks.yml: "+strings.TrimSpace(line))
+		}
+	}
+	return found
+}
+
+// otherText gives the first line that is not as in the wanted text. Comments and
+// the versions of actions do not count.
+func otherText(workflow, wanted string) []string {
 	var lines []string
 	for line := range strings.Lines(workflow) {
 		if !strings.HasPrefix(strings.TrimSpace(line), "#") {
 			lines = append(lines, line)
 		}
 	}
-	want := slices.Collect(strings.Lines(quoteWorkflow))
+	want := slices.Collect(strings.Lines(wanted))
 	got := slices.Collect(strings.Lines(versionOfAction.ReplaceAllString(strings.Join(lines, ""), "$1")))
 	for i := range max(len(got), len(want)) {
 		if i >= len(got) || i >= len(want) || got[i] != want[i] {
-			found = append(found, "another text from line "+lineAt(got, i)+" on, and not "+lineAt(want, i))
-			break
+			return []string{"another text from line " + lineAt(got, i) + " on, and not " + lineAt(want, i)}
 		}
 	}
-	for _, line := range lines {
-		if strings.Contains(line, "uses:") && !strings.Contains(checks, line) {
-			found = append(found, "another version than in checks.yml: "+strings.TrimSpace(line))
-		}
-	}
-	return found
+	return nil
 }
 
 func lineAt(lines []string, i int) string {
@@ -102,7 +107,7 @@ func TestTheFolderHasOnlyTheWorkflowsWithRules(t *testing.T) {
 	for _, entry := range entries {
 		names = append(names, entry.Name())
 	}
-	if want := []string{"checks.yml", "quote-check.yml"}; !slices.Equal(names, want) {
+	if want := []string{"checks.yml", "publish.yml", "quote-check.yml", "release.yml"}; !slices.Equal(names, want) {
 		t.Errorf("the folder has %q, and there are rules for %q", names, want)
 	}
 }

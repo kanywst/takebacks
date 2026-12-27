@@ -9,13 +9,14 @@ on:
     branches: [main]
     paths-ignore: ["aidlc/**"]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 # A new push to a pull request stops the older run. No other run is stopped.
 concurrency:
-  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('run-{0}', github.run_number) }}
+  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('run-{0}', github.run_id) }}
   cancel-in-progress: true
 
 # With bash named here, a failed command in front of a pipe is not hidden.
@@ -192,6 +193,16 @@ jobs:
             echo "$target"
             GOOS=${target%/*} GOARCH=${target#*/} go build -o /dev/null ./cmd/quotecheck
           done
+      # The tag v0.0.0 exists only in the copy that the script makes.
+      - name: Build a release twice, with the same result, and try it
+        run: |
+          .github/scripts/build-release.sh v0.0.0 files
+          sleep 2
+          .github/scripts/build-release.sh v0.0.0 again
+          diff --recursive files again
+          mkdir unpacked
+          tar -xzf files/takebacks_0.0.0_linux_amd64.tar.gz -C unpacked
+          .github/scripts/try-release.sh unpacked/takebacks v0.0.0
 
   # The only check that a merge has to wait for.
   all-checks:

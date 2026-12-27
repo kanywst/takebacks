@@ -1,0 +1,154 @@
+# Makes the draft of a release. Nothing is public after it, and there is no tag.
+# docs/releasing.md has the steps before and after. A test in internal/checks
+# has the whole text of this file, so a change has to be made there too.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The new version, such as v0.1.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # It may write, because GitHub shows drafts only to those who may.
+  version:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: A new version, on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          stop() { echo "$1"; exit 1; }
+          [[ "$BRANCH" == refs/heads/main ]] || stop "this has to be started on main"
+          pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$'
+          [[ "$VERSION" =~ $pattern ]] || stop "the version has to look like v0.1.0"
+          tags=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$VERSION" --jq '.[].ref')
+          ! grep -Fqx "refs/tags/$VERSION" <<< "$tags" || stop "there is a tag $VERSION already"
+          releases=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          ! grep -Fqx "$VERSION" <<< "$releases" || stop "there is a release or a draft $VERSION already"
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/checks.yml
+
+  quotes:
+    needs: version
+    uses: ./.github/workflows/quote-check.yml
+
+  build:
+    needs: version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build twice, with the same result
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          .github/scripts/build-release.sh "$VERSION" files
+          sleep 2
+          .github/scripts/build-release.sh "$VERSION" again
+          diff --recursive files again
+          cat files/checksums.txt
+      - name: The notes for this version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir notes
+          test -s "docs/releases/$VERSION.md"
+          cp "docs/releases/$VERSION.md" notes/notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files
+          path: files/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes/
+          if-no-files-found: error
+
+  trial:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            target: linux_amd64
+          - os: ubuntu-26.04-arm
+            target: linux_arm64
+          - os: macos-26-intel
+            target: darwin_amd64
+          - os: macos-26
+            target: darwin_arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: files
+          path: files
+      - name: Try the program on its own system
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir unpacked
+          tar -xzf "files/takebacks_${VERSION#v}_$TARGET.tar.gz" -C unpacked
+          .github/scripts/try-release.sh unpacked/takebacks "$VERSION"
+
+  # It may write, so it runs nothing that was built here.
+  draft:
+    needs: [checks, quotes, trial]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: files
+          path: files
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: notes
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          kind=()
+          if [[ "$VERSION" == *-* ]]; then kind=(--prerelease); fi
+          gh release create "$VERSION" --draft "${kind[@]}" --target "$COMMIT" --title "$VERSION" --notes-file notes/notes.md files/*

@@ -24,6 +24,18 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 
 The last five were read on 2026-12-27.
 
+<https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html>
+
+> However, the actual waiting period might be up to 24 hours longer than the one you scheduled.
+
+<https://docs.aws.amazon.com/cli/latest/reference/kms/describe-key.html>
+
+> `describe-key --key-id <value>`
+>
+> The date and time after which KMS deletes this KMS key.
+
+Read on 2026-12-29.
+
 ### aws kms cancel-key-deletion (the undo)
 
 <https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html>

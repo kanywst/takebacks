@@ -82,6 +82,7 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 			[]string{
 				"aws kms cancel-key-deletion --key-id " + arn + " --profile prod --region eu-west-1",
 				"aws kms enable-key --key-id " + arn + " --profile prod --region eu-west-1",
+				"aws kms describe-key --key-id " + arn + " --profile prod --region eu-west-1",
 			},
 		},
 		{

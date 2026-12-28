@@ -269,6 +269,7 @@ type Period struct {
 	Shortest      time.Duration
 	Longest       time.Duration // only with Shortest. Zero: none is documented
 	MayStartLater bool          // it can start after the command ran
+	MayEndLater   time.Duration // the vendor can take this much longer than Fixed or the option says
 }
 
 // UndoStep is a command, or a step by hand, which needs the other three fields.

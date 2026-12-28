@@ -127,6 +127,7 @@ func TestNotesAndTheirOrder(t *testing.T) {
 	const (
 		window     = kms + "--key-id 1234 --pending-window-in-days "
 		unfinished = "until both steps are done, anything that uses the key fails"
+		late       = `AWS can take up to 24 hours longer to delete the key. "DeletionDate" in this is the real time:`
 		imported   = "an asymmetric or HMAC key is an exception if you imported its key material and still have it: its data may still be usable"
 		later      = "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted"
 		nobody     = "until then, nobody can use it"
@@ -137,12 +138,12 @@ func TestNotesAndTheirOrder(t *testing.T) {
 		ran     *time.Time
 		want    []string
 	}{
-		{askShipped, window + "$DAYS", nil, []string{"$DAYS is not known here. 7 days is the shortest period AWS accepts.", unfinished}},
-		{askShipped, window + `"$DAYS"`, ago(day), []string{"$DAYS is not known here. 7 days is the shortest period AWS accepts.", unfinished}},
-		{askShipped, window + "$DAYS", ago(8 * day), []string{"$DAYS is not known here. AWS accepts 7 to 30 days.", unfinished}},
-		{askShipped, window + "$DAYS", ago(30 * day), []string{"$DAYS is not known here. 30 days is the longest period AWS accepts.", imported}},
-		{askShipped, kms + "--key-id mrk-1", nil, []string{unfinished, later}},
-		{askShipped, kms + `--key-id "$KEY"`, nil, []string{unfinished, later}},
+		{askShipped, window + "$DAYS", nil, []string{"$DAYS is not known here. 7 days is the shortest period AWS accepts.", unfinished, late}},
+		{askShipped, window + `"$DAYS"`, ago(day), []string{"$DAYS is not known here. 7 days is the shortest period AWS accepts.", unfinished, late}},
+		{askShipped, window + "$DAYS", ago(8 * day), []string{"$DAYS is not known here. AWS accepts 7 to 30 days.", unfinished, late}},
+		{askShipped, window + "$DAYS", ago(31 * day), []string{"$DAYS is not known here. 30 days is the longest period AWS accepts.", imported}},
+		{askShipped, kms + "--key-id mrk-1", nil, []string{unfinished, late, later}},
+		{askShipped, kms + `--key-id "$KEY"`, nil, []string{unfinished, late, later}},
 		{askSecond, "demo expire --name a", nil, []string{nobody}},
 		{askSecond, "demo expire --name a", ago(30 * day), []string{"its name can be used again now"}},
 		{askSecond, "demo expire --name a --days=$D", ago(9 * day), []string{"$D is not known here. Demo accepts 7 to 30 days.", nobody}},

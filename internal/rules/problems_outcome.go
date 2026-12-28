@@ -135,10 +135,11 @@ func (c *checker) period(o Outcome) {
 		}
 	}
 	c.require(set == 1, "the period has to have exactly one of a fixed length, an option and a shortest length")
-	for _, length := range []time.Duration{p.Fixed, p.Shortest, p.Longest} {
+	for _, length := range []time.Duration{p.Fixed, p.Shortest, p.Longest, p.MayEndLater} {
 		c.require(length >= 0 && length%time.Minute == 0, "the period has to be whole minutes above zero")
 	}
 	c.require(p.Longest == 0 || p.Shortest != 0 && p.Longest > p.Shortest, "the longest period needs a shortest one that is shorter")
+	c.require(p.MayEndLater == 0 || p.Shortest == 0, "a period from a shortest to a longest length already says that it can end later")
 	if p.OptionName == "" {
 		return
 	}

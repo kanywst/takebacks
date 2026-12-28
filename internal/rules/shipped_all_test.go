@@ -31,6 +31,7 @@ var readers = []struct {
 	{"aws s3api get-bucket-versioning --bucket", []string{""}},
 	{"aws s3api list-object-versions --bucket", []string{"--prefix"}},
 	{"aws s3api get-bucket-lifecycle-configuration --bucket", []string{""}},
+	{"aws kms describe-key --key-id", []string{""}},
 	{"aws secretsmanager describe-secret --secret-id", []string{""}},
 	{"aws dynamodb describe-continuous-backups --table-name", []string{""}},
 	{"aws dynamodb list-backups --backup-type SYSTEM", []string{""}},

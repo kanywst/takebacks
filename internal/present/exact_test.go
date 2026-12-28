@@ -31,9 +31,9 @@ func TestFirstLinesOfOpenWordsAndHarderAnswers(t *testing.T) {
 	}{
 		{window + "$DAYS", notRan, "UNTIL at least 7 days after you run it"},
 		{window + "$DAYS", 2 * time.Hour, "UNTIL at least 2027-01-02 03:10 +09:00 (6 days 22 hours left)"},
-		{window + "$DAYS", 8 * day, "DON'T KNOW it may be over, or last until 2027-01-17 05:10 +09:00 ($DAYS)"},
-		{window + `"$DAYS"`, 8 * day, "DON'T KNOW it may be over, or last until 2027-01-17 05:10 +09:00 ($DAYS)"},
-		{window + "$DAYS", 30 * day, "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)"},
+		{window + "$DAYS", 8 * day, "DON'T KNOW it may be over, or last until 2027-01-18 05:10 +09:00 ($DAYS)"},
+		{window + `"$DAYS"`, 8 * day, "DON'T KNOW it may be over, or last until 2027-01-18 05:10 +09:00 ($DAYS)"},
+		{window + "$DAYS", 31 * day, "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)"},
 		{kms + `--pending-window-in-days 30 --key-id "$KEY"`, notRan, "UNTIL 30 days after you run it"},
 		{kms + `--pending-window-in-days 30 --key-id "$KEY"`, 31 * day, "DON'T KNOW it may be over: the 30 days may have started later ($KEY)"},
 		{kms + "--pending-window-in-days 30 --key-id $KEY", notRan, "DON'T KNOW $KEY has no quotes and could add options"},

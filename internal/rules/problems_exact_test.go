@@ -64,6 +64,8 @@ func TestProblemsOfPeriods(t *testing.T) {
 		{"longest is not longer", func(o *Outcome) { o.Period = &Period{Shortest: day, Longest: day} }, "longest"},
 		{"shortest below zero", func(o *Outcome) { o.Period = &Period{Shortest: -day} }, "whole minutes"},
 		{"shortest with seconds", func(o *Outcome) { o.Period = &Period{Shortest: day + time.Second} }, "whole minutes"},
+		{"later end with a shortest one", func(o *Outcome) { o.Period = &Period{Shortest: day, MayEndLater: day} }, "already says"},
+		{"later end with seconds", func(o *Outcome) { o.Period = &Period{Fixed: day, MayEndLater: time.Second} }, "whole minutes"},
 		{"longest with seconds", func(o *Outcome) { o.Period = &Period{Shortest: day, Longest: 2*day + time.Second} }, "whole minutes"},
 		{"a period and a usual one", func(o *Outcome) { o.UsualPeriod = day }, "usual period"},
 		{"a usual one below zero", func(o *Outcome) { withoutPeriod(o); o.UsualPeriod = -day }, "usual period"},

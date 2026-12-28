@@ -8,15 +8,15 @@ func ghRepoArchive() Rule {
 	canBeUndone := Claim{
 		Kind: WayBackClaim, SourceHeading: "it can be undone", AppliesWhen: Always,
 		Evidence: []Evidence{
-			onDecember27(archiving, "You can also unarchive repositories that have been archived."),
-			onDecember27(archiving, "To make changes in an archived repository, you must unarchive the repository first."),
+			onDecember29(archiving, "You can also unarchive repositories that have been archived."),
+			onDecember29(archiving, "To make changes in an archived repository, you must unarchive the repository first."),
 		},
 	}
 	withoutName := Claim{
 		Kind: WayBackClaim, SourceHeading: "the repository without a name", AppliesWhen: Always,
-		Evidence: []Evidence{onDecember27(unarchive, "With no argument, unarchives the current repository.")},
+		Evidence: []Evidence{onDecember29(unarchive, "With no argument, unarchives the current repository.")},
 	}
-	usage := onDecember27(unarchive, "gh repo unarchive [<repository>] [flags]")
+	usage := onDecember29(unarchive, "gh repo unarchive [<repository>] [flags]")
 	readOnly := Note{Text: "until then, the repository is read-only for everyone", ShownWhen: NoteAlways}
 	return Rule{
 		CommandName: "gh repo archive",

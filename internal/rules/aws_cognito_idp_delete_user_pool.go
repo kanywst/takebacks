@@ -4,7 +4,7 @@ import "time"
 
 func awsCognitoDeleteUserPool() Rule {
 	const page = awsDocs + "cognito-user-identity-pools/latest/APIReference/API_DeleteUserPool.html"
-	contact := onDecember27(page, "In case of accidental deletion, contact Support within 14 days for restoration assistance.")
+	contact := onDecember29(page, "In case of accidental deletion, contact Support within 14 days for restoration assistance.")
 
 	rule := awsRule("aws cognito-idp delete-user-pool", "user pool", "--user-pool-id", "<user-pool-id>")
 	rule.Outcomes = []Outcome{{
@@ -18,17 +18,17 @@ func awsCognitoDeleteUserPool() Rule {
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(page, "Amazon Cognito retains deleted user pools in an inactive state for 14 days, then begins a cleanup process that fully removes them from AWS systems."),
+					onDecember29(page, "Amazon Cognito retains deleted user pools in an inactive state for 14 days, then begins a cleanup process that fully removes them from AWS systems."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "until it is restored", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember27(page, "After you delete a user pool, users can no longer sign in to any associated applications.")},
+				Evidence: []Evidence{onDecember29(page, "After you delete a user pool, users can no longer sign in to any associated applications.")},
 			},
 			{
 				Kind: Loss, Wording: "the user pool and its users",
 				SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
-				Evidence: []Evidence{onDecember27(page, "Amazon Cognito begins full deletion of all resources from deleted user pools after 14 days.")},
+				Evidence: []Evidence{onDecember29(page, "Amazon Cognito begins full deletion of all resources from deleted user pools after 14 days.")},
 			},
 		},
 		Period: &Period{Fixed: 14 * 24 * time.Hour},

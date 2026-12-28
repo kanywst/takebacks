@@ -37,11 +37,11 @@ func kubectlOptions() []Option {
 }
 
 func keptWithRetain() Evidence {
-	return onDecember27(reclaimPage, `With the "Retain" policy, if a user deletes a PersistentVolumeClaim, the corresponding PersistentVolume will not be deleted.`)
+	return onDecember29(reclaimPage, `With the "Retain" policy, if a user deletes a PersistentVolumeClaim, the corresponding PersistentVolume will not be deleted.`)
 }
 
 func deletedWithItsClaim() Evidence {
-	return onDecember27(reclaimPage, "This means that a dynamically provisioned volume is automatically deleted when a user deletes the corresponding PersistentVolumeClaim.")
+	return onDecember29(reclaimPage, "This means that a dynamically provisioned volume is automatically deleted when a user deletes the corresponding PersistentVolumeClaim.")
 }
 
 // kindWithName gives a rule another name of its kind of resource. The row is the
@@ -49,6 +49,6 @@ func deletedWithItsClaim() Evidence {
 func kindWithName(rule Rule, name, row string) Rule {
 	const page = kubernetes + "reference/kubectl/"
 	return withName(rule, name,
-		onDecember27(page, "Resource types are case-insensitive and you can specify the singular, plural, or abbreviated forms."),
-		onDecember27(page, row))
+		onDecember29(page, "Resource types are case-insensitive and you can specify the singular, plural, or abbreviated forms."),
+		onDecember29(page, row))
 }

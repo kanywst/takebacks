@@ -8,7 +8,7 @@ func gitBranch() Rule {
 		show     = gitManual + "git-show"
 		recovery = proGit + "Git-Internals-Maintenance-and-Data-Recovery"
 	)
-	prunes := onDecember27(collect, "Prune loose objects older than date (default is 2 weeks ago, overridable by the config variable gc.pruneExpire).")
+	prunes := onDecember29(collect, "Prune loose objects older than date (default is 2 weeks ago, overridable by the config variable gc.pruneExpire).")
 	lastCommit := Placeholder{Name: "<last-commit>", FilledFrom: Person}
 	forced := Outcome{
 		CaseName:    "-D",
@@ -20,14 +20,14 @@ func gitBranch() Rule {
 				SourceHeading: "git cleans up old commits by itself", AppliesWhen: Always,
 				Evidence: []Evidence{
 					prunes,
-					onDecember27(collect, "When common porcelain operations that create objects are run, they will check whether the repository has grown substantially since the last maintenance, and if so run git gc automatically."),
+					onDecember29(collect, "When common porcelain operations that create objects are run, they will check whether the repository has grown substantially since the last maintenance, and if so run git gc automatically."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(proGit+"Git-Basics-Undoing-Things", "Even commits that were on branches that were deleted or commits that were overwritten with an --amend commit can be recovered (see Data Recovery for data recovery)."),
-					onDecember27(recovery, "For example, you can start a branch named recover-branch at that commit (ab1afef):"),
+					onDecember29(proGit+"Git-Basics-Undoing-Things", "Even commits that were on branches that were deleted or commits that were overwritten with an --amend commit can be recovered (see Data Recovery for data recovery)."),
+					onDecember29(recovery, "For example, you can start a branch named recover-branch at that commit (ab1afef):"),
 				},
 			},
 			{
@@ -36,7 +36,7 @@ func gitBranch() Rule {
 				WordingForSeveral:  "the reflogs of the branches <names>",
 				WordingWithoutName: "the reflogs of the deleted branches",
 				SourceHeading:      "what is always lost", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(gitManual+"git-branch", "If the branch currently has a reflog then the reflog will also be deleted.")},
+				Evidence: []Evidence{onDecember29(gitManual+"git-branch", "If the branch currently has a reflog then the reflog will also be deleted.")},
 			},
 			{
 				Kind:               Loss,
@@ -57,8 +57,8 @@ func gitBranch() Rule {
 		Checks: []Check{{
 			Text: "is the commit still there?", Moment: AfterRun,
 			Command: readingWith("git show --no-patch <last-commit>",
-				onDecember27(show, "git show [<options>]"),
-				onDecember27(show, "For commits it shows the log message and textual diff."), lastCommit),
+				onDecember29(show, "git show [<options>]"),
+				onDecember29(show, "For commits it shows the log message and textual diff."), lastCommit),
 		}},
 		Notes: []Note{
 			{Text: "the deletion prints the last commit, unless it has --quiet", ShownWhen: NoteAlways},

@@ -35,12 +35,12 @@ func rm() Rule {
 			Claims: []Claim{
 				{
 					Kind: WayBackClaim, SourceHeading: "only a chance", AppliesWhen: Always,
-					Evidence: []Evidence{onDecember27(page, "Note that if you use rm to remove a file, it might be possible to recover some of its contents, given sufficient expertise and/or time.")},
+					Evidence: []Evidence{onDecember29(page, "Note that if you use rm to remove a file, it might be possible to recover some of its contents, given sufficient expertise and/or time.")},
 				},
 				{
 					Kind: Loss, Wording: "everything that was deleted, unless a recovery happens to work",
 					SourceHeading: "what the command does", AppliesWhen: Always,
-					Evidence: []Evidence{onDecember27(page, "rm removes each specified file.")},
+					Evidence: []Evidence{onDecember29(page, "rm removes each specified file.")},
 				},
 			},
 		}},

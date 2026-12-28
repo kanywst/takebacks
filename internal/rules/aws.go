@@ -52,14 +52,14 @@ func awsPage(command string) string {
 // and its output from its own page.
 func readingAWS(text, usage, output string, placeholders ...Placeholder) *CommandTemplate {
 	page := awsPage(text)
-	return readingWith(text, onDecember27(page, usage), onDecember27(page, output), placeholders...)
+	return readingWith(text, onDecember29(page, usage), onDecember29(page, output), placeholders...)
 }
 
 // changingAWS makes an undo step from an aws command, with the quote for its
 // usage from its own page.
 func changingAWS(text, usage string, placeholders ...Placeholder) UndoStep {
 	return UndoStep{Command: &CommandTemplate{
-		Text: text, Placeholders: placeholders, IsReadOnly: No, CommandEvidence: onDecember27(awsPage(text), usage),
+		Text: text, Placeholders: placeholders, IsReadOnly: No, CommandEvidence: onDecember29(awsPage(text), usage),
 	}}
 }
 

@@ -56,12 +56,6 @@ const (
 	supportCase = "Request that the support engineer check if the resources can be restored."
 )
 
-var cloudLater = []string{
-	mostResources, undeleteRight, linkLater, oauthClients, usedDiscounts, backupCreates, backupExpires,
-	whoRecovers, whoLists, whoPurges, inaccessible, retention, onlyService, latest, nested, supportCase,
-	after7Days, unusable, idNotReused, notReplicated, recreateThem, nodeGroup, in14Days, recreateGroup, noGuarantee,
-}
-
 // vaultShared are the quotes that both Key Vault rules have.
 var vaultShared = [][3]string{
 	{"it can be undone if soft-delete was on", "Once a secret, key, certificate, or key vault is deleted, it remains recoverable for a configurable period of 7 to 90 calendar days.", softDeletion},
@@ -387,19 +381,6 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"the undo", "UNDROP SCHEMA [IF NOT EXISTS] [project_name.]dataset_name", bigQuerySQL},
 		{"the output of bq show", "The output displays the dataset's information such as access control, labels, and location.", bigQueryGuide + "listing-datasets"},
 	},
-}
-
-// quotesLookedUpLater gives all quotes of the map that have the later date.
-func quotesLookedUpLater(all map[string][][3]string) []string {
-	var later []string
-	for _, quotes := range all {
-		for _, quote := range quotes {
-			if quote[1] != projectWindow {
-				later = append(later, quote[1])
-			}
-		}
-	}
-	return later
 }
 
 // undoStepsOfTheClouds are all that a rule for one of the clouds may show as an

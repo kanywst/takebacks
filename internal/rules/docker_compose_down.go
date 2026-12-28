@@ -7,7 +7,7 @@ func dockerComposeDown() Rule {
 		docs = "https://docs.docker.com/"
 		page = docs + "reference/cli/docker/compose/down/"
 	)
-	removes := onDecember27(page, `Remove named volumes declared in the "volumes" section of the Compose file and anonymous volumes attached to containers`)
+	removes := onDecember29(page, `Remove named volumes declared in the "volumes" section of the Compose file and anonymous volumes attached to containers`)
 	volumes := Outcome{
 		CaseName:    "volumes are deleted",
 		AppliesWhen: []Test{optionPresent("--volumes")},
@@ -15,7 +15,7 @@ func dockerComposeDown() Rule {
 		Claims: []Claim{
 			{
 				Kind: WayBackClaim, SourceHeading: "what the command does", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(page, "Stops containers and removes containers, networks, volumes, and images created by up.")},
+				Evidence: []Evidence{onDecember29(page, "Stops containers and removes containers, networks, volumes, and images created by up.")},
 			},
 			{
 				Kind: Loss, Wording: "everything in the volumes of this project",
@@ -24,11 +24,11 @@ func dockerComposeDown() Rule {
 			{
 				Kind: Loss, Wording: "the containers it removed",
 				SourceHeading: "the containers are lost", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(page, "Containers for services defined in the Compose file.")},
+				Evidence: []Evidence{onDecember29(page, "Containers for services defined in the Compose file.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "external volumes stay", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(page, "Networks and volumes defined as external are never removed.")},
+				Evidence: []Evidence{onDecember29(page, "Networks and volumes defined as external are never removed.")},
 			},
 		},
 		Notes: []Note{{Text: `volumes that are "external" are never removed`, ShownWhen: NoteAlways}},
@@ -45,7 +45,7 @@ func dockerComposeDown() Rule {
 		both.AppliesWhen = append(slices.Clone(volumes.AppliesWhen), Test{Kind: OptionValueIs, Option: "--rmi", Value: which})
 		both.Claims = append(slices.Clone(volumes.Claims), Claim{
 			Kind: Loss, Wording: lost, SourceHeading: "the images are lost", AppliesWhen: Always,
-			Evidence: []Evidence{onDecember28(page, `Remove images used by services. "local" remove only images that don't have a custom tag`)},
+			Evidence: []Evidence{onDecember29(page, `Remove images used by services. "local" remove only images that don't have a custom tag`)},
 		})
 		return both
 	}

@@ -26,19 +26,19 @@ func npmUnpublish() Rule {
 				Claims: []Claim{
 					{
 						Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember27(policy, "Once you have unpublished a package, you will not be able to undo the unpublish.")},
+						Evidence: []Evidence{onDecember29(policy, "Once you have unpublished a package, you will not be able to undo the unpublish.")},
 					},
 					{
 						Kind: Loss, Wording: "the published package, and the same version can never be published again",
 						SourceHeading: "what is lost", AppliesWhen: Always,
 						Evidence: []Evidence{
-							onDecember27(policy, "Once package@version has been used, you can never use it again."),
-							onDecember27(manual, "Even if you unpublish a package version, that specific name and version combination can never be reused."),
+							onDecember29(policy, "Once package@version has been used, you can never use it again."),
+							onDecember29(manual, "Even if you unpublish a package version, that specific name and version combination can never be reused."),
 						},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "a new version has to wait", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember27(policy, "If you entirely unpublish all versions of a package, you may not publish any new versions of that package until 24 hours have passed.")},
+						Evidence: []Evidence{onDecember29(policy, "If you entirely unpublish all versions of a package, you may not publish any new versions of that package until 24 hours have passed.")},
 					},
 				},
 				Notes: []Note{{Text: "after all versions are gone, 24 hours have to pass before a new one", ShownWhen: NoteAlways}},

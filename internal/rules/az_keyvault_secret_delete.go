@@ -10,8 +10,8 @@ func azKeyVaultSecretDelete() Rule {
 	)
 	vault := Placeholder{Name: "<vault>", FilledFrom: FilledFromOptionValue, Source: vaultName}
 	secret := wholeName("<secret>")
-	showDeletedUsage := onDecember27(reference, "az keyvault secret show-deleted [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]")
-	allVersions := onDecember27(reference, "Delete all versions of a secret.")
+	showDeletedUsage := onDecember29(reference, "az keyvault secret show-deleted [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]")
+	allVersions := onDecember29(reference, "Delete all versions of a secret.")
 
 	inVault := Outcome{
 		CaseName:    "a secret of a named vault",
@@ -19,25 +19,25 @@ func azKeyVaultSecretDelete() Rule {
 		WayBack:     OnlyIf,
 		Claims: []Claim{
 			keyVaultSoftDelete(
-				onDecember27(keyVaultGuide+"key-vault-recovery", "When soft-delete is enabled on your key vault (which is now the default), this command moves the secret to a soft-deleted state rather than permanently deleting it."),
+				onDecember29(keyVaultGuide+"key-vault-recovery", "When soft-delete is enabled on your key vault (which is now the default), this command moves the secret to a soft-deleted state rather than permanently deleting it."),
 			),
 			keyVaultPeriodClaim(),
 			keyVaultPurge(
 				"nobody has purged the secret yet",
-				onDecember27(keyVaultDeletion, "Second, a user must purge the object in the soft-deleted state."),
-				onDecember27(deleted, "This level guarantees the recoverability of the deleted entity during the retention interval, unless a Purge operation is requested, or the subscription is cancelled."),
+				onDecember29(keyVaultDeletion, "Second, a user must purge the object in the soft-deleted state."),
+				onDecember29(deleted, "This level guarantees the recoverability of the deleted entity during the retention interval, unless a Purge operation is requested, or the subscription is cancelled."),
 			),
 			keyVaultWithoutSoftDelete(everything, allVersions),
 			{
 				Kind: WayBackClaim, SourceHeading: "until it is recovered", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(keyVaultDeletion, "When a key vault object, such as a key, is deleted, the service places the object in a deleted state, making it inaccessible to any retrieval operations."),
+					onDecember29(keyVaultDeletion, "When a key vault object, such as a key, is deleted, the service places the object in a deleted state, making it inaccessible to any retrieval operations."),
 				},
 			},
 			keyVaultRights(),
 			{
 				Kind: WayBackClaim, SourceHeading: "which versions come back", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember28(reference, "Recovers the deleted secret to the latest version.")},
+				Evidence: []Evidence{onDecember29(reference, "Recovers the deleted secret to the latest version.")},
 			},
 			keyVaultSettingsClaim(),
 			keyVaultWhenOver(everything, allVersions),
@@ -45,7 +45,7 @@ func azKeyVaultSecretDelete() Rule {
 		Period: keyVaultPeriod(),
 		UndoSteps: []UndoStep{{Command: &CommandTemplate{
 			Text: "az keyvault secret recover --vault-name <vault> --name <secret>", Placeholders: []Placeholder{vault, secret}, IsReadOnly: No,
-			CommandEvidence: onDecember27(reference, "az keyvault secret recover [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]"),
+			CommandEvidence: onDecember29(reference, "az keyvault secret recover [--acquire-policy-token] [--change-reference] [--id] [--name] [--vault-name]"),
 		}}},
 		Checks: []Check{
 			keyVaultCheckBefore(vault),
@@ -53,7 +53,7 @@ func azKeyVaultSecretDelete() Rule {
 				Text: "is the secret shown?", Moment: AfterRun,
 				Command: readingWith(
 					showDeleted, showDeletedUsage,
-					onDecember27(reference, "The Get Deleted Secret operation returns the specified deleted secret along with its attributes."),
+					onDecember29(reference, "The Get Deleted Secret operation returns the specified deleted secret along with its attributes."),
 					vault, secret,
 				),
 			},
@@ -64,7 +64,7 @@ func azKeyVaultSecretDelete() Rule {
 				Text: purgeEndsIt, ShownWhen: NoteUntilOver,
 				Command: readingWith(
 					showDeleted, showDeletedUsage,
-					onDecember27(deleted, "The time when the secret is scheduled to be purged, in UTC"),
+					onDecember29(deleted, "The time when the secret is scheduled to be purged, in UTC"),
 					vault, secret,
 				),
 			},

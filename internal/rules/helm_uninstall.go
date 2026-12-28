@@ -20,8 +20,8 @@ func helmUninstall() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it can be undone with the history", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(quickStart, "Because Helm tracks your releases even after you've uninstalled them, you can audit a cluster's history, and even undelete a release (with helm rollback)."),
-					onDecember27(quickStart, "If the flag --keep-history is provided, release history will be kept."),
+					onDecember29(quickStart, "Because Helm tracks your releases even after you've uninstalled them, you can audit a cluster's history, and even undelete a release (with helm rollback)."),
+					onDecember29(quickStart, "If the flag --keep-history is provided, release history will be kept."),
 				},
 			},
 			{
@@ -29,9 +29,9 @@ func helmUninstall() Rule {
 				Wording:       "everything in the removed resources that did not come from the chart, such as data in volumes and custom objects",
 				SourceHeading: "what is always lost", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(uninstalling, "remove all associated resources and mark the release as deleted, but retain the release history"),
+					onDecember29(uninstalling, "remove all associated resources and mark the release as deleted, but retain the release history"),
 					deletedWithItsClaim(),
-					onDecember28(
+					onDecember29(
 						kubernetes+"tasks/extend-kubernetes/custom-resources/custom-resource-definitions/",
 						"When you delete a CustomResourceDefinition, the server will uninstall the RESTful API endpoint and delete all custom objects stored in it.",
 					),
@@ -39,13 +39,13 @@ func helmUninstall() Rule {
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "what the undo replaces", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(rollback, "This command rolls back a release to a previous revision.")},
+				Evidence: []Evidence{onDecember29(rollback, "This command rolls back a release to a previous revision.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the revision to name", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(rollback, "If this argument is omitted or set to 0, it will roll back to the previous release."),
-					onDecember28(docs+"helm/helm_install/", "reuse the given name, only if that name is a deleted release which remains in the history. This is unsafe in production"),
+					onDecember29(rollback, "If this argument is omitted or set to 0, it will roll back to the previous release."),
+					onDecember29(docs+"helm/helm_install/", "reuse the given name, only if that name is a deleted release which remains in the history. This is unsafe in production"),
 				},
 			},
 		},
@@ -53,7 +53,7 @@ func helmUninstall() Rule {
 			Text:            "helm rollback <release> <revision>",
 			Placeholders:    []Placeholder{release, {Name: "<revision>", FilledFrom: Person}},
 			IsReadOnly:      No,
-			CommandEvidence: onDecember27(rollback, "helm rollback <RELEASE> [REVISION] [flags]"),
+			CommandEvidence: onDecember29(rollback, "helm rollback <RELEASE> [REVISION] [flags]"),
 		}}},
 		Notes: []Note{
 			{Text: "if the release was installed again since, this replaces the new one", ShownWhen: NoteAlways},
@@ -61,8 +61,8 @@ func helmUninstall() Rule {
 				Text:      "name the last revision from before the uninstall, because without a number Helm goes to the one before it. It is the last in this list, unless the release was installed again:",
 				ShownWhen: NoteAlways,
 				Command: readingWith("helm history <release>",
-					onDecember27(docs+"helm/helm_history/", "helm history RELEASE_NAME [flags]"),
-					onDecember27(rollback, "To see revision numbers, run 'helm history RELEASE'."), release),
+					onDecember29(docs+"helm/helm_history/", "helm history RELEASE_NAME [flags]"),
+					onDecember29(rollback, "To see revision numbers, run 'helm history RELEASE'."), release),
 			},
 		},
 		Tried: Tried{State: NotOnARealAccount},
@@ -73,7 +73,7 @@ func helmUninstall() Rule {
 		Claims: []Claim{
 			{
 				Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(docs+"intro/using_helm/", "Note that because releases are now deleted by default, it is no longer possible to rollback an uninstalled resource.")},
+				Evidence: []Evidence{onDecember29(docs+"intro/using_helm/", "Note that because releases are now deleted by default, it is no longer possible to rollback an uninstalled resource.")},
 			},
 			{
 				Kind:               Loss,
@@ -81,7 +81,7 @@ func helmUninstall() Rule {
 				WordingForSeveral:  "the releases <names>, their resources and their history",
 				WordingWithoutName: "the deleted releases, their resources and their history",
 				SourceHeading:      "what is lost", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(uninstalling, "It removes all of the resources associated with the last release of the chart as well as the release history, freeing it up for future use.")},
+				Evidence: []Evidence{onDecember29(uninstalling, "It removes all of the resources associated with the last release of the chart as well as the release history, freeing it up for future use.")},
 			},
 		},
 	}

@@ -131,18 +131,6 @@ var localQuotes = map[string][][3]string{
 	},
 }
 
-// aDayLater are the quotes that were looked up a day later than the others.
-var aDayLater = []string{
-	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
-	branchReflog, composeContainers, composeImages, patternSetting, assumeUnchanged,
-	pushFromAClone, "The simplest way to push is git push <remote> <branch>.", pushRefspec, pushDangling, pushCollected, pushMaintained,
-	pushSummary, pushQuiet, pushReflog, pushAllRefs, pushFetch, pushOthers, pushListed,
-	pushSettings, pushMirror, pushAddresses, pushShallow, pushOnGitHub,
-	"git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]",
-	helmRollsBack, targetOption,
-	helmReplace, customObjects, cleanUpVolume, preBind, bindsTheVolume, reservesVolume, forceNotRecommended, otherState, noUndo,
-}
-
 const (
 	reflogExpire      = "git reflog expire removes reflog entries older than this time; defaults to 90 days."
 	origHead          = "Before the operation, ORIG_HEAD is set to the tip of the current branch."

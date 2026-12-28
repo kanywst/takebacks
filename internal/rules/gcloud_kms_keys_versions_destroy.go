@@ -15,19 +15,19 @@ func gcloudKMSKeysVersionsDestroy() Rule {
 	)
 	version := wholeName("<version>")
 	key := Placeholder{Name: "<key>", FilledFrom: FilledFromOptionValue, Source: "--key"}
-	shortestWait := onDecember28(states, "The minimum duration is 24 hours for all keys, except for import-only keys which have a minimum duration of 0. The maximum duration is 120 days.")
+	shortestWait := onDecember29(states, "The minimum duration is 24 hours for all keys, except for import-only keys which have a minimum duration of 0. The maximum duration is 120 days.")
 	describing := func(output string) *CommandTemplate {
 		return readingWith(
 			"gcloud kms keys versions describe <version> --key <key>",
-			onDecember28(reference+"versions/describe", "gcloud kms keys versions describe VERSION [--attestation-file=ATTESTATION_FILE] [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]"),
-			onDecember28(versions, output), version, key,
+			onDecember29(reference+"versions/describe", "gcloud kms keys versions describe VERSION [--attestation-file=ATTESTATION_FILE] [--key=KEY] [--keyring=KEYRING] [--location=LOCATION] [GCLOUD_WIDE_FLAG …]"),
+			onDecember29(versions, output), version, key,
 		)
 	}
 	undoStep := func(verb string) UndoStep {
 		command := "gcloud kms keys versions " + verb
 		return UndoStep{Command: &CommandTemplate{
 			Text: command + " <version> --key <key>", Placeholders: []Placeholder{version, key}, IsReadOnly: No,
-			CommandEvidence: onDecember28(reference+"versions/"+verb, command+ofVersion),
+			CommandEvidence: onDecember29(reference+"versions/"+verb, command+ofVersion),
 		}}
 	}
 
@@ -41,23 +41,23 @@ func gcloudKMSKeysVersionsDestroy() Rule {
 				SourceHeading: "it can be undone unless the key is for imported versions only", AppliesWhen: Always,
 				Evidence: []Evidence{
 					shortestWait,
-					onDecember28(states, "The key version can be restored into the disabled state within the scheduled destruction period."),
+					onDecember29(states, "The key version can be restored into the disabled state within the scheduled destruction period."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
 					shortestWait,
-					onDecember28(states, "The duration is only configurable during key creation."),
-					onDecember28(destroying, "The default scheduled for destruction duration is 30 days."),
-					onDecember28(reference+"versions/destroy", "Schedules the given version for destruction in 24 hours."),
+					onDecember29(states, "The duration is only configurable during key creation."),
+					onDecember29(destroying, "The default scheduled for destruction duration is 30 days."),
+					onDecember29(reference+"versions/destroy", "Schedules the given version for destruction in 24 hours."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "data of services that use the key, if they go without it for too long",
 				SourceHeading: "what is always lost", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(googleCloudDocs+"kms/docs/cmek", "Some services can experience permanent data loss when the CMEK remains disabled or inaccessible for too long."),
+					onDecember29(googleCloudDocs+"kms/docs/cmek", "Some services can experience permanent data loss when the CMEK remains disabled or inaccessible for too long."),
 				},
 			},
 			{
@@ -67,29 +67,29 @@ func gcloudKMSKeysVersionsDestroy() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "until the undo", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(states, "While a key version is in this state, it can't be used for cryptographic operations, and requests to use the key fail."),
+					onDecember29(states, "While a key version is in this state, it can't be used for cryptographic operations, and requests to use the key fail."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the two steps of the undo", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(reference+"versions/restore", "This moves the version from Scheduled for destruction to Disabled."),
-					onDecember28(reference+"versions/enable", "Only a version which is Disabled can be Enabled."),
+					onDecember29(reference+"versions/restore", "This moves the version from Scheduled for destruction to Disabled."),
+					onDecember29(reference+"versions/enable", "Only a version which is Disabled can be Enabled."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "how long the version waits", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember28(keys, "If not specified at creation time, the default duration is 30 days.")},
+				Evidence: []Evidence{onDecember29(keys, "If not specified at creation time, the default duration is 30 days.")},
 			},
 			{
 				Kind: Loss, Wording: everything, SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
-					onDecember28(destroying, "However, after the configured scheduled for destruction duration, destruction isn't reversible. Any data encrypted with this key version can't be decrypted."),
+					onDecember29(destroying, "However, after the configured scheduled for destruction duration, destruction isn't reversible. Any data encrypted with this key version can't be decrypted."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "an imported version", AppliesWhen: WhenOver,
-				Evidence: []Evidence{onDecember28(destroying, "which lets you restore a previously imported key by providing the same original key material.")},
+				Evidence: []Evidence{onDecember29(destroying, "which lets you restore a previously imported key by providing the same original key material.")},
 			},
 		},
 		Period:    &Period{Shortest: day, Longest: 120 * day},
@@ -99,8 +99,8 @@ func gcloudKMSKeysVersionsDestroy() Rule {
 				Text: `is "importOnly" missing or false?`, Moment: BeforeRun,
 				Command: readingWith(
 					"gcloud kms keys describe <key>",
-					onDecember28(reference+"describe", "gcloud kms keys describe (KEY : --keyring=KEYRING --location=LOCATION) [GCLOUD_WIDE_FLAG …]"),
-					onDecember28(keys, "Whether this key may contain imported versions only."), key,
+					onDecember29(reference+"describe", "gcloud kms keys describe (KEY : --keyring=KEYRING --location=LOCATION) [GCLOUD_WIDE_FLAG …]"),
+					onDecember29(keys, "Whether this key may contain imported versions only."), key,
 				),
 			},
 			{

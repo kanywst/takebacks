@@ -16,24 +16,24 @@ func awsEC2DeleteSnapshot() Rule {
 			binRights(binSnapshotRights()),
 			{
 				Kind: WayBackClaim, SourceHeading: "what does not come back", AppliesWhen: UntilOver,
-				Evidence: []Evidence{binFastRestoreStaysOff(), onDecember28(binConsiderPage, binNoLongerOurs)},
+				Evidence: []Evidence{binFastRestoreStaysOff(), onDecember29(binConsiderPage, binNoLongerOurs)},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a policy can delete it again", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(binConsiderPage, "If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached."),
+					onDecember29(binConsiderPage, "If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "an archived snapshot", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(binConsiderPage, "To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier."),
+					onDecember29(binConsiderPage, "To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "other accounts", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(binConsiderPage, "If a snapshot is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the snapshot, all of the previous sharing permissions are automatically restored."),
+					onDecember29(binConsiderPage, "If a snapshot is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the snapshot, all of the previous sharing permissions are automatically restored."),
 				},
 			},
 		}),

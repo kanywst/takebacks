@@ -100,6 +100,19 @@ From this computer, exit code 0 after 44 seconds: `quotes: 589 found, 0 missing,
 
 `build-release.sh v0.0.0`, twice in the container: the same bytes, and `checksums.txt` is right. `try-release.sh` passed for all four programs, and their JSON for the five commands is the same. macOS amd64 and Linux amd64 ran under emulation. Each program names the version, the commit and no local change.
 
+## Trial Release
+
+`v0.1.0-rc.1` was published on 2026-12-29 from commit 10c8fad, as `docs/releasing.md` says.
+
+| Step | Result |
+| --- | --- |
+| Pull request 22, dates and notes | Checks pass. 589 quotes found, 0 missing, 0 not read |
+| Release immutability | Switched on, and read back as `true` |
+| `release.yml` | All jobs pass. The program was tried on Linux and macOS, on amd64 and arm64, each on a machine of its own kind |
+| The draft | A draft and a trial release, the right commit, four archives and `checksums.txt`, no tag |
+| `publish.yml` | The quotes were found again, the rebuilt files were the same, and the release is locked. The install test on Linux passed |
+| Install on macOS | By hand, with `curl` and with `go install`: the same version and the same JSON for the five commands. The job on GitHub was cancelled before it began, because no Mac was free, and was started again |
+
 ## Based On
 
 The `code-generation-plan.md`, `unit-test-instructions.md` and `code-summary.md` of all six Units, each in `<unit>/code-generation/`.

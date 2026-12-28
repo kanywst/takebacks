@@ -27,8 +27,6 @@ In this README, `...` marks where an example is cut.
 
 ## Install
 
-There is no finished version yet. Trial versions, such as `0.1.0-rc.1`, are on the [releases page](https://github.com/kanywst/takebacks/releases) as soon as they are out. Until `0.1.0`, `go install` with `@latest` gives you the newest trial version or, when there is none, the newest code.
-
 ### Download
 
 There is one file for each system:

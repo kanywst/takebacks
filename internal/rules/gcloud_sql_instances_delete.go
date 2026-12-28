@@ -243,7 +243,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 		Note{Text: "somebody can also give the final backup more time", ShownWhen: NoteUntilOver},
 		Note{Text: "an instance can also be set to keep its other backups. This shows them:", ShownWhen: NoteAlways, Command: list},
 		Note{
-			Text:      `an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. "gcloud backup-dr backups list" in that project shows them`,
+			Text:      `an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. Look for them under Backup and DR in that project`,
 			ShownWhen: NoteAlways,
 		},
 		Note{

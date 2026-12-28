@@ -368,7 +368,7 @@ const (
 	sqlAlwaysLost   = "lost: its IP address, its database flags, its backup settings, and its earlier backups unless it was set to keep them"
 	sqlOtherBackups = "note: an instance can also be set to keep its other backups. This shows them: | gcloud sql backups list"
 	sqlReplica      = "note: a replica has no backups of its own. Those of its primary instance have its data"
-	sqlEnhanced     = `note: an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. "gcloud backup-dr backups list" in that project shows them`
+	sqlEnhanced     = `note: an instance with enhanced backups keeps them in a backup vault, which can be in another project, and this list may not have them. Look for them under Backup and DR in that project`
 	sqlKey          = "note: if the instance had a key of its own in Cloud KMS, keep every version of that key. Without it the backups are lost too"
 	sqlOver         = "lost: the instance and its data, unless another backup was kept or the final one got more time"
 )

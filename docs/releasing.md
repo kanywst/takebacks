@@ -31,7 +31,7 @@ gh workflow list --all
 go run ./cmd/quotecheck
 ```
 
-It has to end with exit code 0, with every quote found. When a quote is missing, correct its rule first.
+It has to end with exit code 0, with every quote found. When a quote is missing, correct its rule first. A line that begins with `moved:` names a page with a new address. Put that address into the rule and into `docs/sources.md`.
 
 ## 2. Prepare the Pull Request
 

@@ -39,6 +39,12 @@ func TestWhatNoReaderSeesIsLeftOut(t *testing.T) {
 		"a<script>no</script b":            "a",
 		"a<style>no<script></style>b":      "ab",
 		"a<template>no</template>b":        "ab",
+		"a <s>no</s> b":                    "a b", // the vendor took it back
+		"a <DEL cite=x>no</DEL> b":         "a b",
+		"a <strike>no <b>no</b></strike>b": "a b",
+		"a<s>no<s>no</s>no</s>b":           "ab",
+		"a<s/>no</s>b":                     "ab",
+		"a<s>no":                           "a",
 		"a<template>no<template>no</template>no</template>b":    "ab",
 		"a<template>no<template>no</template>no":                "a",
 		"a<svg><text>no</text></svg>b":                          "ab",

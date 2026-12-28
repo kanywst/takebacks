@@ -44,6 +44,14 @@ var readers = []struct {
 	{"aws rbin get-rule --identifier", []string{""}},
 	{"aws organizations describe-account --account-id", []string{""}},
 	{"gcloud projects describe", []string{""}},
+	{"gcloud iam service-accounts describe", []string{""}},
+	{"gcloud storage buckets describe", []string{"gs://<bucket>"}},
+	{"gcloud storage ls", []string{"--soft-deleted --exhaustive --full", "--all-versions"}},
+	{"gcloud kms keys describe", []string{""}},
+	{"gcloud kms keys versions describe", []string{"--key"}},
+	{"gcloud sql instances describe", []string{""}},
+	{"gcloud sql backups list", []string{""}},
+	{"bq show --format=prettyjson", []string{""}},
 	{"az keyvault show --name", []string{""}},
 	{"az keyvault show-deleted --name", []string{""}},
 	{"az keyvault secret show-deleted --vault-name", []string{"--name"}},
@@ -101,6 +109,11 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"aws ec2 restore-volume-from-recycle-bin --volume-id <volume-id>": false,
 		"az keyvault show-deleted --name <vault>":                         true, "az keyvault purge --name <vault>": false, "az keyvault recover --name <vault>": false,
 		"az keyvault secret show --vault-name <vault> --name <secret>": false, "gcloud projects delete <project>": false,
+		"gcloud storage buckets describe gs://<bucket>": true, "gcloud storage buckets delete gs://<bucket>": false, "gcloud storage buckets describe": false,
+		"gcloud storage ls --soft-deleted --exhaustive --full <object>": true, "gcloud storage cp <object> <object>": false, "gcloud storage restore <object>": false,
+		"gcloud kms keys versions describe <version> --key <key>": true, "gcloud kms keys versions destroy <version> --key <key>": false,
+		"gcloud sql backups list": true, "gcloud sql backups delete <backup-name>": false, "gcloud sql backups list --filter": false,
+		"bq show --format=prettyjson <table>": true, "bq show <table>": false, "bq rm <table>": false, "bq cp --no_clobber <table> <new-table>": false,
 	} {
 		if onlyReads(command) != want {
 			t.Errorf("%s: got %v", command, !want)

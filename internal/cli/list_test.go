@@ -28,10 +28,15 @@ aws sqs purge-queue
 az group delete
 az keyvault delete
 az keyvault secret delete
+bq rm
 docker compose down
 docker volume rm
+gcloud iam service-accounts delete
+gcloud kms keys versions destroy
 gcloud projects delete
 gcloud secrets delete
+gcloud sql instances delete
+gcloud storage rm
 gh repo archive
 gh repo delete
 git branch

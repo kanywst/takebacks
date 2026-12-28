@@ -59,6 +59,26 @@ var examples = []struct {
 		"IF Recycle Bin rules covered the image and its snapshots, until at least 1 day after you run it", 3,
 	},
 	{"gcloud projects delete my-project", "IF you can do without some of its data, until 30 days after you run it", 3},
+	{
+		"gcloud iam service-accounts delete ci@my-project.iam.gserviceaccount.com",
+		"IF Google Cloud still lets you undelete it, until 30 days after you run it", 3,
+	},
+	{"gcloud storage rm gs://photos/a.jpg", "IF soft delete was on for the bucket, until at least 3 days after you run it", 3},
+	{`gcloud storage rm "gs://photos/*"`, `DON'T KNOW the rule does not cover "gs://photos/*"`, 5},
+	{"gcloud storage rm -r gs://photos", `DON'T KNOW the option -r is not in the rule for "gcloud storage rm"`, 5},
+	{
+		"gcloud kms keys versions destroy 1 --key web --keyring prod --location global",
+		"IF the key is not for imported versions only, until at least 1 day after you run it", 3,
+	},
+	{"gcloud kms keys versions destroy 1", `DON'T KNOW the rule does not cover "1"`, 5},
+	{"gcloud sql instances delete orders --enable-final-backup", "IF the final backup worked, until 30 days after you run it", 3},
+	{"gcloud sql instances delete orders", "IF the instance was set to make a final backup, until at least 1 day after you run it", 3},
+	{
+		"bq rm -f -t shop.orders",
+		"IF it was a standard table, not a view or an external table, until at least 2 days after you run it", 3,
+	},
+	{"bq rm -r -f shop", "IF it was an ordinary dataset, not a linked one or one in AWS or Azure, until at least 2 days after you run it", 3},
+	{"bq rm shop.orders", `DON'T KNOW the rule does not cover "shop.orders"`, 5},
 	{"az keyvault delete --name prod", "IF soft-delete was on for the vault and nobody purges it, until at least 7 days after you run it", 3},
 }
 

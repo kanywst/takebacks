@@ -48,10 +48,15 @@ func TestShippedHasExactlyTheseCommands(t *testing.T) {
 		"az group delete",
 		"az keyvault delete",
 		"az keyvault secret delete",
+		"bq rm",
 		"docker compose down",
 		"docker volume rm",
+		"gcloud iam service-accounts delete",
+		"gcloud kms keys versions destroy",
 		"gcloud projects delete",
 		"gcloud secrets delete",
+		"gcloud sql instances delete",
+		"gcloud storage rm",
 		"gh repo archive",
 		"gh repo delete",
 		"git branch",
@@ -90,7 +95,7 @@ func TestShippedHasEnoughRulesAndEveryTool(t *testing.T) {
 		tool, _, _ := strings.Cut(name, " ")
 		tools[tool] = true
 	}
-	want := []string{"aws", "az", "docker", "gcloud", "gh", "git", "helm", "kubectl", "npm", "rm", "terraform"}
+	want := []string{"aws", "az", "bq", "docker", "gcloud", "gh", "git", "helm", "kubectl", "npm", "rm", "terraform"}
 	if got := slices.Sorted(maps.Keys(tools)); !slices.Equal(got, want) {
 		t.Errorf("the tools: got %q, want %q", got, want)
 	}
@@ -167,7 +172,8 @@ func TestShippedQuotes(t *testing.T) {
 	maps.Copy(want, clusterQuotes)
 	maps.Copy(want, awsQuotes)
 	maps.Copy(want, cloudQuotes)
-	later := slices.Concat(aDayLater, awsLater, cloudLater)
+	maps.Copy(want, moreGoogleQuotes)
+	later := slices.Concat(aDayLater, awsLater, cloudLater, quotesLookedUpLater(moreGoogleQuotes))
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {

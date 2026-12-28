@@ -35,6 +35,9 @@ var shippedCommands = []string{
 	"gcloud projects delete my-project --quiet --account ci@example.com", "gcloud secrets delete projects/my-project/secrets/db --location europe-west1",
 	"az keyvault delete -n prod --subscription main", "az keyvault secret delete --vault-name prod --name db",
 	"az group delete -g web -f Microsoft.Compute/virtualMachines --yes",
+	deleteAccount + " --quiet", "gcloud storage rm gs://photos/a.jpg gs://photos/b.jpg --project main",
+	destroyVersion + ofTheKey, "gcloud sql instances delete orders --enable-final-backup --final-backup-retention-days 7", deleteInstance,
+	deleteTable, "bq --location=EU rm -r -f shop",
 }
 
 // watch crashes the test when one input takes longer than a second. Without it,
@@ -54,6 +57,7 @@ var placeholders = []string{
 	"<as>", "<as-group>", "<as-uid>", "<kube-context>", "<kube-apiserver>", "<kube-as-user>", "<kube-as-group>", "<kube-ca-file>",
 	"<kube-tls-server-name>",
 	"<project>", "<account>", "<impersonate-service-account>", "<configuration>", "<vault>", "<subscription>",
+	"<unique-id>", "<object>", "<version>", "<keyring>", "<location>", "<backup-name>", "<new-instance>", "<time-before>", "<new-table>", "<dataset>",
 	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>", "<shelf>",
 }
 
@@ -82,11 +86,18 @@ func problemOfCommand(command string) string {
 	if start, isPush := strings.CutSuffix(command, " <old-commit>:refs/heads/rescue"); isPush {
 		command = start + " <old-commit>"
 	}
+	// The undo of bq rm has the time directly behind the table, and then another
+	// placeholder. No shell reads a > and a < in a row, so it starts nothing.
+	if start, isCopy := strings.CutSuffix(command, "@<time-before> <new-table>"); isCopy {
+		command = start + " <new-table>"
+	}
 	for _, name := range placeholders {
 		command = strings.ReplaceAll(command, name, "\x00")
 	}
-	// These two are the only words with a sign that the rules have themselves.
-	withoutRules := strings.NewReplacer("\x00", "", " --untracked-files=all", "", " --ignore-submodules=none", "").Replace(command)
+	// These three are the only words with a sign that the rules have themselves.
+	withoutRules := strings.NewReplacer(
+		"\x00", "", " --untracked-files=all", "", " --ignore-submodules=none", "", " --format=prettyjson", "",
+	).Replace(command)
 	if strings.Trim(withoutRules, plain) != "" {
 		return "a command has more than plain names"
 	}
@@ -94,7 +105,7 @@ func problemOfCommand(command string) string {
 		next, _, _ := strings.Cut(strings.TrimSpace(piece), " ")
 		// These come from the rules, after an option that stands before them.
 		isOfRule := strings.HasPrefix(next, "-") || slices.Contains([]string{
-			"", "restore", "describe", "jobs", "reflog", "branch", "status", "show", "fsck", "config", "ls-remote", "push",
+			"", "restore", "describe", "jobs", "reflog", "branch", "status", "show", "fsck", "config", "ls-remote", "push", "cp",
 		}, next)
 		if !isOfRule {
 			return "a name follows a placeholder"
@@ -130,6 +141,17 @@ func TestCommandsThatMustNotBeShown(t *testing.T) {
 		"git push <remote>:refs/heads/rescue":                          false,
 		"git push <remote> main":                                       false,
 		"git push origin +<old-commit>:refs/heads/rescue":              false,
+
+		"bq cp --no_clobber shop.orders@<time-before> <new-table>":                    true,
+		"bq --project_id <project> cp --no_clobber <table>@<time-before> <new-table>": true,
+		"bq cp --no_clobber shop.orders@<time-before> shop.new":                       false,
+		"bq cp --no_clobber shop.orders@<time-before> <new-table> x":                  false,
+		"bq cp --no_clobber <new-table> shop.orders@<time-before>":                    false,
+		"bq cp --no_clobber shop.orders<time-before> shop.new":                        false,
+		"bq show --format=prettyjson shop.orders":                                     true,
+		"bq --location <location> show --format=prettyjson <dataset>":                 true,
+		"bq show --format=json shop.orders":                                           false,
+		"bq show --format=prettyjson=x shop.orders":                                   false,
 	} {
 		if got := problemOfCommand(command); (got == "") != isGood {
 			t.Errorf("%s: got %q", command, got)
@@ -211,6 +233,17 @@ var openCommands = []struct {
 	{rules.Shipped, "gcloud projects delete % --configuration=% %"},
 	{rules.Shipped, "gcloud projects delete % --impersonate-service-account % --project %"},
 	{rules.Shipped, "gcloud secrets delete projects/%/secrets/% --location %"},
+	{rules.Shipped, "gcloud iam service-accounts delete % --account=% %"},
+	{rules.Shipped, "gcloud storage rm gs://%/% %"},
+	{rules.Shipped, "gcloud storage rm gs://photos/% % --project %"},
+	{rules.Shipped, "gcloud kms keys versions destroy % --key % --keyring prod --location=%"},
+	{rules.Shipped, "gcloud kms keys versions destroy 1 --key web --location global --keyring % % %"},
+	{rules.Shipped, "gcloud sql instances delete % --enable-final-backup --final-backup-retention-days % %"},
+	{rules.Shipped, "gcloud sql instances delete % --final-backup-description % %"},
+	{rules.Shipped, "bq rm -f -t % %"},
+	{rules.Shipped, "bq --project_id=% rm -t %.%"},
+	{rules.Shipped, "bq --location % rm -r %:%"},
+	{rules.Shipped, "bq rm % % %"},
 	{rules.Shipped, "az keyvault delete -n % --subscription % %"},
 	{rules.Shipped, "az keyvault secret delete --vault-name % --name=% %"},
 	{rules.Shipped, "az keyvault secret delete --name % %"},

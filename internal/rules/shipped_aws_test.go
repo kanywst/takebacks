@@ -67,34 +67,6 @@ const (
 	noEmailToo   = "This also applies to member accounts whose root user email addresses use domains registered in this account."
 )
 
-var awsLater = []string{
-	tableSettings, tableKey, tableReplica, tableBackupTime,
-	snapDefaults, snapParameter, snapKey, snapKeyOn, timeKey, everyFive, notForAurora, latestBefore, latestAfter,
-	"manual - Return all DB snapshots that have been taken by my Amazon Web Services account.",
-	elasticIP, publicIP, oldEvents, billingIssue, policyBlocks, noEmail, noEmailToo,
-	secretGoes, timeStops, noMagnetic, needsTDE, needsIBM, backupsOfAWS,
-	standardClass, tableStatus, ownNamespace, exitTime, afterExit, notRunning, purgeTakes, purgeAfter,
-
-	binNoMatch, binMadeFirst, binNotYet, binAfterDeletion, binNotByHand, binRuleDeleted, binRuleChanged, binUndo, binOver,
-	binTags, binExclusion, binStillListed, volumeDays, otherDays,
-	"list-rules --resource-type <value>", "Lists the Recycle Bin retention rules in the Region.",
-	"get-rule --identifier <value>", "Only retention rules that are in the available state retain resources.",
-
-	"After deletion, its data is gone and the volume can't be attached to any instance.",
-	"By default, users don't have permission to work with volumes that are in the Recycle Bin.",
-	"Volumes of managed instances are not protected by Recycle Bin on deletion.",
-	"restore-volume-from-recycle-bin --volume-id <value>",
-
-	policyDeletes, imageDisabled, snapshotFast, notManaged, snapshotArchived, snapshotShared, snapshotExit, snapshotRight,
-	"restore-snapshot-from-recycle-bin --snapshot-id <value>",
-	"list-snapshots-in-recycle-bin", "Lists one or more snapshots that are currently in the Recycle Bin.",
-
-	imageNoMatch, imageRestored, imageOnlyEBS, imageOrder, imageTooLate, imageDays, imageShared, imageOthers, imageKeeps, imageResults, imageExit,
-	"By default, users don't have permission to work with AMIs that are in the Recycle Bin.",
-	"restore-image-from-recycle-bin --image-id <value>",
-	"list-images-in-recycle-bin", "Lists one or more AMIs that are currently in the Recycle Bin.",
-}
-
 const (
 	binGuide    = awsSite + "ebs/latest/userguide/"
 	binPage     = binGuide + "recycle-bin.html"

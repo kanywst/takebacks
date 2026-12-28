@@ -8,7 +8,7 @@ func awsSecretsManagerDeleteSecret() Rule {
 		lost   = "the secret and all its versions"
 	)
 	secret := wholeName("<secret>")
-	everything := onDecember27(page, "Deletes a secret and all of its versions.")
+	everything := onDecember29(page, "Deletes a secret and all of its versions.")
 	forced := Outcome{
 		CaseName:    "deleted without a recovery window",
 		AppliesWhen: []Test{optionPresent(force)},
@@ -17,12 +17,12 @@ func awsSecretsManagerDeleteSecret() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(page, "If you delete a secret with the ForceDeleteWithoutRecovery parameter, then you have no opportunity to recover the secret."),
+					onDecember29(page, "If you delete a secret with the ForceDeleteWithoutRecovery parameter, then you have no opportunity to recover the secret."),
 				},
 			},
 			{
 				Kind: Loss, Wording: lost, SourceHeading: "what is lost", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(page, "You lose the secret permanently."), everything},
+				Evidence: []Evidence{onDecember29(page, "You lose the secret permanently."), everything},
 			},
 		},
 	}
@@ -33,30 +33,30 @@ func awsSecretsManagerDeleteSecret() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it can be undone", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(page, "At any time before recovery window ends, you can use RestoreSecret to remove the DeletionDate and cancel the deletion of the secret."),
+					onDecember29(page, "At any time before recovery window ends, you can use RestoreSecret to remove the DeletionDate and cancel the deletion of the secret."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(page, "The number of days from 7 to 30 that Secrets Manager waits before permanently deleting the secret."),
-					onDecember27(page, "If you don't use either, then by default Secrets Manager uses a 30 day recovery window."),
-					onDecember27(page, "This value is the date and time of the delete request plus the number of days in RecoveryWindowInDays."),
+					onDecember29(page, "The number of days from 7 to 30 that Secrets Manager waits before permanently deleting the secret."),
+					onDecember29(page, "If you don't use either, then by default Secrets Manager uses a 30 day recovery window."),
+					onDecember29(page, "This value is the date and time of the delete request plus the number of days in RecoveryWindowInDays."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "until it is restored", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember27(page, "When a secret is scheduled for deletion, you cannot retrieve the secret value.")},
+				Evidence: []Evidence{onDecember29(page, "When a secret is scheduled for deletion, you cannot retrieve the secret value.")},
 			},
 			{
 				Kind: Loss, Wording: lost, SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
-					onDecember27(page, "At the end of the recovery window, Secrets Manager deletes the secret permanently."), everything,
+					onDecember29(page, "At the end of the recovery window, Secrets Manager deletes the secret permanently."), everything,
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a replica", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember27(page, "When you delete a replica, it is deleted immediately.")},
+				Evidence: []Evidence{onDecember29(page, "When you delete a replica, it is deleted immediately.")},
 			},
 		},
 		Period: &Period{OptionName: window},

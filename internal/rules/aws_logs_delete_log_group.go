@@ -7,7 +7,7 @@ func awsLogsDeleteLogGroup() Rule {
 		deleting   = interfaces + "API_DeleteLogGroup.html"
 	)
 	deletes := []Evidence{
-		onDecember27(deleting, "Deletes the specified log group and permanently deletes all the archived log events associated with the log group."),
+		onDecember29(deleting, "Deletes the specified log group and permanently deletes all the archived log events associated with the log group."),
 	}
 
 	rule := awsRule("aws logs delete-log-group", "log group", "--log-group-name", "<log-group...>")
@@ -23,7 +23,7 @@ func awsLogsDeleteLogGroup() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "old log events", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(interfaces+"API_PutLogEvents.html", "Events older than 14 days or preceding the log group's retention period are rejected while processing remaining valid events."),
+					onDecember29(interfaces+"API_PutLogEvents.html", "Events older than 14 days or preceding the log group's retention period are rejected while processing remaining valid events."),
 				},
 			},
 		},

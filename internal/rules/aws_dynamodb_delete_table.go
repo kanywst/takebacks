@@ -10,7 +10,7 @@ func awsDynamoDBDeleteTable() Rule {
 		deleteRef = awsCommandReference + "dynamodb/delete-table.html"
 	)
 	table := wholeName("<table>")
-	wholeTable := []Evidence{onDecember27(deleteRef, "The DeleteTable operation deletes a table and all of its items.")}
+	wholeTable := []Evidence{onDecember29(deleteRef, "The DeleteTable operation deletes a table and all of its items.")}
 
 	// An ARN names the region as well, which would be missing in the commands.
 	rule := awsRule("aws dynamodb delete-table", "table", "--table-name", "<table>")
@@ -22,27 +22,27 @@ func awsDynamoDBDeleteTable() Rule {
 				Kind: SetupCondition, Wording: "point-in-time recovery was on",
 				SourceHeading: "it can be undone if point-in-time recovery was on", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(recovery, "When you delete a table that has point-in-time recovery enabled, DynamoDB automatically creates a backup snapshot called a system backup and retains it for 35 days (at no additional cost)."),
+					onDecember29(recovery, "When you delete a table that has point-in-time recovery enabled, DynamoDB automatically creates a backup snapshot called a system backup and retains it for 35 days (at no additional cost)."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(backups, "This SYSTEM on-demand backup expires automatically 35 days after its creation."),
-					onDecember27(recovery, "The system backup will be created upon table deletion, and is a snapshot of the table right before the table is deleted."),
+					onDecember29(backups, "This SYSTEM on-demand backup expires automatically 35 days after its creation."),
+					onDecember29(recovery, "The system backup will be created upon table deletion, and is a snapshot of the table right before the table is deleted."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember27(recovery, "You can use the system backup to restore the deleted table to the state it was in before deletion.")},
+				Evidence: []Evidence{onDecember29(recovery, "You can use the system backup to restore the deleted table to the state it was in before deletion.")},
 			},
 			{
 				Kind:          Loss,
 				Wording:       "settings that a restore does not bring back: auto scaling, IAM policies, alarms, tags, streams, time to live, table class, deletion protection and point-in-time recovery",
 				SourceHeading: "what is always lost", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(guide+"CreateBackup.html", "You must manually set up the following on the restored table: Auto scaling policies AWS Identity and Access Management (IAM) policies Amazon CloudWatch metrics and alarms Tags Stream settings Time to Live (TTL) settings Deletion protection settings Point in time recovery (PITR) settings"),
-					onDecember28(guide+"Restore.Tutorial.html", "Tables restored from backups are always created using the DynamoDB Standard table class."),
+					onDecember29(guide+"CreateBackup.html", "You must manually set up the following on the restored table: Auto scaling policies AWS Identity and Access Management (IAM) policies Amazon CloudWatch metrics and alarms Tags Stream settings Time to Live (TTL) settings Deletion protection settings Point in time recovery (PITR) settings"),
+					onDecember29(guide+"Restore.Tutorial.html", "Tables restored from backups are always created using the DynamoDB Standard table class."),
 				},
 			},
 			{
@@ -56,21 +56,21 @@ func awsDynamoDBDeleteTable() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "what the check does not count", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember27(recovery, "ContinuousBackupsStatus is always ENABLED for a DynamoDB table and can't be disabled."),
-					onDecember28(backups, "Time at which the backup was created."),
-					onDecember28(backups, "Possible values: CREATING DELETED AVAILABLE"),
+					onDecember29(recovery, "ContinuousBackupsStatus is always ENABLED for a DynamoDB table and can't be disabled."),
+					onDecember29(backups, "Time at which the backup was created."),
+					onDecember29(backups, "Possible values: CREATING DELETED AVAILABLE"),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the key of the table", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(guide+"encryption.usagenotes.html", "Any existing on-demand backups remain encrypted with the customer managed key that was used when those backups were created. You will need that same key to restore those backups."),
+					onDecember29(guide+"encryption.usagenotes.html", "Any existing on-demand backups remain encrypted with the customer managed key that was used when those backups were created. You will need that same key to restore those backups."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a replica of a global table", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(guide+"Point-in-time-recovery.html", "When you restore the table, the backup restores to an independent table that is not part of the global table."),
+					onDecember29(guide+"Point-in-time-recovery.html", "When you restore the table, the backup restores to an independent table that is not part of the global table."),
 				},
 			},
 		},

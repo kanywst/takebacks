@@ -16,30 +16,30 @@ func awsKMSScheduleKeyDeletion() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it can be undone", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(schedule, "Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key."),
+					onDecember29(schedule, "Before the waiting period ends, you can use CancelKeyDeletion to cancel the deletion of the KMS key."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember27(schedule, "you can specify a waiting period of 7-30 days."),
-					onDecember27(schedule, "If you do not include a value, it defaults to 30."),
+					onDecember29(schedule, "you can specify a waiting period of 7-30 days."),
+					onDecember29(schedule, "If you do not include a value, it defaults to 30."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the key has to be enabled again", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember27(cancel, "When this operation succeeds, the key state of the KMS key is Disabled."),
-					onDecember27(cancel, "To enable the KMS key, use EnableKey."),
+					onDecember29(cancel, "When this operation succeeds, the key state of the KMS key is Disabled."),
+					onDecember29(cancel, "To enable the KMS key, use EnableKey."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "the key, and any data that only this key can decrypt",
 				SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
-					onDecember27(schedule, "After the waiting period ends, AWS KMS deletes the KMS key."),
-					onDecember27(schedule, "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable."),
-					onDecember27(schedule, "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material."),
+					onDecember29(schedule, "After the waiting period ends, AWS KMS deletes the KMS key."),
+					onDecember29(schedule, "When a KMS key is deleted, all data that was encrypted under the KMS key is unrecoverable."),
+					onDecember29(schedule, "The only exception is a multi-Region replica key, or an asymmetric or HMAC KMS key with imported key material."),
 				},
 			},
 		},
@@ -67,7 +67,7 @@ func awsKMSScheduleKeyDeletion() Rule {
 	multiRegion.Claims = slices.Insert(slices.Clone(anyOther.Claims), 2, Claim{
 		Kind: PeriodClaim, SourceHeading: "the period may start later", AppliesWhen: Always,
 		Evidence: []Evidence{
-			onDecember27(schedule, "If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted."),
+			onDecember29(schedule, "If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted."),
 		},
 	})
 	multiRegion.Notes = append(slices.Clone(anyOther.Notes), Note{

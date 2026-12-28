@@ -14,11 +14,11 @@ func gcloudStorageRm() Rule {
 	)
 	object := wholeName("<object>")
 	bucket := Placeholder{Name: "<bucket>", FilledFrom: ThingPart, Source: "bucket"}
-	keptForever := onDecember28(storageDocs+"pause-hard-deletions", "When you pause hard deletions for a bucket, soft-deleted objects are instead retained in a soft-deleted state indefinitely, regardless of their soft delete retention durations.")
+	keptForever := onDecember29(storageDocs+"pause-hard-deletions", "When you pause hard deletions for a bucket, soft-deleted objects are instead retained in a soft-deleted state indefinitely, regardless of their soft delete retention durations.")
 	softDeleted := func(output string) *CommandTemplate {
 		return readingWith(
-			"gcloud storage ls --soft-deleted --exhaustive --full <object>", onDecember28(reference+"ls", listUsage),
-			onDecember28(reference+"ls", output), object,
+			"gcloud storage ls --soft-deleted --exhaustive --full <object>", onDecember29(reference+"ls", listUsage),
+			onDecember29(reference+"ls", output), object,
 		)
 	}
 
@@ -39,67 +39,67 @@ func gcloudStorageRm() Rule {
 				Kind: SetupCondition, Wording: "soft delete was on for the bucket",
 				SourceHeading: "it can be undone if soft delete was on", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(softDelete, "Soft delete is enabled by default for all buckets that support it, with a default retention duration of 7 days."),
-					onDecember28(softDelete, "To disable soft delete, you set the retention duration to 0."),
-					onDecember28(softDelete, "During this time, the object or bucket can't be permanently deleted and can be restored."),
-					onDecember28(softDelete, "Zonal buckets that use Rapid Bucket don't support soft delete."),
+					onDecember29(softDelete, "Soft delete is enabled by default for all buckets that support it, with a default retention duration of 7 days."),
+					onDecember29(softDelete, "To disable soft delete, you set the retention duration to 0."),
+					onDecember29(softDelete, "During this time, the object or bucket can't be permanently deleted and can be restored."),
+					onDecember29(softDelete, "Zonal buckets that use Rapid Bucket don't support soft delete."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(softDelete, "The default retention duration is 7 days and you can customize the retention duration between 3 days and 90 days."),
-					onDecember28(softDelete, "Resources that were deleted before the new policy took effect are retained for the retention period that was active at their time of deletion."),
+					onDecember29(softDelete, "The default retention duration is 7 days and you can customize the retention duration between 3 days and 90 days."),
+					onDecember29(softDelete, "Resources that were deleted before the new policy took effect are retained for the retention period that was active at their time of deletion."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "the object, if soft delete and Object Versioning were both off",
 				SourceHeading: "lost if soft delete was off", AppliesWhen: IfConditionFails,
-				Evidence: []Evidence{onDecember28(storageDocs+"deleting-objects", "If you disable soft delete on a bucket, you can't recover deleted objects from that bucket.")},
+				Evidence: []Evidence{onDecember29(storageDocs+"deleting-objects", "If you disable soft delete on a bucket, you can't recover deleted objects from that bucket.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "with Object Versioning on", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(softDelete, "If you also have Object Versioning enabled on your bucket, deleted live objects become noncurrent"),
-					onDecember28(softDelete, "When you delete a noncurrent object, it becomes soft-deleted."),
-					onDecember28(storageDocs+"object-versioning", "Cloud Storage retains a noncurrent object version each time you replace or delete a live object version, as long as you don't specify the generation number of the live version."),
-					onDecember28(storageDocs+"using-versioned-objects", "gcloud storage cp gs://BUCKET_NAME/OBJECT_NAME#GENERATION_NUMBER gs://BUCKET_NAME"),
+					onDecember29(softDelete, "If you also have Object Versioning enabled on your bucket, deleted live objects become noncurrent"),
+					onDecember29(softDelete, "When you delete a noncurrent object, it becomes soft-deleted."),
+					onDecember29(storageDocs+"object-versioning", "Cloud Storage retains a noncurrent object version each time you replace or delete a live object version, as long as you don't specify the generation number of the live version."),
+					onDecember29(storageDocs+"using-versioned-objects", "gcloud storage cp gs://BUCKET_NAME/OBJECT_NAME#GENERATION_NUMBER gs://BUCKET_NAME"),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "what the undo does", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(reference+"restore", "Restore latest soft-deleted version of object in a bucket."),
-					onDecember28(softDelete, "When you restore an object, Cloud Storage generates a new version of the object."),
-					onDecember28(softDelete, "all restored objects are written to the Standard storage class"),
-					onDecember28(softDelete, "the restored object will overwrite the existing live version."),
-					onDecember28(softDelete, "The overwritten object that was formerly live is then automatically soft-deleted."),
+					onDecember29(reference+"restore", "Restore latest soft-deleted version of object in a bucket."),
+					onDecember29(softDelete, "When you restore an object, Cloud Storage generates a new version of the object."),
+					onDecember29(softDelete, "all restored objects are written to the Standard storage class"),
+					onDecember29(softDelete, "the restored object will overwrite the existing live version."),
+					onDecember29(softDelete, "The overwritten object that was formerly live is then automatically soft-deleted."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the list can be empty", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(reference+"ls", "For features like soft delete, the API may return an empty list. If present, continue querying."),
-					onDecember28(reference+"restore", "Restore a specific soft-deleted version of object in a bucket by specifying the generation."),
+					onDecember29(reference+"ls", "For features like soft delete, the API may return an empty list. If present, continue querying."),
+					onDecember29(reference+"restore", "Restore a specific soft-deleted version of object in a bucket by specifying the generation."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "an older one can be in the list", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(softDelete, "The soft delete feature preserves objects and buckets that get deleted or overwritten by retaining them in a soft-deleted state for a specified period of time."),
+					onDecember29(softDelete, "The soft delete feature preserves objects and buckets that get deleted or overwritten by retaining them in a soft-deleted state for a specified period of time."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the access list", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(storageDocs+"json_api/v1/objects/restore", "The restored object inherits the bucket's default object ACL, unless copySourceAcl is true."),
+					onDecember29(storageDocs+"json_api/v1/objects/restore", "The restored object inherits the bucket's default object ACL, unless copySourceAcl is true."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "more time", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
 					keptForever,
-					onDecember28(storageDocs+"pause-hard-deletions", "If any objects have passed their retention duration, they're permanently deleted when you resume hard deletions."),
+					onDecember29(storageDocs+"pause-hard-deletions", "If any objects have passed their retention duration, they're permanently deleted when you resume hard deletions."),
 				},
 			},
 			{
@@ -109,34 +109,34 @@ func gcloudStorageRm() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "a lifecycle rule", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(storageDocs+"lifecycle", "When an object meets the criteria of one of the rules, Cloud Storage automatically performs a specified action on the object."),
+					onDecember29(storageDocs+"lifecycle", "When an object meets the criteria of one of the rules, Cloud Storage automatically performs a specified action on the object."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "when the bucket or the project is deleted too", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember28(storageDocs+"use-soft-deleted-buckets", "After a bucket is soft deleted, you must restore the bucket before you can list or restore the soft-deleted objects in it."),
-					onDecember27(softDelete, "If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter."),
+					onDecember29(storageDocs+"use-soft-deleted-buckets", "After a bucket is soft deleted, you must restore the bucket before you can list or restore the soft-deleted objects in it."),
+					onDecember29(softDelete, "If your project is deleted, any bucket that has soft delete enabled is retained for the soft delete retention duration or the Google Cloud project recovery window, whichever time period is shorter."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "the object, unless Object Versioning was on or hard deletions were paused", SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 				Evidence: []Evidence{
-					onDecember28(softDelete, "The soft delete policy includes a retention duration that defines how long soft-deleted resources are retained before they're permanently deleted."),
+					onDecember29(softDelete, "The soft delete policy includes a retention duration that defines how long soft-deleted resources are retained before they're permanently deleted."),
 				},
 			},
 		},
 		Period: &Period{Shortest: 3 * day, Longest: 90 * day},
 		UndoSteps: []UndoStep{{Command: &CommandTemplate{
 			Text: "gcloud storage restore <object>", Placeholders: []Placeholder{object}, IsReadOnly: No,
-			CommandEvidence: onDecember28(reference+"restore", "gcloud storage restore [URLS …]"),
+			CommandEvidence: onDecember29(reference+"restore", "gcloud storage restore [URLS …]"),
 		}}},
 		Checks: []Check{
 			{
 				Text: `is the time in "soft_delete_policy" above 0?`, Moment: BeforeRun,
 				Command: readingWith(
-					describe, onDecember28(reference+"buckets/describe", describeUsage),
-					onDecember28(storageDocs+"use-soft-delete", `gcloud storage buckets describe gs://BUCKET_NAME --format="default(soft_delete_policy)"`),
+					describe, onDecember29(reference+"buckets/describe", describeUsage),
+					onDecember29(storageDocs+"use-soft-delete", `gcloud storage buckets describe gs://BUCKET_NAME --format="default(soft_delete_policy)"`),
 					bucket,
 				),
 			},
@@ -154,8 +154,8 @@ func gcloudStorageRm() Rule {
 				Text:      `with Object Versioning on, the object became an older version instead. The undo then finds nothing, or brings back an even earlier one, also when the check after the run lists it. "versioning_enabled" in this shows whether it is on:`,
 				ShownWhen: NoteAlways,
 				Command: readingWith(
-					describe, onDecember28(reference+"buckets/describe", describeUsage),
-					onDecember28(storageDocs+"using-object-versioning", `gcloud storage buckets describe gs://BUCKET_NAME --format="default(versioning_enabled)"`),
+					describe, onDecember29(reference+"buckets/describe", describeUsage),
+					onDecember29(storageDocs+"using-object-versioning", `gcloud storage buckets describe gs://BUCKET_NAME --format="default(versioning_enabled)"`),
 					bucket,
 				),
 			},
@@ -164,8 +164,8 @@ func gcloudStorageRm() Rule {
 				Text:      "with Object Versioning on, copy the older version over the object, with its number after a # sign. This shows the versions and their numbers:",
 				ShownWhen: NoteAlways,
 				Command: readingWith(
-					"gcloud storage ls --all-versions <object>", onDecember28(reference+"ls", listUsage),
-					onDecember28(reference+"ls", "Include noncurrent object versions in the listing."), object,
+					"gcloud storage ls --all-versions <object>", onDecember29(reference+"ls", listUsage),
+					onDecember29(reference+"ls", "Include noncurrent object versions in the listing."), object,
 				),
 			},
 			{Text: "the undo brings back the version that was deleted last, and overwrites an object that has the name by then", ShownWhen: NoteUntilOver},

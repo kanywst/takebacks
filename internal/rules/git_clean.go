@@ -38,15 +38,15 @@ func gitClean() Rule {
 					{
 						Kind: WayBackClaim, SourceHeading: "what the command does", AppliesWhen: Always,
 						Evidence: []Evidence{
-							onDecember27(page, "Cleans the working tree by recursively removing files that are not under version control, starting from the current directory."),
+							onDecember29(page, "Cleans the working tree by recursively removing files that are not under version control, starting from the current directory."),
 						},
 					},
 					{
 						Kind: Loss, Wording: "every file it deleted that git did not track",
 						SourceHeading: "what is lost", AppliesWhen: Always,
 						Evidence: []Evidence{
-							onDecember27(page, "Normally, only files unknown to Git are removed, but if the -x option is specified, ignored files are also removed."),
-							onDecember27(chapter, "If you change your mind, there is often no retrieving the content of those files."),
+							onDecember29(page, "Normally, only files unknown to Git are removed, but if the -x option is specified, ignored files are also removed."),
+							onDecember29(chapter, "If you change your mind, there is often no retrieving the content of those files."),
 						},
 					},
 				},

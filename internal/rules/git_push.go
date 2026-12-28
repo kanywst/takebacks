@@ -9,11 +9,11 @@ func gitPush() Rule {
 	const page = gitManual + "git-push"
 	overwritesAll := Claim{
 		Kind: WayBackClaim, SourceHeading: "it can overwrite several branches", AppliesWhen: Always,
-		Evidence: []Evidence{onDecember28(page, "Note that --force applies to all the refs that are pushed")},
+		Evidence: []Evidence{onDecember29(page, "Note that --force applies to all the refs that are pushed")},
 	}
 	fetchDefeatsIt := Claim{
 		Kind: WayBackClaim, SourceHeading: "what a fetch does to the protection", AppliesWhen: Always,
-		Evidence: []Evidence{onDecember28(page, "interacts very badly with anything that implicitly runs git fetch on the remote to be pushed to in the background")},
+		Evidence: []Evidence{onDecember29(page, "interacts very badly with anything that implicitly runs git fetch on the remote to be pushed to in the background")},
 	}
 	return Rule{
 		CommandName: "git push",
@@ -49,7 +49,7 @@ func gitPush() Rule {
 				"--force", overwritesAll,
 				"shows only what this folder last saw there. That can be older than what was overwritten",
 				Note{Text: "before the run, fetch each branch that will be overwritten, so that this folder has its commits", ShownWhen: WhenRanMissing},
-				onDecember28(page, "blindly pushing with --force will lose their work."),
+				onDecember29(page, "blindly pushing with --force will lose their work."),
 			),
 			forcedPush("--force-with-lease", fetchDefeatsIt, "may show it", Note{
 				Text:      "--force-with-lease protects the work of others only as long as nothing has fetched since you last looked. After a fetch, look at what came in before you push",
@@ -70,10 +70,10 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 		remote = gitManual + "git-ls-remote"
 		gitHub = "https://docs.github.com/en/pull-requests/how-tos/commit-changes/troubleshooting-commits"
 	)
-	refspec := onDecember28(page, "The format for a refspec is [+]<src>[:<dst>], for example main, main:other, or HEAD^:refs/heads/main.")
+	refspec := onDecember29(page, "The format for a refspec is [+]<src>[:<dst>], for example main, main:other, or HEAD^:refs/heads/main.")
 	collected := []Evidence{
-		onDecember28(page, "This can leave unreferenced commits dangling in the origin repository."),
-		onDecember28(page, "As such, these commits would be removed by a git gc command on the origin repository."),
+		onDecember29(page, "This can leave unreferenced commits dangling in the origin repository."),
+		onDecember29(page, "As such, these commits would be removed by a git gc command on the origin repository."),
 	}
 	theRemote := Placeholder{Name: "<remote>", FilledFrom: FirstWord}
 	oldCommit := Placeholder{Name: "<old-commit>", FilledFrom: Person}
@@ -85,18 +85,18 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 			{
 				Kind: SetupCondition, Wording: "some clone still has the commits it replaced",
 				SourceHeading: "a clone can still have the commits", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(
+				Evidence: []Evidence{onDecember29(
 					gitHub,
 					"ask a collaborator who still has the commit in a local clone to push it to a new branch.",
 				)},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(page, "The simplest way to push is git push <remote> <branch>."), refspec},
+				Evidence: []Evidence{onDecember29(page, "The simplest way to push is git push <remote> <branch>."), refspec},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the remote may not keep them", AppliesWhen: Always,
-				Evidence: append(slices.Clone(collected), onDecember28(
+				Evidence: append(slices.Clone(collected), onDecember29(
 					gitManual+"git-config",
 					`By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.`,
 				)),
@@ -104,33 +104,33 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 			{
 				Kind: WayBackClaim, SourceHeading: "the push prints the old commit", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember28(page, "the summary shows the old and new values of the ref in a form suitable for using as an argument to git log"),
-					onDecember28(page, "Suppress all output, including the listing of updated refs, unless an error occurs."),
+					onDecember29(page, "the summary shows the old and new values of the ref in a form suitable for using as an argument to git log"),
+					onDecember29(page, "Suppress all output, including the listing of updated refs, unless an error occurs."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the reflog of the remote's branch", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(gitManual+"git-reflog", "record when the tips of branches and other references were updated in the local repository.")},
+				Evidence: []Evidence{onDecember29(gitManual+"git-reflog", "record when the tips of branches and other references were updated in the local repository.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "another way on GitHub", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(gitHub, "If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository.")},
+				Evidence: []Evidence{onDecember29(gitHub, "If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a shallow clone", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(gitManual+"git-config", "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected.")},
+				Evidence: []Evidence{onDecember29(gitManual+"git-config", "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "settings for the branches", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(page, "<src> without a :<dst> means to update the same ref as the <src>, unless the remote.<repository>.push configuration specifies a different <dst>.")},
+				Evidence: []Evidence{onDecember29(page, "<src> without a :<dst> means to update the same ref as the <src>, unless the remote.<repository>.push configuration specifies a different <dst>.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a remote that is a mirror", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(page, "deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set.")},
+				Evidence: []Evidence{onDecember29(page, "deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set.")},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "other addresses for pushing", AppliesWhen: Always,
-				Evidence: []Evidence{onDecember28(page, "Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined.")},
+				Evidence: []Evidence{onDecember29(page, "Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined.")},
 			},
 			itsClaim,
 			{
@@ -149,14 +149,14 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 			{
 				Text: "is the commit that this shows for each branch that will be overwritten also in this folder?", Moment: BeforeRun,
 				Command: readingWith("git ls-remote <remote>",
-					onDecember28(remote, "git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]"),
-					onDecember28(remote, "Displays references available in a remote repository along with the associated object IDs."), theRemote),
+					onDecember29(remote, "git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]"),
+					onDecember29(remote, "Displays references available in a remote repository along with the associated object IDs."), theRemote),
 			},
 			{
 				Text: "is the old commit still in this folder?", Moment: AfterRun,
 				Command: readingWith("git show --no-patch <old-commit>",
-					onDecember27(show, "git show [<options>]"),
-					onDecember27(show, "For commits it shows the log message and textual diff."), oldCommit),
+					onDecember29(show, "git show [<options>]"),
+					onDecember29(show, "For commits it shows the log message and textual diff."), oldCommit),
 			},
 		},
 		Notes: []Note{

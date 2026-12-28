@@ -21,6 +21,9 @@ const (
 
 var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
 
+// foundDate is the day on which the quote check last found every shipped quote.
+var foundDate = Date{Year: 2026, Month: time.December, Day: 29}
+
 // secondNames are other names of a command. They do not count as rules.
 var secondNames = map[string]string{
 	"kubectl delete namespaces":             "kubectl delete namespace",
@@ -181,17 +184,12 @@ func TestShippedQuotes(t *testing.T) {
 	maps.Copy(want, cloudQuotes)
 	maps.Copy(want, moreGoogleQuotes)
 	maps.Copy(want, azureRailwayQuotes)
-	later := slices.Concat(aDayLater, awsLater, cloudLater, quotesLookedUpLater(moreGoogleQuotes), quotesLookedUpLater(azureRailwayQuotes))
 	got := Shipped().Quotes()
 	for command, quotes := range want {
 		for _, quote := range quotes {
-			checkDate := checkDate
-			if slices.Contains(later, quote[1]) {
-				checkDate.Day = 28
-			}
 			if !slices.ContainsFunc(got, func(use QuoteUse) bool {
 				return use.CommandName == command && strings.HasPrefix(use.Supports, quote[0]) &&
-					use.Evidence == Evidence{Quote: quote[1], Page: quote[2], CheckedOn: checkDate}
+					use.Evidence == Evidence{Quote: quote[1], Page: quote[2], CheckedOn: foundDate}
 			}) {
 				t.Errorf("%s: the quote %q on %s is missing for %q", command, quote[1], quote[2], quote[0])
 			}

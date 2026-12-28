@@ -37,10 +37,10 @@ func imageAlone() Outcome {
 			binListClaim(imageExitTime()),
 			binRights(imageRights()),
 			imageKinds(),
-			imageNeedsSnapshots(onDecember28(deregisterReference, "Default: The snapshots are not deleted.")),
+			imageNeedsSnapshots(onDecember29(deregisterReference, "Default: The snapshots are not deleted.")),
 			{
 				Kind: WayBackClaim, SourceHeading: "what does not come back", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember28(binConsiderPage, binNoLongerOurs)},
+				Evidence: []Evidence{onDecember29(binConsiderPage, binNoLongerOurs)},
 			},
 			imageArchived(),
 			imageSharing(),
@@ -76,13 +76,13 @@ func imageWithSnapshots() Outcome {
 			binRights(imageRights(), binSnapshotRights()),
 			imageKinds(),
 			imageNeedsSnapshots(
-				onDecember28(binConsiderPage, "make the retention period for the snapshots the same or longer than the retention period for the AMIs."),
-				onDecember28(awsDocs+"AWSEC2/latest/UserGuide/deregister-ami.html", "However, if a snapshot is associated with multiple AMIs, it won't be deleted even if specified for deletion, although the AMI will still be deregistered."),
-				onDecember28(deregisterReference, "The deletion result for each snapshot associated with the AMI, including the snapshot ID and its success or error code."),
+				onDecember29(binConsiderPage, "make the retention period for the snapshots the same or longer than the retention period for the AMIs."),
+				onDecember29(awsDocs+"AWSEC2/latest/UserGuide/deregister-ami.html", "However, if a snapshot is associated with multiple AMIs, it won't be deleted even if specified for deletion, although the AMI will still be deregistered."),
+				onDecember29(deregisterReference, "The deletion result for each snapshot associated with the AMI, including the snapshot ID and its success or error code."),
 			),
 			{
 				Kind: WayBackClaim, SourceHeading: "what does not come back", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember28(binConsiderPage, binNoLongerOurs), binFastRestoreStaysOff()},
+				Evidence: []Evidence{onDecember29(binConsiderPage, binNoLongerOurs), binFastRestoreStaysOff()},
 			},
 			imageArchived(),
 			imageSharing(),
@@ -114,21 +114,21 @@ func imageWithSnapshots() Outcome {
 }
 
 func imageUndoClaim() Claim {
-	return binUndoClaim(onDecember28(deregisterReference, "It can be restored before its retention period expires, after which it is permanently deleted."))
+	return binUndoClaim(onDecember29(deregisterReference, "It can be restored before its retention period expires, after which it is permanently deleted."))
 }
 
 func imageWithoutRule() Evidence {
-	return onDecember28(deregisterReference, "If the deregistered AMI doesn't match a retention rule, it is permanently deleted immediately.")
+	return onDecember29(deregisterReference, "If the deregistered AMI doesn't match a retention rule, it is permanently deleted immediately.")
 }
 
 func imageRights() Evidence {
-	return onDecember28(binGuidePages+"recycle-bin-working-with-amis.html", "By default, users don't have permission to work with AMIs that are in the Recycle Bin.")
+	return onDecember29(binGuidePages+"recycle-bin-working-with-amis.html", "By default, users don't have permission to work with AMIs that are in the Recycle Bin.")
 }
 
 func imageKinds() Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "images that can be kept", AppliesWhen: UntilOver,
-		Evidence: []Evidence{onDecember28(binConsiderPage, "Only Amazon EBS-backed AMIs are supported.")},
+		Evidence: []Evidence{onDecember29(binConsiderPage, "Only Amazon EBS-backed AMIs are supported.")},
 	}
 }
 
@@ -136,8 +136,8 @@ func imageNeedsSnapshots(more ...Evidence) Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "the snapshots of the image", AppliesWhen: UntilOver,
 		Evidence: append([]Evidence{
-			onDecember28(binConsiderPage, "Before you can restore an AMI from the Recycle Bin, you must first restore all of its associated snapshots from the Recycle Bin and make sure that they are in the available state."),
-			onDecember28(binConsiderPage, "If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable."),
+			onDecember29(binConsiderPage, "Before you can restore an AMI from the Recycle Bin, you must first restore all of its associated snapshots from the Recycle Bin and make sure that they are in the available state."),
+			onDecember29(binConsiderPage, "If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable."),
 		}, more...),
 	}
 }
@@ -146,7 +146,7 @@ func imageArchived() Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "archived snapshots", AppliesWhen: UntilOver,
 		Evidence: []Evidence{
-			onDecember28(binGuidePages+"restore-archived-snapshot.html", "If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it."),
+			onDecember29(binGuidePages+"restore-archived-snapshot.html", "If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it."),
 		},
 	}
 }
@@ -155,7 +155,7 @@ func imageSharing() Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "other accounts", AppliesWhen: UntilOver,
 		Evidence: []Evidence{
-			onDecember28(binConsiderPage, "If an AMI is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the AMI, all of the previous sharing permissions are automatically restored."),
+			onDecember29(binConsiderPage, "If an AMI is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the AMI, all of the previous sharing permissions are automatically restored."),
 		},
 	}
 }
@@ -167,7 +167,7 @@ func imageList() *CommandTemplate {
 }
 
 func imageExitTime() Evidence {
-	return onDecember28(awsPage("aws ec2 list-images-in-recycle-bin"), "The date and time when the AMI is to be permanently deleted from the Recycle Bin.")
+	return onDecember29(awsPage("aws ec2 list-images-in-recycle-bin"), "The date and time when the AMI is to be permanently deleted from the Recycle Bin.")
 }
 
 func restoringImage() UndoStep {

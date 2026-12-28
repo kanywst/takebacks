@@ -129,7 +129,7 @@ func TestNotesAndTheirOrder(t *testing.T) {
 		unfinished = "until both steps are done, anything that uses the key fails"
 		late       = `AWS can take up to 24 hours longer to delete the key. "DeletionDate" in this is the real time:`
 		imported   = "an asymmetric or HMAC key is an exception if you imported its key material and still have it: its data may still be usable"
-		later      = "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted"
+		later      = `a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted. "DeletionDate" is missing until then`
 		nobody     = "until then, nobody can use it"
 	)
 	for _, test := range []struct {

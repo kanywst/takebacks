@@ -102,7 +102,7 @@ func TestTheOptionsOfEachToolThatStandBeforeTheSubcommand(t *testing.T) {
 }
 
 func TestAMultiRegionKeyHasAPeriodThatMayStartLater(t *testing.T) {
-	const later = "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted"
+	const later = `a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted. "DeletionDate" is missing until then`
 	outcomes := shippedRule(t, "aws kms schedule-key-deletion").Outcomes
 	multi, other := outcomes[0], outcomes[1]
 	if !slices.Equal(multi.AppliesWhen, []Test{{Kind: ThingStartsWith, Value: "mrk-"}}) || multi.WayBack != Full {

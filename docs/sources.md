@@ -33,6 +33,8 @@ The last five were read on 2026-12-27.
 > `describe-key --key-id <value>`
 >
 > The date and time after which KMS deletes this KMS key.
+>
+> When the primary key in a multi-Region key is scheduled for deletion but still has replica keys, its key state is PendingReplicaDeletion and the length of its waiting period is displayed in the PendingDeletionWindowInDays field.
 
 Read on 2026-12-29.
 

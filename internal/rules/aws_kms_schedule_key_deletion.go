@@ -85,10 +85,11 @@ func awsKMSScheduleKeyDeletion() Rule {
 		Kind: PeriodClaim, SourceHeading: "the period may start later", AppliesWhen: Always,
 		Evidence: []Evidence{
 			onDecember29(schedule, "If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted."),
+			onDecember29(awsCommandReference+"kms/describe-key.html", "its key state is PendingReplicaDeletion and the length of its waiting period is displayed in the PendingDeletionWindowInDays field."),
 		},
 	})
 	multiRegion.Notes = append(slices.Clone(anyOther.Notes), Note{
-		Text:      "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted",
+		Text:      `a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted. "DeletionDate" is missing until then`,
 		ShownWhen: NoteAlways,
 	})
 

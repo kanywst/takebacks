@@ -2,7 +2,7 @@
 
 Run on 2026-12-29 on macOS (arm64) and in a throwaway Linux container (arm64, `golang:1.27.5`, project read-only). The code was all six open changes put together: 349d015 with 294e705 on top.
 
-**No test found a defect. One Linux test could not run for want of `jq`, and one was left out for want of `strace`.** `build-and-test-summary.md` has the matrix with every target.
+**No test found a defect.** In the container, one test could not run for want of `jq`, and one was left out for want of `strace`. Both passed on GitHub. `build-and-test-summary.md` has the matrix with every target.
 
 ## Build
 
@@ -33,7 +33,24 @@ The commands of the Units, on macOS: `u1-first-answers`, `u2-quote-check`, `u3-e
 - `TestTheStepsOfARelease` on Linux: `these tests need jq: exec: "jq": executable file not found in $PATH`. The container has no `jq`. On macOS the test passes.
 - `TestTouchesNothing`: the container has no `strace`. It passed for this work before the last two commits, and on GitHub for `main` on 2026-12-27.
 
-Adding the two packages to the throwaway container was stopped by a check of AI-DLC, because no approved plan names them. It was not tried in another way. The checks of a pull request on GitHub have both.
+Adding the two packages to the throwaway container was stopped by a check of AI-DLC, because no approved plan names them. It was not tried in another way. The checks on GitHub have both, and both tests passed there.
+
+## Runs on GitHub
+
+Each change was merged after all its checks had passed, on Linux (amd64) and macOS (arm64):
+
+| Pull request | Checks | Quote check on the same commit |
+| --- | --- | --- |
+| 14, password in an address | Pass | Changes no rule |
+| 15, `--list` | Pass | Changes no rule |
+| 17, `git push` with force | Pass | 348 found, 0 missing, 0 not read |
+| 19, EC2 | Pass | 396 found, 0 missing, 0 not read |
+| 20, Google Cloud | Pass | 550 found, 0 missing, 0 not read |
+| 21, Azure and Railway | Pass | 589 found, 0 missing, 0 not read |
+
+In the last one, 97.3% of the statements were covered, `TestTouchesNothing` passed, and one run of 100 or more took 202 ms where the next one took 2.7 ms. The limit is 200 ms in 95 of 100 runs.
+
+GitHub had no Mac free for some hours. Several macOS jobs were cancelled before they began and were started again. No test failed.
 
 ## Coverage
 

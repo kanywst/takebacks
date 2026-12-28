@@ -176,11 +176,11 @@ At least 80% of all statements in the module. Reached: 97.3%. No Unit has a floo
 | Ready to build | Yes |
 | Ready to test | Yes |
 | Merged | Yes, all six changes |
-| Ready to release | Yes. `v0.1.0-rc.1` is published. `v0.1.0` waits for the maintainer's go |
+| Ready to release | Yes. `v0.1.0-rc.1` and, with the maintainer's go, `v0.1.0` are published |
 
 ## Known Limits
 
-- The job that installs the release on macOS had not run on GitHub on 2026-12-29, because no Mac was free. The same steps passed on a Mac by hand.
+- GitHub can run out of Macs. The job that installs the trial release on macOS ran and passed only at the fourth start.
 - `git branch -D` still shows a password in an address, when the address is typed as the name of a branch.
 - Of the undo steps, only those marked "tried" in an answer were tried. The others need an account.
 - `--final-backup-retention-days` without `--enable-final-backup` is not looked at, and `bq rm -r` with a table gets the answer for a dataset.

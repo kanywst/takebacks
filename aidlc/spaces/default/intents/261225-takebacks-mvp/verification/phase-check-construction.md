@@ -23,5 +23,4 @@ The sources are `cross-unit-traceability.md`, `build-and-test-summary.md` and `c
 
 ## Still Open
 
-- The job that installs `v0.1.0-rc.1` on macOS waits for a free Mac on GitHub. The same steps passed by hand.
-- `v0.1.0` needs the maintainer's go.
+Nothing. `v0.1.0` was published on 2026-12-29 from commit 30b9c65, with the maintainer's go.

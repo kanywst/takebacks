@@ -111,7 +111,7 @@ From this computer, exit code 0 after 44 seconds: `quotes: 589 found, 0 missing,
 | `release.yml` | All jobs pass. The program was tried on Linux and macOS, on amd64 and arm64, each on a machine of its own kind |
 | The draft | A draft and a trial release, the right commit, four archives and `checksums.txt`, no tag |
 | `publish.yml` | The quotes were found again, the rebuilt files were the same, and the release is locked. The install test on Linux passed |
-| Install on macOS | By hand, with `curl` and with `go install`: the same version and the same JSON for the five commands. The job on GitHub was cancelled before it began, because no Mac was free, and was started again |
+| Install on macOS | By hand, with `curl` and with `go install`: the same version and the same JSON for the five commands. The job on GitHub was cancelled three times before it began, because no Mac was free. The fourth time it ran and passed |
 
 ## Based On
 

@@ -43,7 +43,7 @@ func TestFirstLinesOfOpenWordsAndHarderAnswers(t *testing.T) {
 		{"$CMD volume rm pgdata", notRan, "DON'T KNOW the command itself is in $CMD"},
 		{"docker volume rm pgdata cache", notRan, "NO way back is mentioned in the documentation"},
 		{`aws s3 rm "$URL"`, notRan, `DON'T KNOW "$URL" stands alone and could be an option`},
-		{`aws s3 rm "$@"`, notRan, `DON'T KNOW "$@" is a list and could add options`},
+		{`aws s3 rm "$@"`, notRan, `DON'T KNOW "$@" can become several words and add options`},
 		{"aws s3 rm pg*", notRan, "DON'T KNOW pg* is a wildcard and could add options"},
 		{"aws s3 rm {a,b}", notRan, "DON'T KNOW {a,b} has braces and could add options"},
 		{"aws --foo s3 rm s3://b/a", notRan, `DON'T KNOW the option --foo is not in any rule for "aws"`},

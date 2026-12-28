@@ -147,6 +147,8 @@ var (
 	rdsWithSnapshot = [][3]string{
 		{"its read replicas", "If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance.", rdsPages + "USER_DeleteInstance.html"},
 		{"its read replicas", "You can't use the DB instance as a replication target because it is no longer a read replica.", rdsPages + "USER_ReadRepl.Promote.html"},
+		{"its read replicas", "when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted.", rdsPages + "USER_ReadRepl.XRgn.html"},
+		{"its read replicas", "You have to promote the read replica manually or delete it.", rdsPages + "USER_ReadRepl.XRgn.html"},
 		{"it can be undone from the final snapshot", "If you take a final snapshot, you can use it to restore your deleted DB instance.", rdsPages + "USER_DeleteInstance.html"},
 		{"it can be undone from the final snapshot", "The final snapshot doesn't expire.", retaining},
 		{"its settings", "The target database is created from the source database restore point with most of the source's original configuration, including the default security group and DB parameter group.", awsCLI + fromSnap},
@@ -166,6 +168,8 @@ var (
 	rdsWithBackups = [][3]string{
 		{"its read replicas", "If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance.", rdsPages + "USER_DeleteInstance.html"},
 		{"its read replicas", "You can't use the DB instance as a replication target because it is no longer a read replica.", rdsPages + "USER_ReadRepl.Promote.html"},
+		{"its read replicas", "when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted.", rdsPages + "USER_ReadRepl.XRgn.html"},
+		{"its read replicas", "You have to promote the read replica manually or delete it.", rdsPages + "USER_ReadRepl.XRgn.html"},
 		{"it can be undone if automated backups were on", "If you retain automated backups, RDS keeps them for the retention period that is in effect for the DB instance at the time when you delete it.", rdsPages + "USER_DeleteInstance.html"},
 		{"it can be undone if automated backups were on", "Setting the backup retention period to 0 disables automated backups.", rdsPages + "USER_WorkingWithAutomatedBackups.BackupRetention.html"},
 		{"the backups expire", "Retained automated backups are removed by the system after their last system snapshot expires.", retaining},
@@ -192,6 +196,8 @@ var (
 	rdsWithNothing = [][3]string{
 		{"its read replicas", "If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance.", rdsPages + "USER_DeleteInstance.html"},
 		{"its read replicas", "You can't use the DB instance as a replication target because it is no longer a read replica.", rdsPages + "USER_ReadRepl.Promote.html"},
+		{"its read replicas", "when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted.", rdsPages + "USER_ReadRepl.XRgn.html"},
+		{"its read replicas", "You have to promote the read replica manually or delete it.", rdsPages + "USER_ReadRepl.XRgn.html"},
 		{"only a chance", "If you need to restore an unintentionally deleted instance, contact AWS Support immediately.", rdsPages + "USER_DeleteInstance.html"},
 		{"only a chance", "Recovery might be possible for a limited time after deletion, but it isn't guaranteed.", rdsPages + "USER_DeleteInstance.html"},
 		{"what is lost", "Deleting a database instance removes all its data and can affect related resources.", rdsPages + "USER_DeleteInstance.html"},

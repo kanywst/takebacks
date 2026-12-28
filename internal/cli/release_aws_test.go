@@ -132,7 +132,8 @@ const (
 	withDefaults = "note: the undo makes a new instance with the default network, security group and parameter group, unless you name others"
 	needsTheKey  = "note: if the instance was encrypted with a KMS key of your own, the undo needs that key"
 	password     = "lost: its master password, if RDS kept it in Secrets Manager"
-	replicas     = "lost: the link to its read replicas in the same Region, which become instances of their own"
+	replicas     = "lost: the link to its read replicas"
+	promoted     = "note: its read replicas become instances of their own. A PostgreSQL one in another Region has to be promoted by hand"
 	forSnapshot  = "note: some instances need more options in the undo, for example with magnetic storage or Oracle TDE"
 	forTime      = "note: some instances need more options in the undo, for example Db2 with your own licence"
 	inTheRegion  = "note: automated backups that were replicated to another Region are still there"
@@ -144,7 +145,7 @@ func snapshotRows(place string, lost, more []string) []string {
 		lost,
 		"undo: | aws rds restore-db-instance-from-db-snapshot --db-instance-identifier orders --db-snapshot-identifier last"+place,
 		`note: the snapshot is complete when this says "available": | aws rds describe-db-snapshots --db-snapshot-identifier last`+place,
-		withDefaults, needsTheKey, forSnapshot,
+		promoted, withDefaults, needsTheKey, forSnapshot,
 	), append(more, notOnARealAccount)...)
 }
 
@@ -166,7 +167,7 @@ func keptRows(ranGiven bool) []string {
 		"undo: | aws rds restore-db-instance-to-point-in-time --source-dbi-resource-id <resource-id> --target-db-instance-identifier orders --use-latest-restorable-time",
 		"note: kept backups expire after a while. This shows the resource ID for the undo, and the times that can still be restored: | aws rds describe-db-instance-automated-backups",
 		"note: the kept backups do not say which parameter and option groups it used",
-		withDefaults, needsTheKey, forTime,
+		promoted, withDefaults, needsTheKey, forTime,
 		"note: an Aurora instance keeps its data in the cluster, and this undo is not for it",
 		notOnARealAccount,
 	)
@@ -186,6 +187,7 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 		"note: contact AWS Support at once, because a recovery is possible only for a limited time, if at all",
 		"note: a manual snapshot that was taken earlier is still there. Is there one of your instance? | aws rds describe-db-snapshots --snapshot-type manual",
 		"note: a snapshot of AWS Backup is not in that list. Is there one of your instance in this one? | aws rds describe-db-snapshots --snapshot-type awsbackup",
+		promoted,
 		inTheRegion,
 		"note: an Aurora instance keeps its data in the cluster",
 	}

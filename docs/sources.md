@@ -262,6 +262,14 @@ The last one was read on 2026-12-29.
 
 Read on 2026-12-29.
 
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.XRgn.html>
+
+> For Db2, MariaDB, Microsoft SQL Server, MySQL, and Oracle DB instances, when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted.
+>
+> For PostgreSQL DB instances, when the source DB instance for a cross-Region read replica is deleted, the replication status of the read replica is set to `terminated`. The read replica isn't promoted. You have to promote the read replica manually or delete it.
+
+Read on 2026-12-29.
+
 <https://docs.aws.amazon.com/cli/latest/reference/rds/delete-db-instance.html>
 
 > The default is to remove automated backups immediately after the DB instance is deleted.

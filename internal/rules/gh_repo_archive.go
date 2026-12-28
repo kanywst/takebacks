@@ -22,7 +22,7 @@ func ghRepoArchive() Rule {
 	}
 	usage := onDecember29(unarchive, "gh repo unarchive [<repository>] [flags]")
 	readOnly := Note{Text: "until then, the repository is read-only for everyone", ShownWhen: NoteAlways}
-	closes := Note{Text: "archiving also closes the open security alerts of the repository", ShownWhen: NoteAlways}
+	closes := Note{Text: "archiving also closes the open security alerts of the repository. The documentation does not say whether they open again", ShownWhen: NoteAlways}
 	return Rule{
 		CommandName: "gh repo archive",
 		VendorTool:  "gh",

@@ -113,7 +113,7 @@ func TestTheListReadsNoStandardInput(t *testing.T) {
 func TestAListThatFails(t *testing.T) {
 	var stderr bytes.Buffer
 	if code := Run(call("--list"), brokenWriter{}, &stderr); code != 1 ||
-		stderr.String() != "takebacks: internal error: while writing (the disk is full)\n"+notAnAnswer {
+		stderr.String() != "takebacks: failed while writing (the disk is full)\n"+ofTheSystem {
 		t.Errorf("got %d\n%s", code, stderr.String())
 	}
 	stderr.Reset()

@@ -125,7 +125,7 @@ func mayBeOver(l engine.Limit) string {
 	case l.LatestEnd != nil:
 		return "it may be over, or last until " + moment(*l.LatestEnd)
 	case l.MayStartLater:
-		return "it may be over: the " + period(l.Period) + " may have started later"
+		return "it may be over, unless the " + period(l.Period) + " started later"
 	}
 	return "it may be over: only the shortest period, " + period(l.Period) + ", is known"
 }

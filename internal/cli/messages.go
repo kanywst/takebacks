@@ -29,7 +29,7 @@ It reads the command as text. It never runs it.
   --json       print the answer as JSON
   --list       print the commands that it has a rule for. A rule can cover
                only some options of its command
-  --help       show this text
+  -h, --help   show this text
   --version    show the version
 
 answers and exit codes:
@@ -65,10 +65,16 @@ func severalArguments(count int) *usageProblem {
 	}
 }
 
+const notAboutIt = "This is not an answer about your command. Treat it as DON'T KNOW.\n"
+
 func internalFailure(what string) string {
-	return "takebacks: internal error: while " + what + "\n" +
-		"This is not an answer about your command. Treat it as DON'T KNOW.\n" +
-		"Report it: " + reports
+	return "takebacks: internal error: while " + what + "\n" + notAboutIt + "Report it: " + reports
+}
+
+// systemFailure is about an input or output that does not work, which is no fault
+// of ours.
+func systemFailure(what string) string {
+	return "takebacks: failed while " + what + "\n" + notAboutIt
 }
 
 // shortened makes a part of the input safe to repeat in a message.

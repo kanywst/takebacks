@@ -69,7 +69,7 @@ func TestReportsAreAskedForOnlyWhenARuleMayBeAtFault(t *testing.T) {
 		"/tmp/rm x":                           "",
 	} {
 		text := ask(t, command, notRan)
-		if !strings.Contains(text, "  This does not mean it is safe. Check the documentation before you run it.\n") {
+		if !strings.Contains(text, "  This does not mean it is safe. Check the documentation first.\n") {
 			t.Errorf("%q: it does not say that it is not safe", command)
 		}
 		if want == "" && strings.Contains(text, "Report") || !strings.Contains(text, want) {

@@ -75,6 +75,9 @@ var localQuotes = map[string][][3]string{
 		{"a remote that is a mirror", pushMirror, gitDocs + "git-push"},
 		{"other addresses for pushing", pushAddresses, gitDocs + "git-push"},
 		{"a shallow clone", pushShallow, gitDocs + "git-config"},
+		{"a partial clone", `Missing objects can later be "demand fetched" if/when needed.`, gitDocs + "partial-clone"},
+		{"an annotated tag", pushToABranch, gitDocs + "git-push"},
+		{"an annotated tag", pushToATag, gitDocs + "git-push"},
 		{"another way on GitHub", pushOnGitHub, gitHubLost},
 		{"what is lost", pushDangling, gitDocs + "git-push"},
 		{"what is lost", pushCollected, gitDocs + "git-push"},
@@ -160,6 +163,8 @@ const (
 	pushMirror     = "deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set."
 	pushAddresses  = "Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined."
 	pushShallow    = "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected."
+	pushToABranch  = "only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit."
+	pushToATag     = "all updates will be rejected. The source can be any object."
 	pushOnGitHub   = "If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository."
 
 	submoduleSetting = "A boolean indicating if commands should enable the --recurse-submodules option by default."

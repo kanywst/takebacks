@@ -41,7 +41,7 @@ func resetRows(ranGiven bool, usual string) []string {
 		"note: right after the reset, ORIG_HEAD names the old commit too",
 		"note: an ignored file that is in the way is overwritten too",
 		`note: if the setting "submodule.recurse" is on, submodules are reset as well`,
-		`note: the branch "rescue" has the old commits, and your own branch stays where it is`,
+		`note: the branch "rescue" has the old commits, and your own branch stays where it is. Take another name when "rescue" exists already`,
 		triedToday,
 	)
 }
@@ -129,9 +129,10 @@ func pushRows(ranGiven bool, remote, reflog, aboutFetch string) []string {
 		"undo: | git push "+remote+" <old-commit>:refs/heads/rescue",
 		`note: the push printed the old commit before the "...". With --quiet it does not, and the reflog of the remote's branch, such as "origin/main", `+reflog,
 		`note: the undo makes the branch "rescue" and leaves the one that was overwritten as it is. Take another name for each further branch, and when "rescue" exists already`,
+		`note: an annotated tag is no commit, so the remote refuses it as a branch. If you overwrote one, end the undo with "refs/tags/rescue" instead`,
 		"note: when this folder does not have them, somebody else who fetched them can do the same",
 		"note: on GitHub, the activity of the repository may still show the old commit, also when no clone has it",
-		"note: the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits. Use a full clone then",
+		"note: the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack the content of files. Use a full clone then",
 		"note: settings can decide which branches it overwrites, also when you name one, so read what it printed for each",
 		"note: without a branch in the command, a remote that is set up as a mirror also loses every branch and tag that this folder does not have. The push prints no commit for them, and the undo then needs the address of the remote instead of its name",
 	)
@@ -189,6 +190,8 @@ func TestAPushThatIsNotCovered(t *testing.T) {
 		"git push -f origin HEAD~3":                      `the rule does not cover "HEAD~3"`,
 		"git push -f origin HEAD^":                       `the rule does not cover "HEAD^"`,
 		"git push -f origin 'refs/heads/*'":              `the rule does not cover "refs/heads/*"`,
+		"git push -f origin refs/tags/v1":                `the rule does not cover "refs/tags/v1"`,
+		"git push --force-with-lease origin tags/v1":     `the rule does not cover "tags/v1"`,
 		"git push --force origin main topic":             `"topic" is not expected after "git push --force origin main"`,
 		"git push -f origin -- main":                     `"--" is not expected after "git push -f origin"`,
 		"git push --force --force origin main":           "--force is given twice",

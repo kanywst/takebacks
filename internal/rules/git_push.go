@@ -44,6 +44,9 @@ func gitPush() Rule {
 		JoinsShortOptions:  Yes,    // tried on 2026-12-28
 		WorseOption:        Exists, // --mirror and --delete
 		Outcomes: []Outcome{
+			// The undo makes a branch, and the remote refuses an annotated tag there.
+			{CaseName: "a tag", AppliesWhen: []Test{{Kind: ThingStartsWith, Value: "refs/tags/"}}, WayBack: NotCertain},
+			{CaseName: "a tag in short", AppliesWhen: []Test{{Kind: ThingStartsWith, Value: "tags/"}}, WayBack: NotCertain},
 			// --force switches the check of --force-with-lease off, so it stands first.
 			forcedPush(
 				"--force", overwritesAll,
@@ -121,6 +124,17 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 				Evidence: []Evidence{onDecember29(gitManual+"git-config", "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected.")},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "a partial clone", AppliesWhen: Always,
+				Evidence: []Evidence{onDecember29(gitManual+"partial-clone", `Missing objects can later be "demand fetched" if/when needed.`)},
+			},
+			{
+				Kind: WayBackClaim, SourceHeading: "an annotated tag", AppliesWhen: Always,
+				Evidence: []Evidence{
+					onDecember29(page, "only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit."),
+					onDecember29(page, "all updates will be rejected. The source can be any object."),
+				},
+			},
+			{
 				Kind: WayBackClaim, SourceHeading: "settings for the branches", AppliesWhen: Always,
 				Evidence: []Evidence{onDecember29(page, "<src> without a :<dst> means to update the same ref as the <src>, unless the remote.<repository>.push configuration specifies a different <dst>.")},
 			},
@@ -165,9 +179,10 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 				ShownWhen: NoteAlways,
 			},
 			{Text: `the undo makes the branch "rescue" and leaves the one that was overwritten as it is. Take another name for each further branch, and when "rescue" exists already`, ShownWhen: NoteAlways},
+			{Text: `an annotated tag is no commit, so the remote refuses it as a branch. If you overwrote one, end the undo with "refs/tags/rescue" instead`, ShownWhen: NoteAlways},
 			{Text: "when this folder does not have them, somebody else who fetched them can do the same", ShownWhen: NoteAlways},
 			{Text: "on GitHub, the activity of the repository may still show the old commit, also when no clone has it", ShownWhen: NoteAlways},
-			{Text: "the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits. Use a full clone then", ShownWhen: NoteAlways},
+			{Text: "the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack the content of files. Use a full clone then", ShownWhen: NoteAlways},
 			{Text: "settings can decide which branches it overwrites, also when you name one, so read what it printed for each", ShownWhen: NoteAlways},
 			{
 				Text:      "without a branch in the command, a remote that is set up as a mirror also loses every branch and tag that this folder does not have. The push prints no commit for them, and the undo then needs the address of the remote instead of its name",

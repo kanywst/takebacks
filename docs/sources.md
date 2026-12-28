@@ -1845,6 +1845,18 @@ The last two were read on 2026-12-27.
 
 The last one is about `--force-with-lease` without a value.
 
+> If the push destination is a branch (refs/heads/\*): only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit.
+>
+> If the push destination is a tag (refs/tags/\*): all updates will be rejected. The source can be any object.
+
+Read on 2026-12-29.
+
+<https://git-scm.com/docs/partial-clone>
+
+> Missing objects can later be "demand fetched" if/when needed.
+
+Read on 2026-12-29.
+
 <https://git-scm.com/docs/git-config>
 
 > By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.

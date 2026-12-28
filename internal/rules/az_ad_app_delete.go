@@ -126,7 +126,23 @@ func appPrincipalClaims() []Claim {
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "the application proxy", AppliesWhen: UntilOver,
-			Evidence: []Evidence{onDecember28(entraFAQ, "App proxy configurations can't be recovered through the portal UI.")},
+			Evidence: []Evidence{
+				onDecember28(entraFAQ, "App proxy configurations can't be recovered through the portal UI."),
+				onDecember28(entraFAQ, "Use the API to recover app proxy settings. Expect a delay of up to 24 hours as the app proxy data gets synced back."),
+			},
+		},
+		{
+			Kind: WayBackClaim, SourceHeading: "the secrets", AppliesWhen: UntilOver,
+			Evidence: []Evidence{
+				onDecember28(entraDocs+"backup/recover-applications", "Anytime an application, service principal, or user is recovered from soft-delete, the secret is recovered to the state it was in when the delete action occurred."),
+			},
+		},
+		{
+			Kind: WayBackClaim, SourceHeading: "an agent identity blueprint", AppliesWhen: UntilOver,
+			Evidence: []Evidence{
+				onDecember28(graphDocs+"api/application-delete?view=graph-rest-1.0", "This API can also delete an agentIdentityBlueprint object by its ID."),
+				onDecember28(entraDocs+"agent-id/howto-delete-agent-identity", "Restoring agent identity objects isn't supported in the Microsoft Entra admin center."),
+			},
 		},
 		{
 			Kind: Loss, Wording: "the app and its service principal", SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
@@ -149,7 +165,7 @@ func appUndo() UndoStep {
 
 func appInTheList() Check {
 	return Check{
-		Text: `is the app in the list, with a "deletedDateTime" less than 30 days ago?`, Moment: AfterRun,
+		Text: `is the app in the list, with the same "appId" or "id" and a "deletedDateTime" less than 30 days ago?`, Moment: AfterRun,
 		Command: readingWith(
 			"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application",
 			onDecember28(azReference+"reference-index?view=azure-cli-latest", "az rest --uri --url [--acquire-policy-token] [--body] [--change-reference] [--headers] [--method {delete, get, head, options, patch, post, put}]"),
@@ -169,12 +185,16 @@ func appNotes() []Note {
 			Text:      "the pages do not agree on whether the service principal comes back with the app. Look for it after the undo. If it is missing, it has to be restored through Microsoft Graph, because the admin center does not show deleted ones",
 			ShownWhen: NoteUntilOver,
 		},
-		{Text: "settings of the application proxy do not come back through the admin center", ShownWhen: NoteUntilOver},
+		{Text: "settings of the application proxy do not come back through the admin center. They have to be recovered through Microsoft Graph, and that can take up to 24 hours", ShownWhen: NoteUntilOver},
 		{
 			Text:      `the list can have several pages. If the app is not in the output but "@odata.nextLink" is, the app can be on a later one`,
 			ShownWhen: NoteUntilOver,
 		},
 		{Text: "the undo needs the owner of the app or an administrator role, such as Application Administrator", ShownWhen: NoteUntilOver},
-		{Text: "try a sign-in after the undo, because no page names the secrets and certificates of the app", ShownWhen: NoteUntilOver},
+		{
+			Text:      "the secrets come back as they were when the app was deleted. The pages do not name certificates and federated credentials, so try a sign-in after the undo",
+			ShownWhen: NoteUntilOver,
+		},
+		{Text: "the admin center cannot restore an agent identity blueprint. That needs Microsoft Graph", ShownWhen: NoteUntilOver},
 	}
 }

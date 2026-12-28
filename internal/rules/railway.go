@@ -66,12 +66,24 @@ func railwayVolumeDelete() Rule {
 			UndoSteps: []UndoStep{{Sentence: "open the restoration link in the email from Railway", SourceHeading: "the undo", Evidence: &link}},
 			Checks:    []Check{{Moment: BeforeRun}},
 			Notes: []Note{
+				// These two are not on a page that the quote check reads. docs/sources.md
+				// has where they come from.
+				{Text: "the email goes to the admins of the workspace, so ask them at once", ShownWhen: NoteUntilOver},
+				{
+					Text:      "expect the data of every environment to go, also when the command names one. Railway's program only looks the volume up there, and then deletes the whole volume by its ID",
+					ShownWhen: NoteUntilOver,
+				},
 				{Text: "do it at once, because the volume can be deleted for good before the 48 hours are over", ShownWhen: NoteUntilOver},
 				{Text: "another page of Railway calls the deletion permanent, so do not count on the undo", ShownWhen: NoteUntilOver},
-				{Text: "no page says who gets the email, so ask everybody who works on the project", ShownWhen: NoteUntilOver},
+				{
+					Text:      "without the email, look for the volume in the dashboard and ask the support of Railway at once. That is a chance and no promise",
+					ShownWhen: NoteUntilOver,
+				},
 				{Text: "no page says whether the volume is attached to its service again after the undo, so look at that", ShownWhen: NoteUntilOver},
-				{Text: "no page says whether the data of the other environments goes too, so look at the volume there as well", ShownWhen: NoteUntilOver},
-				{Text: "a backup is no certain way back, because wiping a volume deletes all its backups", ShownWhen: NoteUntilOver},
+				{
+					Text:      "a backup is no certain way back. Wiping a volume deletes its backups, and the pages do not say that deleting it keeps them",
+					ShownWhen: NoteUntilOver,
+				},
 			},
 			Tried: Tried{State: NotOnARealAccount},
 		}},

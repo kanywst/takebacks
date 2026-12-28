@@ -1448,10 +1448,26 @@ The pages do not agree on whether the service principal comes back with the app:
 > When you restore a service principal, you have to configure the policies again.
 >
 > App proxy configurations can't be recovered through the portal UI.
+>
+> Use the API to recover app proxy settings. Expect a delay of up to 24 hours as the app proxy data gets synced back.
 
 <https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/restore-application>
 
 > its previous policies such as Conditional Access policies, which aren't restored
+
+The secrets of the app, and a kind of app that the admin center cannot restore:
+
+<https://learn.microsoft.com/en-us/entra/backup/recover-applications>
+
+> Anytime an application, service principal, or user is recovered from soft-delete, the secret is recovered to the state it was in when the delete action occurred.
+
+<https://learn.microsoft.com/en-us/graph/api/application-delete?view=graph-rest-1.0>
+
+> This API can also delete an agentIdentityBlueprint object by its ID.
+
+<https://learn.microsoft.com/en-us/entra/agent-id/howto-delete-agent-identity>
+
+> Restoring agent identity objects isn't supported in the Microsoft Entra admin center.
 
 What shows a deleted app, and what the list means:
 
@@ -1970,6 +1986,18 @@ The first was read on 2026-12-26, the next two on 2026-12-27 and the last two on
 <https://docs.railway.com/volumes/backups>
 
 > Wiping a volume deletes all backups.
+
+These two are on another site of Railway, which the quote check does not read, because it asks no more than 13 sites. They have to be looked at by hand:
+
+<https://railway.com/features/volumes>
+
+> Restore a deleted volume within 48 hours from the link emailed to workspace admins
+
+<https://railway.com/changelog/2026-05-01-undoable-deletes>
+
+> Volume deletions over the API now soft-delete for 48 hours.
+
+No page says what happens to the data of the other environments. In the [source of Railway's program](https://github.com/railwayapp/cli/blob/master/src/gql/mutations/strings/VolumeDelete.graphql) the delete has only the ID of the volume and no environment, so the rule says to expect all of it to go.
 
 The other names of the command:
 

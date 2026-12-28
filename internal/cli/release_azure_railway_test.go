@@ -25,7 +25,7 @@ func registeredApp() cloudCase {
 		},
 		before: []string{"before: nothing can show this in advance"},
 		after: []string{
-			`after: is the app in the list, with a "deletedDateTime" less than 30 days ago?` +
+			`after: is the app in the list, with the same "appId" or "id" and a "deletedDateTime" less than 30 days ago?` +
 				" | az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application",
 		},
 		undo: []string{
@@ -35,10 +35,11 @@ func registeredApp() cloudCase {
 			"note: do it as soon as you can. One page says up to 30 days, and somebody can delete the app permanently at any time",
 			"note: until the undo, the app is suspended and nobody can use it",
 			"note: the pages do not agree on whether the service principal comes back with the app. Look for it after the undo. If it is missing, it has to be restored through Microsoft Graph, because the admin center does not show deleted ones",
-			"note: settings of the application proxy do not come back through the admin center",
+			"note: settings of the application proxy do not come back through the admin center. They have to be recovered through Microsoft Graph, and that can take up to 24 hours",
 			`note: the list can have several pages. If the app is not in the output but "@odata.nextLink" is, the app can be on a later one`,
 			"note: the undo needs the owner of the app or an administrator role, such as Application Administrator",
-			"note: try a sign-in after the undo, because no page names the secrets and certificates of the app",
+			"note: the secrets come back as they were when the app was deleted. The pages do not name certificates and federated credentials, so try a sign-in after the undo",
+			"note: the admin center cannot restore an agent identity blueprint. That needs Microsoft Graph",
 		},
 	}
 }
@@ -64,12 +65,13 @@ func railwayVolume() cloudCase {
 		before: []string{"before: nothing can show this in advance"},
 		undo:   []string{"undo: open the restoration link in the email from Railway"},
 		notes: []string{
+			"note: the email goes to the admins of the workspace, so ask them at once",
+			"note: expect the data of every environment to go, also when the command names one. Railway's program only looks the volume up there, and then deletes the whole volume by its ID",
 			"note: do it at once, because the volume can be deleted for good before the 48 hours are over",
 			"note: another page of Railway calls the deletion permanent, so do not count on the undo",
-			"note: no page says who gets the email, so ask everybody who works on the project",
+			"note: without the email, look for the volume in the dashboard and ask the support of Railway at once. That is a chance and no promise",
 			"note: no page says whether the volume is attached to its service again after the undo, so look at that",
-			"note: no page says whether the data of the other environments goes too, so look at the volume there as well",
-			"note: a backup is no certain way back, because wiping a volume deletes all its backups",
+			"note: a backup is no certain way back. Wiping a volume deletes its backups, and the pages do not say that deleting it keeps them",
 		},
 	}
 }

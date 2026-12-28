@@ -25,7 +25,7 @@ func registeredApp() cloudCase {
 		},
 		before: []string{"before: nothing can show this in advance"},
 		after: []string{
-			`after: is the app in the list, with the same "appId" or "id" and a "deletedDateTime" less than 30 days ago?` +
+			`after: is the app in the list, with the same "appId", "id" or "identifierUris" and a "deletedDateTime" less than 30 days ago?` +
 				" | az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application",
 		},
 		undo: []string{

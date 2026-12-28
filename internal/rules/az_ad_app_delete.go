@@ -165,7 +165,7 @@ func appUndo() UndoStep {
 
 func appInTheList() Check {
 	return Check{
-		Text: `is the app in the list, with the same "appId" or "id" and a "deletedDateTime" less than 30 days ago?`, Moment: AfterRun,
+		Text: `is the app in the list, with the same "appId", "id" or "identifierUris" and a "deletedDateTime" less than 30 days ago?`, Moment: AfterRun,
 		Command: readingWith(
 			"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application",
 			onDecember28(azReference+"reference-index?view=azure-cli-latest", "az rest --uri --url [--acquire-policy-token] [--body] [--change-reference] [--headers] [--method {delete, get, head, options, patch, post, put}]"),

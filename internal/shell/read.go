@@ -208,7 +208,7 @@ func (r *reader) piece(atStart bool) {
 	case '{', '}':
 		r.marked(Braces, Unquoted, rest[:1])
 	case '!':
-		r.exclamation(Unquoted, whiteSpace+"\r=(;|&<>)")
+		r.exclamation(Unquoted)
 	default:
 		if atStart && rest[0] == '~' {
 			r.marked(Home, Unquoted, "~")
@@ -247,7 +247,7 @@ func (r *reader) doubleQuotes() {
 			r.plain(Double, `\`)
 			r.at++
 		case rest[0] == '!':
-			r.exclamation(Double, whiteSpace+"\r=(\"")
+			r.exclamation(Double)
 		case rest[0] == '`':
 			r.refuse(CommandSubstitution, "`")
 			r.nameQuoteIfOpen()
@@ -260,18 +260,27 @@ func (r *reader) doubleQuotes() {
 	}
 }
 
-// exclamation reads what starts with !. A shell that a person types in puts an
-// earlier command, or some of its words, in its place, unless one of the harmless
-// characters follows.
-func (r *reader) exclamation(quoting Quoting, harmless string) {
-	rest := r.rest()
-	if len(rest) == 1 || strings.IndexByte(harmless, rest[1]) >= 0 {
+// exclamation reads a !. Only the sign itself is marked: what follows can be a
+// quote or a command, for a shell that does not look at the history.
+func (r *reader) exclamation(quoting Quoting) {
+	if !startsHistory(r.rest(), quoting) {
 		r.plain(quoting, "!")
 		r.at++
 		return
 	}
-	_, size := utf8.DecodeRuneInString(rest[1:])
-	r.marked(List, quoting, rest[:1+size])
+	r.marked(List, quoting, "!")
+}
+
+// startsHistory says whether a shell that a person types in would put an earlier
+// command, or some of its words, in the place of the ! at the start of the text.
+func startsHistory(text string, quoting Quoting) bool {
+	harmless := whiteSpace + "\r=("
+	if quoting == Unquoted {
+		harmless += ";|&<>)"
+	} else {
+		harmless += "\""
+	}
+	return len(text) > 1 && strings.IndexByte(harmless, text[1]) < 0
 }
 
 // nameQuoteIfOpen names the quote instead of what was refused inside it, when
@@ -316,6 +325,8 @@ func (r *reader) dollar(quoting Quoting) {
 		r.marked(List, quoting, rest[:2])
 	case strings.IndexByte(zshSigns, rest[1]) >= 0:
 		r.marked(List, quoting, rest[:2+nameLength(rest[2:])])
+	case rest[1] == '!' && startsHistory(rest[1:], quoting):
+		r.marked(List, quoting, rest[:2])
 	case strings.IndexByte("0123456789?#$!-", rest[1]) >= 0:
 		r.marked(Variable, quoting, rest[:2])
 	case quoting == Unquoted && (rest[1] == '\'' || rest[1] == '"'):
@@ -347,6 +358,7 @@ func (r *reader) dollarBraces(quoting Quoting) {
 	quotes := 0               // how many of them are open
 	var kind UnreadableKind
 	var text string
+	history := false
 	i := 2
 	for ; i < len(rest) && len(inQuotes) > 0; i++ {
 		last := len(inQuotes) - 1
@@ -370,6 +382,8 @@ func (r *reader) dollarBraces(quoting Quoting) {
 			} else {
 				quotes--
 			}
+		case rest[i] == '!' && !strings.HasPrefix(rest[i:], "!}") && startsHistory(rest[i:], quoting):
+			history = true
 		case strings.HasPrefix(rest[i:], "${"):
 			inQuotes = append(inQuotes, false)
 			i++
@@ -382,7 +396,7 @@ func (r *reader) dollarBraces(quoting Quoting) {
 		r.refuse(OtherShellSyntax, "${")
 	case kind != "":
 		r.refuse(kind, text)
-	case isList(rest[:i]):
+	case history || isList(rest[:i]):
 		r.marked(List, quoting, rest[:i])
 	default:
 		r.marked(Variable, quoting, rest[:i])
@@ -393,11 +407,14 @@ func (r *reader) dollarBraces(quoting Quoting) {
 // after the $, even in double quotes. With $=NAME, it splits the value into words.
 const zshSigns = "=~^+["
 
-// indexLength gives the length of [...] at the start of the text, or of the [
-// alone when something in it could change too.
+// indexLength gives the length of [...] at the start of the text when it holds
+// only a plain index, and of the [ alone when something else can start in it.
 func indexLength(text string) int {
-	end := strings.IndexAny(text, "]$`\"'\\"+whiteSpace)
-	if end < 0 || text[end] != ']' {
+	end := 1
+	for end < len(text) && (nameLength(text[end:]) > 0 || strings.IndexByte("0123456789@*,-", text[end]) >= 0) {
+		end++
+	}
+	if end == len(text) || text[end] != ']' {
 		return 1
 	}
 	return end + 1
@@ -447,7 +464,7 @@ func givesOneValue(text string) bool {
 	if after[0] == ':' && len(after) > 1 {
 		return strings.IndexByte("|*^", after[1]) < 0
 	}
-	return strings.IndexByte("}[-=+?%#/,", after[0]) >= 0
+	return strings.IndexByte("}[-=+?%#/,^", after[0]) >= 0
 }
 
 // plain adds text that no shell changes. A single piece is not copied. Several

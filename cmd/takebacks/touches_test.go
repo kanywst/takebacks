@@ -125,7 +125,7 @@ func TestTouchesNothing(t *testing.T) {
 	}{
 		{arguments: []string{demo[0].command}}, {arguments: []string{demo[1].command}}, {arguments: []string{demo[2].command}},
 		{arguments: []string{demo[3].command}}, {arguments: []string{`rm -rf "$HOME"/*`}},
-		{arguments: nil}, {arguments: []string{"--rna"}},
+		{arguments: nil}, {arguments: []string{"--rna"}}, {arguments: []string{"--list"}},
 		{input: demo[4].command},
 		{arguments: []string{demo[1].command, "--ran", "2026-12-26T03:10"}},
 		{arguments: []string{demo[2].command, "--json"}},

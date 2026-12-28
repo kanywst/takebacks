@@ -74,7 +74,11 @@ func (s steps) run(inv Invocation, stdout, stderr io.Writer) (code int) {
 		return exitWrongUsage
 	}
 	output := c.onlyText
-	if output == "" {
+	switch {
+	case c.onlyList:
+		doing = "writing"
+		output = listOfCommands(s.rules())
+	case output == "":
 		doing = "deciding"
 		answer := s.ask(c.question, s.rules())
 		doing = "writing"
@@ -95,6 +99,16 @@ func (s steps) run(inv Invocation, stdout, stderr io.Writer) (code int) {
 		return fail(cause(err))
 	}
 	return code
+}
+
+// listOfCommands gives the name of every command with a rule, each on its own
+// line. The catalogue has them from A to Z.
+func listOfCommands(c rules.Catalogue) string {
+	var list strings.Builder
+	for _, rule := range c.All() {
+		list.WriteString(rule.CommandName + "\n")
+	}
+	return list.String()
 }
 
 // exitCode gives the code of an answer. Everything else is an internal failure.

@@ -104,6 +104,9 @@ func TestEveryNameHasACommandForTheSpeedTest(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
+	if r := run(t, command("--list")); r != (result{0, strings.Join(got, "\n") + "\n", ""}) {
+		t.Errorf("--list: got %+v", r)
+	}
 }
 
 func TestSpeedOfAnswers(t *testing.T) {
@@ -119,6 +122,11 @@ func TestSpeedOfAnswers(t *testing.T) {
 		}
 		judge(t, "a command for each name "+what, times)
 	}
+	var times []time.Duration
+	for range 100 {
+		times = append(times, timed(t, "", 0, "--list"))
+	}
+	judge(t, "the list", times)
 }
 
 var forms = map[string][]string{"as text": nil, "as JSON": {"--json"}}

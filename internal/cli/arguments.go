@@ -9,9 +9,11 @@ import (
 
 const maxCommandBytes = 65536
 
-// request is what one call asks for: a fixed text or a question.
+// request is what one call asks for: a fixed text, the list of the commands or a
+// question.
 type request struct {
 	onlyText string // the text for --help or --version
+	onlyList bool
 	question engine.Question
 	asJSON   bool
 }
@@ -25,6 +27,8 @@ func readCall(inv Invocation) (request, *usageProblem, error) {
 			return request{onlyText: helpText}, nil, nil
 		case "--version":
 			return request{onlyText: versionText()}, nil, nil
+		case "--list":
+			return request{onlyList: true}, nil, nil
 		}
 	}
 	sorted, wrong := sortArguments(inv.Arguments)
@@ -62,7 +66,7 @@ func sortArguments(arguments []string) (given, *usageProblem) {
 		argument := arguments[i]
 		name, value, attached := strings.Cut(argument, "=")
 		switch {
-		case argument == "--help" || argument == "--version":
+		case argument == "--help" || argument == "--version" || argument == "--list":
 			return given{}, &usageProblem{problem: argument + " works only by itself", help: seeHelp}
 		case name == "--json":
 			switch {

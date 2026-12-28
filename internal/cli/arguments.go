@@ -93,9 +93,11 @@ func sortArguments(arguments []string) (given, *usageProblem) {
 			if len(argument) > 1 && argument[0] == '-' && unknown == "" {
 				unknown = argument
 			}
-			if !strings.HasPrefix(argument, "-") {
+			spaced := strings.Contains(argument, " ")
+			ofUnknown := i > 0 && unknown != "" && arguments[i-1] == unknown && !spaced // its value, as in --rn 2h
+			if !strings.HasPrefix(argument, "-") && !ofUnknown {
 				others++
-				quoted = quoted || strings.Contains(argument, " ")
+				quoted = quoted || spaced
 			}
 			words = append(words, argument)
 		}

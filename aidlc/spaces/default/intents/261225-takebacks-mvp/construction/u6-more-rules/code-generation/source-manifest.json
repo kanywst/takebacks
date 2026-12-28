@@ -1,0 +1,169 @@
+{
+  "stage": "code-generation",
+  "unit": "u6-more-rules",
+  "version": 1,
+  "writes": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "cmd/takebacks/examples_test.go"
+    },
+    {
+      "path": "cmd/takebacks/speed_test.go"
+    },
+    {
+      "path": "cmd/takebacks/touches_test.go"
+    },
+    {
+      "path": "docs/sources.md"
+    },
+    {
+      "path": "internal/cli/all_rules_test.go"
+    },
+    {
+      "path": "internal/cli/arguments.go"
+    },
+    {
+      "path": "internal/cli/first_word_test.go"
+    },
+    {
+      "path": "internal/cli/fuzz_test.go"
+    },
+    {
+      "path": "internal/cli/list_test.go"
+    },
+    {
+      "path": "internal/cli/messages.go"
+    },
+    {
+      "path": "internal/cli/readme_test.go"
+    },
+    {
+      "path": "internal/cli/release_aws_test.go"
+    },
+    {
+      "path": "internal/cli/release_azure_railway_test.go"
+    },
+    {
+      "path": "internal/cli/release_cloud_test.go"
+    },
+    {
+      "path": "internal/cli/release_local_test.go"
+    },
+    {
+      "path": "internal/cli/run.go"
+    },
+    {
+      "path": "internal/cli/run_test.go"
+    },
+    {
+      "path": "internal/demo/clear.go"
+    },
+    {
+      "path": "internal/demo/demo_test.go"
+    },
+    {
+      "path": "internal/demo/second.go"
+    },
+    {
+      "path": "internal/engine/all_rules_test.go"
+    },
+    {
+      "path": "internal/engine/catalogue_test.go"
+    },
+    {
+      "path": "internal/engine/fill.go"
+    },
+    {
+      "path": "internal/engine/first_word_test.go"
+    },
+    {
+      "path": "internal/engine/match.go"
+    },
+    {
+      "path": "internal/engine/paste_test.go"
+    },
+    {
+      "path": "internal/engine/real_values_test.go"
+    },
+    {
+      "path": "internal/engine/signs_test.go"
+    },
+    {
+      "path": "internal/rules/aws_ec2_delete_snapshot.go"
+    },
+    {
+      "path": "internal/rules/aws_ec2_delete_volume.go"
+    },
+    {
+      "path": "internal/rules/aws_ec2_deregister_image.go"
+    },
+    {
+      "path": "internal/rules/aws_recycle_bin.go"
+    },
+    {
+      "path": "internal/rules/az.go"
+    },
+    {
+      "path": "internal/rules/az_ad_app_delete.go"
+    },
+    {
+      "path": "internal/rules/bq.go"
+    },
+    {
+      "path": "internal/rules/form.go"
+    },
+    {
+      "path": "internal/rules/gcloud_iam_service_accounts_delete.go"
+    },
+    {
+      "path": "internal/rules/gcloud_kms_keys_versions_destroy.go"
+    },
+    {
+      "path": "internal/rules/gcloud_sql_instances_delete.go"
+    },
+    {
+      "path": "internal/rules/gcloud_storage_rm.go"
+    },
+    {
+      "path": "internal/rules/git_push.go"
+    },
+    {
+      "path": "internal/rules/problems.go"
+    },
+    {
+      "path": "internal/rules/problems_command.go"
+    },
+    {
+      "path": "internal/rules/problems_names_test.go"
+    },
+    {
+      "path": "internal/rules/railway.go"
+    },
+    {
+      "path": "internal/rules/shipped.go"
+    },
+    {
+      "path": "internal/rules/shipped_all_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_aws_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_azure_railway_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_cloud_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_exact_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_local_test.go"
+    },
+    {
+      "path": "internal/rules/shipped_test.go"
+    }
+  ]
+}

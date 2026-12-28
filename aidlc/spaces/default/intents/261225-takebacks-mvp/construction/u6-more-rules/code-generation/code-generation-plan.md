@@ -46,46 +46,46 @@ In each Red step the tests are written first and run, and the output of the fail
 
 ### Preparation
 
-- [ ] **Step 1. Project structure and test runner.** Nothing new is needed. The command in `unit-test-instructions.md` runs on the unchanged code and passes. Stories: US2.9, US5.4.
+- [x] **Step 1. Project structure and test runner.** Nothing new is needed. The command in `unit-test-instructions.md` runs on the unchanged code and passes. Stories: US2.9, US5.4.
 
 ### The List (Branch `feat/list-commands`)
 
-- [ ] **Step 2. Red.** The exact output against a list by hand, one name on each line, A to Z. `--list` with another argument, twice, and with `=`. No reading of standard input. A failed write. The help text. A good call for each name does not give `no-rule`. (BR26.4, NFR7.7, NFR9.20) Stories: US5.4 (AC5.4.1, AC5.4.2, AC5.4.3).
-- [ ] **Step 3. Green and Refactor.** `arguments.go`, `run.go`, `messages.go`, the README and the timing test. Stories: US5.4.
+- [x] **Step 2. Red.** The exact output against a list by hand, one name on each line, A to Z. `--list` with another argument, twice, and with `=`. No reading of standard input. A failed write. The help text. A good call for each name does not give `no-rule`. (BR26.4, NFR7.7, NFR9.20) Stories: US5.4 (AC5.4.1, AC5.4.2, AC5.4.3).
+- [x] **Step 3. Green and Refactor.** `arguments.go`, `run.go`, `messages.go`, the README and the timing test. Stories: US5.4.
 
 ### The Two Additions and `git push` (Branch `feat/rule-git-push`)
 
-- [ ] **Step 4. Red: signs that are not covered.** The test rule in `internal/demo`, every sign in every position, a sign in a variable and after one, broken rules for the check of the catalogue. (BR26.2, NFR5.14) Stories: US2.9.
-- [ ] **Step 5. Green and Refactor.** `form.go`, `problems.go`, `match.go`. No earlier test changes. Stories: US2.9.
-- [ ] **Step 6. Red: a first word that says where.** No word, one, two and three, every option in every position, a variable, a remote with a password, a hostile remote, broken rules. Every mix of filled and open places goes through a real `sh`. (BR26.3, NFR2.12, NFR3.8, NFR6.12) Stories: US2.9.
-- [ ] **Step 7. Green and Refactor.** `form.go`, `problems_command.go`, `match.go`, `fill.go`. No earlier test changes but those that `security-requirements.md` names. Steps 4 to 7 are the first commit of this branch. Stories: US2.9.
-- [ ] **Step 8. Red.** Expected answers for `git push`: both outcomes, the examples of `functional-spec.md`, commands that do nothing, commands that only read, no step that forces. (BR30.1, NFR2.13, NFR5.15) Stories: US2.9 (AC2.9.2, AC2.9.3).
-- [ ] **Step 9. Green.** The rule, its good calls, real values, quotes and the README. Stories: US2.9 (AC2.9.2).
-- [ ] **Step 10. Trial.** The four parts under "The Trial of `git push`" in `security-design.md`, with the commands that the built program shows. Program, version and date go into the rule. (NFR9.16) Stories: US2.9.
+- [x] **Step 4. Red: signs that are not covered.** The test rule in `internal/demo`, every sign in every position, a sign in a variable and after one, broken rules for the check of the catalogue. (BR26.2, NFR5.14) Stories: US2.9.
+- [x] **Step 5. Green and Refactor.** `form.go`, `problems.go`, `match.go`. No earlier test changes. Stories: US2.9.
+- [x] **Step 6. Red: a first word that says where.** No word, one, two and three, every option in every position, a variable, a remote with a password, a hostile remote, broken rules. Every mix of filled and open places goes through a real `sh`. (BR26.3, NFR2.12, NFR3.8, NFR6.12) Stories: US2.9.
+- [x] **Step 7. Green and Refactor.** `form.go`, `problems_command.go`, `match.go`, `fill.go`. No earlier test changes but those that `security-requirements.md` names. Steps 4 to 7 are the first commit of this branch. Stories: US2.9.
+- [x] **Step 8. Red.** Expected answers for `git push`: both outcomes, the examples of `functional-spec.md`, commands that do nothing, commands that only read, no step that forces. (BR30.1, NFR2.13, NFR5.15) Stories: US2.9 (AC2.9.2, AC2.9.3).
+- [x] **Step 9. Green.** The rule, its good calls, real values, quotes and the README. Stories: US2.9 (AC2.9.2).
+- [x] **Step 10. Trial.** The four parts under "The Trial of `git push`" in `security-design.md`, with the commands that the built program shows. Program, version and date go into the rule. (NFR9.16) Stories: US2.9.
 
 ### AWS Recycle Bin (Branch `feat/rules-recycle-bin`)
 
-- [ ] **Step 11. Red.** Expected answers for the three commands, with and without the snapshots of an image, `--dry-run`, and each end of the periods. (BR27.1 to BR27.3, NFR5.10) Stories: US2.9 (AC2.9.2).
-- [ ] **Step 12. Green and Refactor.** The three rules. Stories: US2.9 (AC2.9.2).
+- [x] **Step 11. Red.** Expected answers for the three commands, with and without the snapshots of an image, `--dry-run`, and each end of the periods. (BR27.1 to BR27.3, NFR5.10) Stories: US2.9 (AC2.9.2).
+- [x] **Step 12. Green and Refactor.** The three rules. Stories: US2.9 (AC2.9.2).
 
 ### Google Cloud (Branch `feat/rules-more-google-cloud`)
 
-- [ ] **Step 13. Red.** Expected answers for the four `gcloud` commands and `bq rm`, each case and each end of a period, names with signs, and the steps that can destroy. (BR28.1 to BR28.5, NFR5.10, NFR5.15) Stories: US2.9 (AC2.9.2).
-- [ ] **Step 14. Green and Refactor.** The five rules. Stories: US2.9 (AC2.9.2).
+- [x] **Step 13. Red.** Expected answers for the four `gcloud` commands and `bq rm`, each case and each end of a period, names with signs, and the steps that can destroy. (BR28.1 to BR28.5, NFR5.10, NFR5.15) Stories: US2.9 (AC2.9.2).
+- [x] **Step 14. Green and Refactor.** The five rules. Stories: US2.9 (AC2.9.2).
 
 ### Azure and Railway (Branch `feat/rules-azure-railway`)
 
-- [ ] **Step 15. Red.** Expected answers for `az ad app delete` and `railway volume delete` with its second names, `--2fa-code` with a made-up value, and the numbers: 43 rules and 52 names. (BR29.1, BR31.1, BR26.1, NFR3.9, NFR9.21) Stories: US2.9 (AC2.9.1, AC2.9.2).
-- [ ] **Step 16. Green and Refactor.** The two rules and the second names. Stories: US2.9 (AC2.9.1, AC2.9.2).
+- [x] **Step 15. Red.** Expected answers for `az ad app delete` and `railway volume delete` with its second names, `--2fa-code` with a made-up value, and the numbers: 43 rules and 52 names. (BR29.1, BR31.1, BR26.1, NFR3.9, NFR9.21) Stories: US2.9 (AC2.9.1, AC2.9.2).
+- [x] **Step 16. Green and Refactor.** The two rules and the second names. Stories: US2.9 (AC2.9.1, AC2.9.2).
 
 ### What Holds for the Whole Program
 
-- [ ] **Step 17. The call.** The examples of `functional-spec.md`, all rows, through the built program with their exit codes. Stories: US2.9, US5.4.
-- [ ] **Step 18. Random input.** Each test of `internal/cli` runs for 15 seconds with the new commands. (NFR4.23) Stories: US2.9.
-- [ ] **Step 19. Time.** One command for each name and `--list`, tried once in a throwaway Linux container. (NFR1.10) Stories: US2.9, US5.4.
-- [ ] **Step 20. Every claim against its page.** A reader who did not write the rules opens every page and fills in the list of `security-design.md` for each rule, with the question what meets the condition and still cannot come back. (NFR5.8, NFR5.16) A doubt makes the claim smaller, or the rule is left out with its reason in `docs/sources.md`. Stories: US2.9 (AC2.9.2).
-- [ ] **Step 21. All checks here.** All tests here and in a throwaway Linux container (NFR8.8), coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the builds for all four targets, and one real run of `quotecheck` over all rules with its time and number of sites (NFR4.24). A target that is missed is reported and never lowered. Stories: all of this unit.
-- [ ] **Step 22. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Each earlier test that changed is named in `code-summary.md` (NFR6.11). Stories: all of this unit.
+- [x] **Step 17. The call.** The examples of `functional-spec.md`, all rows, through the built program with their exit codes. Stories: US2.9, US5.4.
+- [x] **Step 18. Random input.** Each test of `internal/cli` runs for 15 seconds with the new commands. (NFR4.23) Stories: US2.9.
+- [x] **Step 19. Time.** One command for each name and `--list`, tried once in a throwaway Linux container. (NFR1.10) Stories: US2.9, US5.4.
+- [x] **Step 20. Every claim against its page.** A reader who did not write the rules opens every page and fills in the list of `security-design.md` for each rule, with the question what meets the condition and still cannot come back. (NFR5.8, NFR5.16) A doubt makes the claim smaller, or the rule is left out with its reason in `docs/sources.md`. Stories: US2.9 (AC2.9.2).
+- [x] **Step 21. All checks here.** All tests here and in a throwaway Linux container (NFR8.8), coverage of at least 80%, `gofmt`, `go vet`, `golangci-lint`, `govulncheck`, `markdownlint-cli2`, the builds for all four targets, and one real run of `quotecheck` over all rules with its time and number of sites (NFR4.24). A target that is missed is reported and never lowered. Stories: all of this unit.
+- [x] **Step 22. Traceability.** Every criterion, quality requirement and business rule of this unit is matched with the file that meets it. Each earlier test that changed is named in `code-summary.md` (NFR6.11). Stories: all of this unit.
 
 ## Story Coverage
 

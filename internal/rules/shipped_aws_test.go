@@ -74,6 +74,98 @@ var awsLater = []string{
 	elasticIP, publicIP, oldEvents, billingIssue, policyBlocks, noEmail, noEmailToo,
 	secretGoes, timeStops, noMagnetic, needsTDE, needsIBM, backupsOfAWS,
 	standardClass, tableStatus, ownNamespace, exitTime, afterExit, notRunning, purgeTakes, purgeAfter,
+
+	binNoMatch, binMadeFirst, binNotYet, binAfterDeletion, binNotByHand, binRuleDeleted, binRuleChanged, binUndo, binOver,
+	binTags, binExclusion, binStillListed, volumeDays, otherDays,
+	"list-rules --resource-type <value>", "Lists the Recycle Bin retention rules in the Region.",
+	"get-rule --identifier <value>", "Only retention rules that are in the available state retain resources.",
+
+	"After deletion, its data is gone and the volume can't be attached to any instance.",
+	"By default, users don't have permission to work with volumes that are in the Recycle Bin.",
+	"Volumes of managed instances are not protected by Recycle Bin on deletion.",
+	"restore-volume-from-recycle-bin --volume-id <value>",
+
+	policyDeletes, imageDisabled, snapshotFast, notManaged, snapshotArchived, snapshotShared, snapshotExit, snapshotRight,
+	"restore-snapshot-from-recycle-bin --snapshot-id <value>",
+	"list-snapshots-in-recycle-bin", "Lists one or more snapshots that are currently in the Recycle Bin.",
+
+	imageNoMatch, imageRestored, imageOnlyEBS, imageOrder, imageTooLate, imageDays, imageShared, imageOthers, imageKeeps, imageResults, imageExit,
+	"By default, users don't have permission to work with AMIs that are in the Recycle Bin.",
+	"restore-image-from-recycle-bin --image-id <value>",
+	"list-images-in-recycle-bin", "Lists one or more AMIs that are currently in the Recycle Bin.",
+}
+
+const (
+	binGuide    = awsSite + "ebs/latest/userguide/"
+	binPage     = binGuide + "recycle-bin.html"
+	binConcepts = binGuide + "recycle-bin-concepts.html"
+	binFactors  = binGuide + "recycle-bin-factors.html"
+	binVolumes  = awsCLI + "ec2/list-volumes-in-recycle-bin.html"
+	binSnaps    = awsCLI + "ec2/list-snapshots-in-recycle-bin.html"
+	binImages   = awsCLI + "ec2/list-images-in-recycle-bin.html"
+	unregister  = awsCLI + "ec2/deregister-image.html"
+
+	binOnlyIf        = "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule." // of 2026-12-27
+	binNoMatch       = "If you delete a resource that does not match a retention rule, or if you do not have any retention rules at that time, that resource is permanently deleted; it is not moved to the Recycle Bin."
+	binMadeFirst     = "To enable and use Recycle Bin, you must create retention rules in the AWS Regions in which you want to protect your resources."
+	binNotYet        = "When you create your first retention rule for a resource type in a Region, that rule might not become active and start retaining resources immediately."
+	binAfterDeletion = "The retention period to retain resources after they are deleted."
+	binNotByHand     = "You can't manually delete a resource from the Recycle Bin. The resource will be automatically deleted when its retention period expires."
+	binRuleDeleted   = "Resources that were sent to the Recycle Bin before the retention rule was deleted continue to be retained in the Recycle Bin according to the retention period defined in the retention rule."
+	binRuleChanged   = "the changes only apply to new resources that it retains."
+	binUndo          = "You can restore a resource from the Recycle Bin at any time before its retention period expires."
+	binOver          = "If the retention period expires and the resource is not restored, the resource is permanently deleted from the Recycle Bin and it is no longer available for recovery."
+	binTags          = "Resources (of the specified type) that have at least one of these tag key and value pairs are automatically retained in the Recycle Bin upon deletion."
+	binExclusion     = "However, you can specify exclusion tags to exclude resources that have specific tags."
+	binStillListed   = "Some resources might still appear in the Recycle Bin console or in the AWS CLI and API output for a short period after their retention periods have expired and they have been permanently deleted."
+	volumeDays       = "EBS volumes: 1 - 7 days"
+	otherDays        = "EBS snapshots and EBS-backed AMIs: 1 - 365 days"
+
+	snapshotFast     = "If you restore the snapshot, after fast snapshot restore has been disabled, it remains disabled."
+	policyDeletes    = "If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached."
+	imageDisabled    = "If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it."
+	notManaged       = "it is no longer managed by the AWS service that created it"
+	snapshotArchived = "To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier."
+	snapshotShared   = "If a snapshot is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the snapshot, all of the previous sharing permissions are automatically restored."
+	snapshotExit     = "The date and time when the snapshot is to be permanently deleted from the Recycle Bin."
+	snapshotRight    = "By default, users don't have permission to work with snapshots that are in the Recycle Bin."
+
+	imageNoMatch  = "If the deregistered AMI doesn't match a retention rule, it is permanently deleted immediately."
+	imageRestored = "It can be restored before its retention period expires, after which it is permanently deleted."
+	imageOnlyEBS  = "Only Amazon EBS-backed AMIs are supported."
+	imageOrder    = "Before you can restore an AMI from the Recycle Bin, you must first restore all of its associated snapshots from the Recycle Bin and make sure that they are in the available state."
+	imageTooLate  = "If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable."
+	imageDays     = "make the retention period for the snapshots the same or longer than the retention period for the AMIs."
+	imageShared   = "If an AMI is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the AMI, all of the previous sharing permissions are automatically restored."
+	imageOthers   = "However, if a snapshot is associated with multiple AMIs, it won't be deleted even if specified for deletion, although the AMI will still be deregistered."
+	imageKeeps    = "Default: The snapshots are not deleted."
+	imageResults  = "The deletion result for each snapshot associated with the AMI, including the snapshot ID and its success or error code."
+	imageExit     = "The date and time when the AMI is to be permanently deleted from the Recycle Bin."
+)
+
+// binQuotes are those that every rule about the Recycle Bin has.
+func binQuotes(days string, own ...[3]string) [][3]string {
+	return append([][3]string{
+		{"it can be undone if a rule covered it", binOnlyIf, binFactors},
+		{"it can be undone if a rule covered it", binNoMatch, binFactors},
+		{"it can be undone if a rule covered it", binMadeFirst, binConcepts},
+		{"it can be undone if a rule covered it", binNotYet, binFactors},
+		{"the period", days, binConcepts},
+		{"the period", binAfterDeletion, binConcepts},
+		{"the period", binNotByHand, binFactors},
+		{"the period", binRuleDeleted, binGuide + "recycle-bin-delete-rule.html"},
+		{"the period", binRuleChanged, binGuide + "recycle-bin-update-rule.html"},
+		{"the undo", binUndo, binPage},
+		{"what is lost without a rule", binNoMatch, binFactors},
+		{"what is lost when the time is over", binOver, binPage},
+		{"what a rule covers", binTags, binConcepts},
+		{"what a rule covers", binExclusion, binConcepts},
+		{"what the list shows", binStillListed, binPage},
+		{"aws rbin list-rules", "list-rules --resource-type <value>", awsCLI + "rbin/list-rules.html"},
+		{"the output of aws rbin list-rules", "Lists the Recycle Bin retention rules in the Region.", awsCLI + "rbin/list-rules.html"},
+		{"aws rbin get-rule", "get-rule --identifier <value>", awsCLI + "rbin/get-rule.html"},
+		{"the output of aws rbin get-rule", "Only retention rules that are in the available state retain resources.", awsCLI + "rbin/get-rule.html"},
+	}, own...)
 }
 
 var (
@@ -179,6 +271,56 @@ var awsQuotes = map[string][][3]string{
 		{"the output of aws dynamodb list-backups", "SYSTEM - If you delete a table with point-in-time recovery enabled, a SYSTEM backup is automatically created and is retained for 35 days (at no additional cost).", systemList},
 	},
 	"aws rds delete-db-instance": slices.Concat(rdsWithSnapshot, rdsWithBackups, rdsWithNothing, [][3]string{replicated, auroraKept}),
+	"aws ec2 delete-volume": binQuotes(
+		volumeDays,
+		[3]string{"what is lost without a rule", "After deletion, its data is gone and the volume can't be attached to any instance.", binGuide + "ebs-deleting-volume.html"},
+		[3]string{"what the list shows", exitTime, binVolumes},
+		[3]string{"what the list shows", afterExit, binFactors},
+		[3]string{"who can undo it", "By default, users don't have permission to work with volumes that are in the Recycle Bin.", binGuide + "recycle-bin-working-with-volumes.html"},
+		[3]string{"volumes that are never kept", "Volumes of managed instances are not protected by Recycle Bin on deletion.", binFactors},
+		[3]string{"aws ec2 restore-volume-from-recycle-bin", "restore-volume-from-recycle-bin --volume-id <value>", awsCLI + "ec2/restore-volume-from-recycle-bin.html"},
+		[3]string{"aws ec2 list-volumes-in-recycle-bin", "list-volumes-in-recycle-bin [--volume-ids <value>]", binVolumes},
+		[3]string{"the output of aws ec2 list-volumes-in-recycle-bin", "Lists one or more volumes that are currently in the Recycle Bin.", binVolumes},
+	),
+	"aws ec2 delete-snapshot": binQuotes(
+		otherDays,
+		[3]string{"what the list shows", snapshotExit, binSnaps},
+		[3]string{"who can undo it", snapshotRight, binGuide + "recycle-bin-working-with-snaps.html"},
+		[3]string{"what does not come back", snapshotFast, binFactors},
+		[3]string{"what does not come back", notManaged, binFactors},
+		[3]string{"a policy can delete it again", policyDeletes, binFactors},
+		[3]string{"an archived snapshot", snapshotArchived, binFactors},
+		[3]string{"other accounts", snapshotShared, binFactors},
+		[3]string{"aws ec2 restore-snapshot-from-recycle-bin", "restore-snapshot-from-recycle-bin --snapshot-id <value>", awsCLI + "ec2/restore-snapshot-from-recycle-bin.html"},
+		[3]string{"aws ec2 list-snapshots-in-recycle-bin", "list-snapshots-in-recycle-bin", binSnaps},
+		[3]string{"the output of aws ec2 list-snapshots-in-recycle-bin", "Lists one or more snapshots that are currently in the Recycle Bin.", binSnaps},
+	),
+	"aws ec2 deregister-image": binQuotes(
+		otherDays,
+		[3]string{"the undo", imageRestored, unregister},
+		[3]string{"what is lost without a rule", imageNoMatch, unregister},
+		[3]string{"what the list shows", imageExit, binImages},
+		[3]string{"what the list shows", snapshotExit, binSnaps},
+		[3]string{"who can undo it", "By default, users don't have permission to work with AMIs that are in the Recycle Bin.", binGuide + "recycle-bin-working-with-amis.html"},
+		[3]string{"who can undo it", snapshotRight, binGuide + "recycle-bin-working-with-snaps.html"},
+		[3]string{"images that can be kept", imageOnlyEBS, binFactors},
+		[3]string{"the snapshots of the image", imageOrder, binFactors},
+		[3]string{"the snapshots of the image", imageTooLate, binFactors},
+		[3]string{"the snapshots of the image", imageKeeps, unregister},
+		[3]string{"the snapshots of the image", imageDays, binFactors},
+		[3]string{"the snapshots of the image", imageOthers, ec2Guide + "deregister-ami.html"},
+		[3]string{"the snapshots of the image", imageResults, unregister},
+		[3]string{"what does not come back", notManaged, binFactors},
+		[3]string{"what does not come back", snapshotFast, binFactors},
+		[3]string{"archived snapshots", imageDisabled, binGuide + "restore-archived-snapshot.html"},
+		[3]string{"other accounts", imageShared, binFactors},
+		[3]string{"aws ec2 restore-image-from-recycle-bin", "restore-image-from-recycle-bin --image-id <value>", awsCLI + "ec2/restore-image-from-recycle-bin.html"},
+		[3]string{"aws ec2 restore-snapshot-from-recycle-bin", "restore-snapshot-from-recycle-bin --snapshot-id <value>", awsCLI + "ec2/restore-snapshot-from-recycle-bin.html"},
+		[3]string{"aws ec2 list-images-in-recycle-bin", "list-images-in-recycle-bin", binImages},
+		[3]string{"the output of aws ec2 list-images-in-recycle-bin", "Lists one or more AMIs that are currently in the Recycle Bin.", binImages},
+		[3]string{"aws ec2 list-snapshots-in-recycle-bin", "list-snapshots-in-recycle-bin", binSnaps},
+		[3]string{"the output of aws ec2 list-snapshots-in-recycle-bin", "Lists one or more snapshots that are currently in the Recycle Bin.", binSnaps},
+	),
 	"aws ec2 terminate-instances": {
 		{"it cannot be undone", "Terminating an instance is permanent and irreversible.", ec2Guide + "terminating-instances.html"},
 		{"it cannot be undone", "After you terminate an instance, you can no longer connect to it, and it can't be recovered.", ec2Guide + "terminating-instances.html"},

@@ -13,6 +13,9 @@ import (
 // listedCommands is what --list prints, written by hand.
 const listedCommands = `aws cognito-idp delete-user-pool
 aws dynamodb delete-table
+aws ec2 delete-snapshot
+aws ec2 delete-volume
+aws ec2 deregister-image
 aws ec2 terminate-instances
 aws kms schedule-key-deletion
 aws logs delete-log-group

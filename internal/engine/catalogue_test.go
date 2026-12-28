@@ -27,6 +27,12 @@ func everyCatalogue() []called {
 		{"shipped", rules.Shipped(), map[string][]string{
 			"aws cognito-idp delete-user-pool": {"aws cognito-idp delete-user-pool --user-pool-id us-west-2_aaaaaaaaa --region us-west-2"},
 			"aws dynamodb delete-table":        {"aws dynamodb delete-table --table-name orders", "aws --profile prod dynamodb delete-table --table-name=orders"},
+			"aws ec2 delete-snapshot":          {"aws ec2 delete-snapshot --snapshot-id snap-1", "aws --region eu-west-1 ec2 delete-snapshot --snapshot-id=snap-1"},
+			"aws ec2 delete-volume":            {"aws ec2 delete-volume --volume-id vol-1", "aws ec2 delete-volume --volume-id=vol-1 --profile prod"},
+			"aws ec2 deregister-image": {
+				"aws ec2 deregister-image --image-id ami-1", "aws ec2 deregister-image --image-id ami-1 --no-delete-associated-snapshots",
+				"aws ec2 deregister-image --delete-associated-snapshots --image-id=ami-1 --region eu-west-1",
+			},
 			"aws ec2 terminate-instances": {
 				"aws ec2 terminate-instances --instance-ids i-1", "aws ec2 terminate-instances --instance-ids i-1 --force --skip-os-shutdown",
 			},

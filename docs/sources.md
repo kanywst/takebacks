@@ -403,6 +403,162 @@ The page about the Recycle Bin is more exact about the volumes than the first on
 <https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html>
 
 > You can restore a resource from the Recycle Bin at any time before its retention period expires.
+>
+> If the retention period expires and the resource is not restored, the resource is permanently deleted from the Recycle Bin and it is no longer available for recovery.
+>
+> Some resources might still appear in the Recycle Bin console or in the AWS CLI and API output for a short period after their retention periods have expired and they have been permanently deleted.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-concepts.html>
+
+> To enable and use Recycle Bin, you must create retention rules in the AWS Regions in which you want to protect your resources.
+>
+> Resources (of the specified type) that have at least one of these tag key and value pairs are automatically retained in the Recycle Bin upon deletion.
+>
+> However, you can specify exclusion tags to exclude resources that have specific tags.
+>
+> The retention period to retain resources after they are deleted.
+>
+> EBS volumes: 1 - 7 days
+>
+> EBS snapshots and EBS-backed AMIs: 1 - 365 days
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-factors.html>
+
+> Deleted resources are moved to the Recycle Bin only if they match an existing retention rule.
+>
+> If you delete a resource that does not match a retention rule, or if you do not have any retention rules at that time, that resource is permanently deleted; it is not moved to the Recycle Bin.
+>
+> When you create your first retention rule for a resource type in a Region, that rule might not become active and start retaining resources immediately.
+>
+> You can't manually delete a resource from the Recycle Bin. The resource will be automatically deleted when its retention period expires.
+>
+> Volumes of managed instances are not protected by Recycle Bin on deletion.
+>
+> You cannot restore these volumes but you can discover them if they have not yet been deleted.
+>
+> If you restore the snapshot, after fast snapshot restore has been disabled, it remains disabled.
+>
+> If a snapshot is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the snapshot, all of the previous sharing permissions are automatically restored.
+>
+> it is no longer managed by the AWS service that created it
+>
+> If the snapshot is restored from the Recycle Bin before the policy's retention threshold is reached, Amazon Data Lifecycle Manager will delete the snapshot when the policy's retention threshold is reached.
+>
+> To use an archived snapshot that is in the Recycle Bin, you must first recover the snapshot from the Recycle Bin and then restore it from the archive tier to the standard tier.
+>
+> Only Amazon EBS-backed AMIs are supported.
+>
+> make the retention period for the snapshots the same or longer than the retention period for the AMIs.
+>
+> If an AMI is shared when it is deleted, it is automatically unshared when it is sent to the Recycle Bin. If you restore the AMI, all of the previous sharing permissions are automatically restored.
+>
+> Before you can restore an AMI from the Recycle Bin, you must first restore all of its associated snapshots from the Recycle Bin and make sure that they are in the available state.
+>
+> If the snapshots that are associated with the AMI are deleted from the Recycle Bin, the AMI is no longer recoverable.
+
+"These volumes" are those whose time in the Recycle Bin is over. The page says of an AMI too that it is no longer managed by the service that created it.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/restore-archived-snapshot.html>
+
+> If you are restoring snapshots that are associated with a disabled AMI, and you intend to use that AMI, you must first permanently restore all of the associated snapshots and then re-enable a disabled AMI before you can use it.
+
+What happens to a rule later does not change the time of what is already in the Recycle Bin:
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-delete-rule.html>
+
+> Resources that were sent to the Recycle Bin before the retention rule was deleted continue to be retained in the Recycle Bin according to the retention period defined in the retention rule.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-update-rule.html>
+
+> the changes only apply to new resources that it retains.
+
+Who can restore:
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-working-with-volumes.html>
+
+> By default, users don't have permission to work with volumes that are in the Recycle Bin.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-working-with-snaps.html>
+
+> By default, users don't have permission to work with snapshots that are in the Recycle Bin.
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-working-with-amis.html>
+
+> By default, users don't have permission to work with AMIs that are in the Recycle Bin.
+
+What the commands do:
+
+<https://docs.aws.amazon.com/ebs/latest/userguide/ebs-deleting-volume.html>
+
+> After deletion, its data is gone and the volume can't be attached to any instance.
+
+The same page names the Recycle Bin as the exception.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/deregister-image.html>
+
+> It can be restored before its retention period expires, after which it is permanently deleted.
+>
+> If the deregistered AMI doesn't match a retention rule, it is permanently deleted immediately.
+>
+> Default: The snapshots are not deleted.
+>
+> The deletion result for each snapshot associated with the AMI, including the snapshot ID and its success or error code.
+
+<https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html>
+
+> However, if a snapshot is associated with multiple AMIs, it won't be deleted even if specified for deletion, although the AMI will still be deregistered.
+
+The commands that are shown:
+
+<https://docs.aws.amazon.com/cli/latest/reference/rbin/list-rules.html>
+
+> `list-rules --resource-type <value>`
+>
+> Lists the Recycle Bin retention rules in the Region.
+
+<https://docs.aws.amazon.com/cli/latest/reference/rbin/get-rule.html>
+
+> `get-rule --identifier <value>`
+>
+> Only retention rules that are in the available state retain resources.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/list-volumes-in-recycle-bin.html>
+
+> `list-volumes-in-recycle-bin [--volume-ids <value>]`
+>
+> Lists one or more volumes that are currently in the Recycle Bin.
+>
+> The date and time when the volume is to be permanently deleted from the Recycle Bin.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/list-snapshots-in-recycle-bin.html>
+
+> `list-snapshots-in-recycle-bin`
+>
+> Lists one or more snapshots that are currently in the Recycle Bin.
+>
+> The date and time when the snapshot is to be permanently deleted from the Recycle Bin.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/list-images-in-recycle-bin.html>
+
+> `list-images-in-recycle-bin`
+>
+> Lists one or more AMIs that are currently in the Recycle Bin.
+>
+> The date and time when the AMI is to be permanently deleted from the Recycle Bin.
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-volume-from-recycle-bin.html>
+
+> `restore-volume-from-recycle-bin --volume-id <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-snapshot-from-recycle-bin.html>
+
+> `restore-snapshot-from-recycle-bin --snapshot-id <value>`
+
+<https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-image-from-recycle-bin.html>
+
+> `restore-image-from-recycle-bin --image-id <value>`
+
+These were read on 2026-12-28, but the one about an existing rule and the first two about the list of volumes on 2026-12-27.
 
 ### aws cognito-idp delete-user-pool
 
@@ -1307,7 +1463,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26, but those with `aws rbin` and the lists of snapshots and images in the Recycle Bin on 2026-12-28. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -1322,6 +1478,10 @@ Each command was found on the linked page on 2026-12-26. Those for `git reset --
 | `aws rds delete-db-instance` | `aws rds describe-db-instance-automated-backups` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instance-automated-backups.html) |
 | `aws rds delete-db-instance` | `aws rds restore-db-instance-from-db-snapshot` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-from-db-snapshot.html) |
 | `aws rds delete-db-instance` | `aws rds restore-db-instance-to-point-in-time` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-to-point-in-time.html) |
+| `aws ec2 delete-volume`, `delete-snapshot`, `deregister-image` | `aws rbin list-rules --resource-type` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rbin/list-rules.html) |
+| `aws ec2 delete-volume`, `delete-snapshot`, `deregister-image` | `aws rbin get-rule --identifier` | [docs](https://docs.aws.amazon.com/cli/latest/reference/rbin/get-rule.html) |
+| `aws ec2 delete-snapshot`, `deregister-image` | `aws ec2 list-snapshots-in-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/list-snapshots-in-recycle-bin.html) |
+| `aws ec2 deregister-image` | `aws ec2 list-images-in-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/list-images-in-recycle-bin.html) |
 | `aws ec2 delete-volume` | `aws ec2 list-volumes-in-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/list-volumes-in-recycle-bin.html) |
 | `aws ec2 delete-volume` | `aws ec2 restore-volume-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-volume-from-recycle-bin.html) |
 | `aws ec2 delete-snapshot` | `aws ec2 restore-snapshot-from-recycle-bin` | [docs](https://docs.aws.amazon.com/cli/latest/reference/ec2/restore-snapshot-from-recycle-bin.html) |

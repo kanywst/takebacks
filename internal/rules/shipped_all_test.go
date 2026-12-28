@@ -37,7 +37,11 @@ var readers = []struct {
 	{"aws rds describe-db-instances --db-instance-identifier", []string{""}},
 	{"aws rds describe-db-instance-automated-backups", []string{""}},
 	{"aws rds describe-db-snapshots", []string{"--db-snapshot-identifier", "--snapshot-type manual", "--snapshot-type awsbackup"}},
-	{"aws ec2 list-volumes-in-recycle-bin", []string{""}},
+	{"aws ec2 list-volumes-in-recycle-bin", []string{"", "--volume-ids"}},
+	{"aws ec2 list-snapshots-in-recycle-bin", []string{""}},
+	{"aws ec2 list-images-in-recycle-bin", []string{""}},
+	{"aws rbin list-rules --resource-type", []string{"EBS_VOLUME", "EBS_SNAPSHOT", "EC2_IMAGE"}},
+	{"aws rbin get-rule --identifier", []string{""}},
 	{"aws organizations describe-account --account-id", []string{""}},
 	{"gcloud projects describe", []string{""}},
 	{"az keyvault show --name", []string{""}},
@@ -93,7 +97,9 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"aws s3api delete-object --bucket <bucket>": false, "aws s3api list-object-versions --bucket <bucket>": false,
 		"aws rds describe-db-snapshots --db-snapshot-identifier <snapshot>": true, "aws secretsmanager get-secret-value --secret-id <secret>": false,
 		"aws rds delete-db-instance-automated-backup --dbi-resource-id <resource-id>": false, "aws rds describe-db-snapshots": false,
-		"az keyvault show-deleted --name <vault>": true, "az keyvault purge --name <vault>": false, "az keyvault recover --name <vault>": false,
+		"aws rbin get-rule --identifier <rule-id>": true, "aws rbin delete-rule --identifier <rule-id>": false, "aws rbin list-rules --resource-type": false,
+		"aws ec2 restore-volume-from-recycle-bin --volume-id <volume-id>": false,
+		"az keyvault show-deleted --name <vault>":                         true, "az keyvault purge --name <vault>": false, "az keyvault recover --name <vault>": false,
 		"az keyvault secret show --vault-name <vault> --name <secret>": false, "gcloud projects delete <project>": false,
 	} {
 		if onlyReads(command) != want {

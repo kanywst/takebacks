@@ -161,7 +161,7 @@ A person should look at the undo before an agent runs it. It is a command that c
 
 | Tool | Commands |
 | --- | --- |
-| AWS | `aws cognito-idp delete-user-pool`, `aws dynamodb delete-table`, `aws ec2 terminate-instances`, `aws kms schedule-key-deletion`, `aws logs delete-log-group`, `aws organizations close-account`, `aws rds delete-db-instance`, `aws s3 rb`, `aws s3 rm`, `aws secretsmanager delete-secret`, `aws sqs purge-queue` |
+| AWS | `aws cognito-idp delete-user-pool`, `aws dynamodb delete-table`, `aws ec2 delete-snapshot`, `aws ec2 delete-volume`, `aws ec2 deregister-image`, `aws ec2 terminate-instances`, `aws kms schedule-key-deletion`, `aws logs delete-log-group`, `aws organizations close-account`, `aws rds delete-db-instance`, `aws s3 rb`, `aws s3 rm`, `aws secretsmanager delete-secret`, `aws sqs purge-queue` |
 | Azure | `az group delete`, `az keyvault delete`, `az keyvault secret delete` |
 | Google Cloud | `gcloud projects delete`, `gcloud secrets delete` |
 | Docker | `docker compose down`, `docker volume rm` |

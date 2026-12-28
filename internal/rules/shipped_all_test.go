@@ -55,6 +55,8 @@ var readers = []struct {
 	{"az keyvault show --name", []string{""}},
 	{"az keyvault show-deleted --name", []string{""}},
 	{"az keyvault secret show-deleted --vault-name", []string{"--name"}},
+	// It can send anything anywhere, so only this one call is allowed.
+	{"az rest --method get --url", []string{"https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application"}},
 }
 
 func onlyReads(command string) bool {
@@ -114,6 +116,12 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 		"gcloud kms keys versions describe <version> --key <key>": true, "gcloud kms keys versions destroy <version> --key <key>": false,
 		"gcloud sql backups list": true, "gcloud sql backups delete <backup-name>": false, "gcloud sql backups list --filter": false,
 		"bq show --format=prettyjson <table>": true, "bq show <table>": false, "bq rm <table>": false, "bq cp --no_clobber <table> <new-table>": false,
+		"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application":        true,
+		"az rest --method delete --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application":     false,
+		"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems":                                    false,
+		"az rest --method get --url https://example.com/v1.0/directory/deletedItems/microsoft.graph.application":                false,
+		"az rest --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application":                     false,
+		"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application --body": false,
 	} {
 		if onlyReads(command) != want {
 			t.Errorf("%s: got %v", command, !want)

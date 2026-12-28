@@ -33,6 +33,12 @@ var takesSecrets = []struct{ call, option string }{
 	{destroyVersion + ofTheKey, "--access-token-file"},
 	{deleteInstance, "--trace-token"},
 	{deleteInstance, "--access-token-file"},
+	{deleteRailwayVolume, "--2fa-code"},
+	{"railway volume remove -v data", "--2fa-code"},
+	{"railway volume rm -v data", "--2fa-code"},
+	{"railway volumes delete -v data", "--2fa-code"},
+	{"railway volumes remove -v data", "--2fa-code"},
+	{"railway volumes rm -v data", "--2fa-code"},
 }
 
 const secret = "s3cret-value"

@@ -60,14 +60,14 @@ var examples = []struct {
 	},
 	{"gcloud projects delete my-project", "IF you can do without some of its data, until 30 days after you run it", 3},
 	{
-		"gcloud iam service-accounts delete ci@my-project.iam.gserviceaccount.com",
+		"gcloud iam service-accounts delete ci@demo.iam.gserviceaccount.com",
 		"IF Google Cloud still lets you undelete it, until 30 days after you run it", 3,
 	},
 	{"gcloud storage rm gs://photos/a.jpg", "IF soft delete was on for the bucket, until at least 3 days after you run it", 3},
 	{`gcloud storage rm "gs://photos/*"`, `DON'T KNOW the rule does not cover "gs://photos/*"`, 5},
 	{"gcloud storage rm -r gs://photos", `DON'T KNOW the option -r is not in the rule for "gcloud storage rm"`, 5},
 	{
-		"gcloud kms keys versions destroy 1 --key web --keyring prod --location global",
+		"gcloud kms keys versions destroy 1 --key k --keyring r --location global",
 		"IF the key is not for imported versions only, until at least 1 day after you run it", 3,
 	},
 	{"gcloud kms keys versions destroy 1", `DON'T KNOW the rule does not cover "1"`, 5},
@@ -80,6 +80,12 @@ var examples = []struct {
 	{"bq rm -r -f shop", "IF it was an ordinary dataset, not a linked one or one in AWS or Azure, until at least 2 days after you run it", 3},
 	{"bq rm shop.orders", `DON'T KNOW the rule does not cover "shop.orders"`, 5},
 	{"az keyvault delete --name prod", "IF soft-delete was on for the vault and nobody purges it, until at least 7 days after you run it", 3},
+	{
+		"az ad app delete --id 11111111-2222-3333-4444-555555555555",
+		"IF it is the app of an organization and nobody has deleted it permanently, until 30 days after you run it", 3,
+	},
+	{"railway volume delete --volume data", "IF you have the email with the restoration link, until 2 days after you run it", 3},
+	{"railway volume delete", "DON'T KNOW the command needs --volume", 5},
 }
 
 // answerLine gives the first line, which can go on in a second one.
@@ -99,5 +105,16 @@ func TestTheExamples(t *testing.T) {
 			t.Errorf("%s: with --json, got %d %q", test.command, asJSON.code, asJSON.stderr)
 		}
 		presenttest.CheckOutput(t, presenttest.Output{Command: test.command, Text: r.stdout, JSON: asJSON.stdout})
+	}
+}
+
+// The names on the list are compared with the rules in the test of the speed.
+func TestTheListAmongTheExamples(t *testing.T) {
+	if r := run(t, command("--list")); r.code != 0 || !strings.Contains(r.stdout, "\nrailway volume delete\n") || r.stderr != "" {
+		t.Errorf("got %+v", r)
+	}
+	r := run(t, command("--list", "--json"))
+	if first, _, _ := strings.Cut(r.stderr, "\n"); r.code != 2 || r.stdout != "" || first != "takebacks: --list works only by itself" {
+		t.Errorf("with --json: got %+v", r)
 	}
 }

@@ -25,6 +25,7 @@ aws s3 rb
 aws s3 rm
 aws secretsmanager delete-secret
 aws sqs purge-queue
+az ad app delete
 az group delete
 az keyvault delete
 az keyvault secret delete
@@ -53,6 +54,12 @@ kubectl delete persistentvolumeclaim
 kubectl delete persistentvolumeclaims
 kubectl delete pvc
 npm unpublish
+railway volume delete
+railway volume remove
+railway volume rm
+railway volumes delete
+railway volumes remove
+railway volumes rm
 rm
 terraform destroy
 terraform state rm

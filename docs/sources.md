@@ -1398,6 +1398,102 @@ The value `Microsoft.Databricks/workspaces` of `--force-deletion-types` also del
 <https://learn.microsoft.com/en-us/entra/identity-platform/howto-restore-app>
 
 > After you delete an app registration, the app remains in a suspended state for 30 days.
+>
+> During that 30-day window, the app registration can be restored, along with all its properties.
+>
+> After that 30-day window passes, app registrations can't be restored, and the permanent deletion process may be automatically started.
+>
+> It isn't available for applications from a personal Microsoft account, which can't be restored.
+>
+> You can manually permanently delete an application from your organization.
+>
+> Neither you nor Microsoft customer support can restore a permanently deleted application or an application deleted more than 30 days ago.
+>
+> Only applications deleted less than 30 days ago can be restored.
+>
+> You must have one of the following roles to restore applications.
+>
+> Browse to Entra ID > App registrations, and then select the Deleted applications tab.
+>
+> Select Restore app registration.
+
+<https://learn.microsoft.com/en-us/cli/azure/ad/app?view=azure-cli-latest>
+
+> Identifier uri, application id, or object id.
+
+The pages do not agree on whether the service principal comes back with the app:
+
+<https://learn.microsoft.com/en-us/entra/identity-platform/howto-remove-app>
+
+> Deleting an application will also delete its service principal object in the application's home directory.
+
+<https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals>
+
+> However, restoring that application object through the app registrations UI won't restore its corresponding service principal.
+
+<https://learn.microsoft.com/en-us/graph/api/directory-deleteditems-restore?view=graph-rest-1.0>
+
+> A recently deleted item remains available for up to 30 days. After 30 days, the item is permanently deleted.
+>
+> You must call this API to explicitly restore the deleted service principal.
+>
+> Hybrid Identity Administrator, Cloud Application Administrator, Application Administrator
+
+<https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/delete-recover-faq>
+
+> If the application registration and its corresponding service principal got deleted, the service principal is also restored.
+>
+> Deleted service principals can't be viewed through the Microsoft Entra admin center.
+>
+> When you restore a service principal, you have to configure the policies again.
+>
+> App proxy configurations can't be recovered through the portal UI.
+>
+> Use the API to recover app proxy settings. Expect a delay of up to 24 hours as the app proxy data gets synced back.
+
+<https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/restore-application>
+
+> its previous policies such as Conditional Access policies, which aren't restored
+
+The secrets of the app, and a kind of app that the admin center cannot restore:
+
+<https://learn.microsoft.com/en-us/entra/backup/recover-applications>
+
+> Anytime an application, service principal, or user is recovered from soft-delete, the secret is recovered to the state it was in when the delete action occurred.
+
+<https://learn.microsoft.com/en-us/graph/api/application-delete?view=graph-rest-1.0>
+
+> This API can also delete an agentIdentityBlueprint object by its ID.
+
+<https://learn.microsoft.com/en-us/entra/agent-id/howto-delete-agent-identity>
+
+> Restoring agent identity objects isn't supported in the Microsoft Entra admin center.
+
+What shows a deleted app, and what the list means:
+
+<https://learn.microsoft.com/en-us/cli/azure/reference-index?view=azure-cli-latest>
+
+> `az rest --uri --url [--acquire-policy-token] [--body] [--change-reference] [--headers] [--method {delete, get, head, options, patch, post, put}]`
+
+<https://learn.microsoft.com/en-us/graph/api/directory-deleteditems-list?view=graph-rest-1.0>
+
+> Retrieve a list of recently deleted directory objects
+>
+> This API returns 100 objects by default and supports returning up to 999 objects per page using $top.
+
+<https://learn.microsoft.com/en-us/graph/paging>
+
+> When there's at least one more page of data available, Microsoft Graph returns an @odata.nextLink property in the response that contains a URL to the next page of results.
+
+<https://learn.microsoft.com/en-us/entra/architecture/recover-from-deletions>
+
+> they enter a suspended state in which they aren't available for use by other services.
+>
+> Application objects are not hard deleted automatically even after 30 days when
+
+The last sentence goes on with the apps that people from other organizations can use. Such an app can stay in the list when it can no longer be restored.
+
+All but the first were read on 2026-12-28.
 
 ## Kubernetes, Helm, Terraform
 
@@ -1876,6 +1972,42 @@ The first was read on 2026-12-26, the next two on 2026-12-27 and the last two on
 <https://docs.railway.com/volumes/reference>
 
 > When a volume is deleted, it is queued for deletion and will be permanently deleted within 48 hours.
+>
+> You can restore the volume during this period using the restoration link sent via email.
+>
+> After 48 hours, deletion becomes permanent and the volume cannot be restored.
+
+<https://docs.railway.com/integrations/api/manage-volumes>
+
+> This will permanently delete the volume and all its data.
+>
+> Get details about a volume instance (volume in a specific environment)
+
+<https://docs.railway.com/volumes/backups>
+
+> Wiping a volume deletes all backups.
+
+These two are on another site of Railway, which the quote check does not read, because it asks no more than 13 sites. They have to be looked at by hand:
+
+<https://railway.com/features/volumes>
+
+> Restore a deleted volume within 48 hours from the link emailed to workspace admins
+
+<https://railway.com/changelog/2026-05-01-undoable-deletes>
+
+> Volume deletions over the API now soft-delete for 48 hours.
+
+No page says what happens to the data of the other environments. In the [source of Railway's program](https://github.com/railwayapp/cli/blob/master/src/gql/mutations/strings/VolumeDelete.graphql) the delete has only the ID of the volume and no environment, so the rule says to expect all of it to go.
+
+The other names of the command:
+
+<https://docs.railway.com/cli/volume>
+
+> delete remove, rm Delete a volume
+>
+> Aliases railway volumes
+
+All but the first were read on 2026-12-28.
 
 ### rm
 
@@ -1889,7 +2021,7 @@ The last one was read on 2026-12-27.
 
 ## Undo and check commands
 
-Each command was found on the linked page on 2026-12-26, but those with `aws rbin`, the lists of snapshots and images in the Recycle Bin and all rows for `gcloud iam`, `gcloud storage`, `gcloud kms`, `gcloud sql` and `bq` on 2026-12-28. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
+Each command was found on the linked page on 2026-12-26, but those with `aws rbin`, the lists of snapshots and images in the Recycle Bin and all rows for `gcloud iam`, `gcloud storage`, `gcloud kms`, `gcloud sql`, `bq` and `az rest` on 2026-12-28. Those for `git reset --hard` and `git branch -D` were run with git 2.98.0 in a temporary repository on 2026-12-28, that for `git push --force` with a bare repository in a temporary folder as the remote on the same day, and that for `terraform state rm` with terraform 1.17.3 in a temporary folder on the same day, with local state and with an `http` backend. None of the others has been run against a real resource.
 
 | After | Command | Page |
 | --- | --- | --- |
@@ -1930,6 +2062,7 @@ Each command was found on the linked page on 2026-12-26, but those with `aws rbi
 | `bq rm` | `bq show --format=prettyjson` | [docs](https://docs.cloud.google.com/bigquery/docs/listing-datasets) |
 | `az keyvault delete` | `az keyvault recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault?view=azure-cli-latest) |
 | `az keyvault secret delete` | `az keyvault secret recover` | [docs](https://learn.microsoft.com/en-us/cli/azure/keyvault/secret?view=azure-cli-latest) |
+| `az ad app delete` | `az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application` | [docs](https://learn.microsoft.com/en-us/graph/api/directory-deleteditems-list?view=graph-rest-1.0) |
 | `kubectl delete pvc` | `kubectl get pv (RECLAIM POLICY)` | [docs](https://kubernetes.io/docs/tasks/administer-cluster/change-pv-reclaim-policy/) |
 | `helm uninstall --keep-history` | `helm rollback` | [docs](https://helm.sh/docs/helm/helm_uninstall/) |
 | `git reset --hard` | `git reflog`, then `git branch rescue <commit>` | [docs](https://git-scm.com/docs/git-reflog) |

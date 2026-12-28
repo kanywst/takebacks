@@ -127,7 +127,14 @@ func everyCatalogue() []called {
 				"az keyvault secret delete --vault-name prod --name db", "az keyvault secret delete --vault-name=prod -n db --subscription main",
 				"az keyvault secret delete --name db",
 			},
-			"az group delete": {"az group delete --name web --yes", "az group delete -g web -f Microsoft.Compute/virtualMachines"},
+			"az group delete":        {"az group delete --name web --yes", "az group delete -g web -f Microsoft.Compute/virtualMachines"},
+			"az ad app delete":       {"az ad app delete --id 1234", "az ad app delete --id=api://web/x -o json --verbose"},
+			"railway volume delete":  {"railway volume delete --volume data", "railway volume delete -v data -y -p shop -e production -s db --json"},
+			"railway volume remove":  {"railway volume remove --volume data"},
+			"railway volume rm":      {"railway volume rm -v data --yes"},
+			"railway volumes delete": {"railway volumes delete --volume=data"},
+			"railway volumes remove": {"railway volumes remove -v data --service db"},
+			"railway volumes rm":     {"railway volumes rm -v data"},
 		}},
 		{"demo.First", demo.First(), map[string][]string{
 			"demo delete": {

@@ -20,7 +20,7 @@ type paster struct {
 }
 
 // standIns are all tools that the rules have.
-var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "bq", "az", "demo", "erase"}
+var standIns = []string{"aws", "gh", "docker", "git", "npm", "rm", "kubectl", "helm", "terraform", "gcloud", "bq", "az", "railway", "demo", "erase"}
 
 func newPaster(t *testing.T) paster {
 	t.Helper()
@@ -244,6 +244,11 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 				"az keyvault secret recover --vault-name my-vault --name my-db", "az keyvault secret show-deleted --vault-name my-vault --name my-db",
 			},
 		},
+		{
+			"az ad app delete --id my-app",
+			[]string{"az rest --method get --url https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.application"},
+		},
+		{"railway volume delete --volume my-data --project my-shop -e production", nil},
 	} {
 		commands := commandsOf(onlyResult(t, askShipped(test.command, nil)))
 		if !slices.Equal(commands, test.want) {
@@ -582,6 +587,9 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"az keyvault secret delete --vault-name prod --name='NAME'", "NAME", "<secret>"},
 	{"az keyvault delete --name prod --subscription='NAME'", "NAME", "<subscription>"},
 	{"az group delete --name 'NAME'", "NAME", ""},
+	{"az ad app delete --id 'NAME'", "NAME", ""},
+	{"railway volume delete --volume 'NAME'", "NAME", ""},
+	{"railway volumes rm -v data --project='NAME'", "NAME", ""},
 }
 
 var hostileNames = []string{

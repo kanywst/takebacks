@@ -419,13 +419,19 @@ var undoStepsOfTheClouds = map[string][]string{
 	"az keyvault delete":          {"az keyvault recover --name <vault>"},
 	"az keyvault secret delete":   {"az keyvault secret recover --vault-name <vault> --name <secret>"},
 	"az group delete":             nil,
+	"az ad app delete":            {""},
+	"railway volume delete":       {""},
 }
 
 func TestNoCloudRuleShowsAPurge(t *testing.T) {
 	for _, rule := range Shipped().All() {
-		allowed, known := undoStepsOfTheClouds[rule.CommandName]
+		name := rule.CommandName
+		if first := secondNames[name]; first != "" {
+			name = first
+		}
+		allowed, known := undoStepsOfTheClouds[name]
 		if !known {
-			if slices.Contains([]string{"gcloud", "bq", "az"}, rule.VendorTool) {
+			if slices.Contains([]string{"gcloud", "bq", "az", "railway"}, rule.VendorTool) {
 				t.Errorf("%s is not in the list", rule.CommandName)
 			}
 			continue

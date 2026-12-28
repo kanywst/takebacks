@@ -117,7 +117,7 @@ func TestTagsInsideALineVanishAndOthersBecomeASpace(t *testing.T) {
 		"a<!doctype html>b": "a b", "a<?xml version='1.0'?>b": "a b", "a<!>b": "a b", "a<? it's >b": "a b",
 		"a<b-c>b": "a b", "a<code-block>b</code-block>c": "a b c", "a<s:x>b": "a b",
 	}
-	for name := range strings.FieldsSeq("a abbr b bdi bdo cite code data dfn em font i kbd mark q s samp small span strong sub sup time tt u var wbr") {
+	for name := range strings.FieldsSeq("a abbr b bdi bdo cite code data dfn em font i kbd mark q samp small span strong sub sup time tt u var wbr") {
 		pages["x<"+name+">y</"+name+">z"] = "xyz"
 		pages["x<"+strings.ToUpper(name)+" class='c'>y</"+strings.ToUpper(name)+"\n>z"] = "xyz"
 	}

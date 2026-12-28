@@ -17,7 +17,7 @@ const (
 // Second gives the rules that show what a command with open words, several
 // things or a harder condition gets for an answer. Each one is complete.
 func Second() rules.Catalogue {
-	return rules.New(deleteByKind(), drop(), wipe(), closeByMode(), seal(), keep(), expire())
+	return rules.New(deleteByKind(), drop(), wipe(), closeByMode(), seal(), keep(), expire(), clearShelf())
 }
 
 func on26(page, quote string) rules.Evidence {

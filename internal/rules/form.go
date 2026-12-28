@@ -151,6 +151,7 @@ const (
 	ThingPart
 	FilledFromOptionValue
 	Person
+	FirstWord // only in a rule that has ThingSource.FirstWord
 )
 
 // TriedState says whether the undo was tried for real.
@@ -190,6 +191,14 @@ type ThingSource struct {
 	// Patterns are tried in order. <x> fits one or more characters other than
 	// / and :, and <x...> stands only at the end and takes the rest.
 	Patterns []string
+	// SignsNotCovered are signs with a meaning of their own to the tool, such as *.
+	// The rule does not cover a name with one of them. A variable can hide such a
+	// sign, so the answer has to be true for these names too. Only the undo steps
+	// may not fit them.
+	SignsNotCovered string
+	// FirstWord is set when the first word is no thing, but says where, as the
+	// remote of a git push. It is the name of the placeholder for it: "<remote>".
+	FirstWord string
 }
 
 // Option is an option that the rule knows.

@@ -27,6 +27,7 @@ func Shipped() Catalogue {
 		ghRepoDelete(),
 		gitBranch(),
 		gitClean(),
+		gitPush(),
 		gitReset(),
 		gitStashClear(),
 		gitStashDrop(),

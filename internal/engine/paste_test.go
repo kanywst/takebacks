@@ -137,6 +137,13 @@ func TestCommandsArriveAsTheyAreMeant(t *testing.T) {
 				"git show --no-patch <last-commit>", "git branch fix/a-b_c.1 <last-commit>", "git reflog", "git config --get gc.pruneExpire",
 			},
 		},
+		{
+			"git -C ../site push --force https://example.com/octo/demo.git fix/a",
+			[]string{
+				"git -C ../site ls-remote https://example.com/octo/demo.git", "git -C ../site show --no-patch <old-commit>",
+				"git -C ../site push https://example.com/octo/demo.git <old-commit>:refs/heads/rescue",
+			},
+		},
 		{"git -C ../site stash drop", []string{"git -C ../site fsck --unreachable"}},
 		{"gh repo delete octo/demo", []string{"gh repo view octo/demo --json isFork", "gh repo view octo/demo --json forkCount"}},
 		{
@@ -224,6 +231,9 @@ var placeholderCalls = []string{
 	"git -C INPUT-folder reset --hard",
 	`git branch -D "INPUT-$NAME"`,
 	`git -C "$DIR" branch -D INPUT-branch 'INPUT;b'`,
+	`git push --force "https://host/$R" INPUT-branch`,
+	`git -C "$DIR" push --force-with-lease INPUT-remote "INPUT-$B"`,
+	"git push -f",
 	`git -C "$DIR" stash drop INPUT-entry`,
 	`git -C "$DIR" stash clear`,
 	`kubectl delete pvc INPUT-claim --context "$C" --cluster INPUT-cluster`,
@@ -236,6 +246,9 @@ var placeholderCalls = []string{
 	`az keyvault secret delete --vault-name INPUT-vault --name "$S"`,
 	`demo -C "$DIR" delete week/INPUT-name --place INPUT-place`,
 	`demo drop "INPUT-$N"`,
+	`demo clear "INPUT-$S" INPUT-name --place INPUT-place`,
+	`demo -C "$DIR" clear INPUT-shelf "INPUT-$N"`,
+	"demo clear https://INPUT:s3cret@host/r.git",
 	"demo delete 'a;b/INPUT-name' --site INPUT-site",
 	"demo delete 'INPUT-kind/c;d' --site INPUT-site",
 }
@@ -308,11 +321,20 @@ func TestAFileCalledLikeThePlaceholder(t *testing.T) {
 	}
 }
 
+var anyPlaceholder = regexp.MustCompile("<[a-z-]+>")
+
+// Each place more makes twice as many mixes. The commands of these tools have up
+// to that many places that they are only built, and pasted in the other tests.
+const mostPlacesToPaste = 9
+
+var toolsWithMorePlaces = []string{"kubectl", "helm"}
+
 // TestEveryTemplateWithEveryMixOfNames fills all templates with names of which
-// some are plain and some are not.
+// some are plain and some are not, and pastes the commands into a real shell.
 func TestEveryTemplateWithEveryMixOfNames(t *testing.T) {
 	catalogues := slices.Concat(rules.Shipped().All(), demo.First().All(), demo.Second().All())
 	filled := 0
+	p, pasted := newPaster(t), map[string]bool{}
 	for _, rule := range catalogues {
 		var placeOptions []rules.Option
 		for _, option := range rule.Options {
@@ -322,19 +344,30 @@ func TestEveryTemplateWithEveryMixOfNames(t *testing.T) {
 		}
 		for _, template := range allTemplates(rule) {
 			count := len(template.Placeholders) + len(placeOptions)
+			if count > mostPlacesToPaste && !slices.Contains(toolsWithMorePlaces, rule.VendorTool) {
+				t.Errorf("%s: %d places are too many to paste every mix", template.Text, count)
+			}
 			for mix := range 1 << count {
 				name := func(i int) string {
 					if mix&(1<<i) != 0 {
-						return "INPUT-plain"
+						return plainInput
 					}
 					return "INPUT;hostile"
 				}
 				m := matched{rule: rule, values: map[string]text{}}
 				var x thing
+				var byPerson []string // the places that a person has filled in
 				for i, place := range template.Placeholders {
-					if place.FilledFrom == rules.ThingPart {
+					switch place.FilledFrom {
+					case rules.ThingPart:
 						x.parts = append(x.parts, namePart{name: place.Source, text: name(i), isWhole: true})
-					} else {
+					case rules.FirstWord:
+						m.firstWord = &text{typed: name(i)}
+					case rules.Person:
+						if name(i) == plainInput {
+							byPerson = append(byPerson, place.Name, plainInput)
+						}
+					default:
 						m.values[place.Source] = text{typed: name(i)}
 					}
 				}
@@ -351,12 +384,51 @@ func TestEveryTemplateWithEveryMixOfNames(t *testing.T) {
 						t.Errorf("%s: a name follows a placeholder in %q", template.Text, command)
 					}
 				}
+				if count > mostPlacesToPaste {
+					continue
+				}
+				command = strings.NewReplacer(byPerson...).Replace(command)
+				var want []string
+				if isFull := mix == 1<<count-1; isFull {
+					// A name after a place for a person is left to the person too.
+					if len(byPerson) == 0 && strings.Contains(command, "<") {
+						t.Errorf("%s: a place is not filled in %q", template.Text, command)
+					}
+					command = anyPlaceholder.ReplaceAllString(command, plainInput)
+					want = wordsOf(template.Text, placeOptions)
+				}
+				if pasted[command] {
+					continue
+				}
+				pasted[command] = true
+				if got := p.paste(t, command); !slices.Equal(got, want) {
+					t.Errorf("%q arrived as %q, want %q", command, got, want)
+				}
 			}
 		}
 	}
 	if filled < 50 {
 		t.Errorf("only %d commands were filled", filled)
 	}
+	if len(pasted) < 500 {
+		t.Errorf("only %d commands were pasted", len(pasted))
+	}
+}
+
+const plainInput = "INPUT-plain"
+
+// wordsOf gives the words of a template in which every place has a plain name.
+func wordsOf(template string, placeOptions []rules.Option) []string {
+	words := strings.Fields(anyPlaceholder.ReplaceAllString(template, plainInput))
+	var before, after []string
+	for _, option := range placeOptions {
+		if option.Position == rules.BeforeSubcommand {
+			before = append(before, option.Name, plainInput)
+		} else {
+			after = append(after, option.Name, plainInput)
+		}
+	}
+	return slices.Concat(words[:1], before, words[1:], after)
 }
 
 // inSingleQuotes writes a text so that a shell gives exactly this text.
@@ -387,6 +459,10 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"gh repo delete 'octo/NAME'", "octo/NAME", "<repository>"},
 	{"git branch -D 'NAME'", "NAME", "<branch>"},
 	{"git branch -D 'fix/NAME'", "fix/NAME", "<branch>"},
+	{"git push -f 'NAME' main", "NAME", "<remote>"},
+	{"git push -f 'https://NAME/r.git'", "https://NAME/r.git", "<remote>"},
+	{"git push --force-with-lease 'NAME'", "NAME", "<remote>"},
+	{"git -C 'NAME' push -f origin main", "NAME", "<folder>"},
 	{"git -C 'NAME' branch -D topic", "NAME", "<folder>"},
 	{"git -C 'NAME' reset --hard HEAD~3", "NAME", "<folder>"},
 	{"git reset --hard 'NAME'", "NAME", ""},
@@ -410,10 +486,11 @@ var hostilePlaces = []struct{ command, copied, placeholder string }{
 	{"az group delete --name 'NAME'", "NAME", ""},
 }
 
+var hostileNames = []string{
+	"x;>proof", "x$(>proof)", "x`>proof`", "x y", "x'y", `x"y`, "x\ny", "x\\", "x|y", "x&", "x>proof", "x<y", "x*", "x\x1b[2J", "x\u202ey", "x\xff", "x#", "~x", "x=y", "é",
+}
+
 func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
-	hostile := []string{
-		"x;>proof", "x$(>proof)", "x`>proof`", "x y", "x'y", `x"y`, "x\ny", "x\\", "x|y", "x&", "x>proof", "x<y", "x*", "x\x1b[2J", "x\u202ey", "x\xff", "x#", "~x", "x=y", "é",
-	}
 	const plainName = "zz-plain-zz"
 	for _, place := range hostilePlaces {
 		sample := onlyResult(t, askShipped(strings.ReplaceAll(place.command, "NAME", plainName), nil))
@@ -421,7 +498,7 @@ func TestHostileNamesNeverGetIntoACommand(t *testing.T) {
 		for _, command := range commandsOf(sample) {
 			want = append(want, strings.ReplaceAll(command, strings.ReplaceAll(place.copied, "NAME", plainName), place.placeholder))
 		}
-		for _, name := range hostile {
+		for _, name := range hostileNames {
 			quoted := strings.TrimSuffix(strings.TrimPrefix(inSingleQuotes(name), "'"), "'")
 			command := strings.ReplaceAll(place.command, "NAME", quoted)
 			got := onlyResult(t, askShipped(command, nil))

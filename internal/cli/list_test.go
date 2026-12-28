@@ -33,6 +33,7 @@ gh repo archive
 gh repo delete
 git branch
 git clean
+git push
 git reset
 git stash clear
 git stash drop

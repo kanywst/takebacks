@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // Problems lists everything that keeps the rules from being complete. It is
@@ -108,6 +109,8 @@ func (c *checker) things() {
 			c.report("the pattern %q is wrong: %v", pattern, err)
 		}
 	}
+	c.signs()
+	c.firstWord()
 	if s.TakenFrom != TakenFromOptionValue {
 		c.require(s.OptionName == "", "the option %s is named, but the things do not come from one", s.OptionName)
 		return
@@ -115,6 +118,46 @@ func (c *checker) things() {
 	option, known := c.rule.Option(s.OptionName)
 	c.require(known, "the option %q does not exist", s.OptionName)
 	c.require(!known || option.Effect == NamesThing && option.TakesValue == Yes, "the option %s does not name a thing", s.OptionName)
+}
+
+// signs refuses what a normal name can have. Such a sign would take away the
+// answer for all of these names.
+func (c *checker) signs() {
+	signs := c.rule.Things.SignsNotCovered
+	for i, sign := range signs {
+		c.require(!strings.ContainsRune(signs[:i], sign), "the sign %q is there twice", string(sign))
+		inNames := unicode.IsLetter(sign) || unicode.IsDigit(sign) || unicode.IsSpace(sign) || strings.ContainsRune("/<>", sign)
+		c.require(!inNames, "%q cannot be a sign that is not covered", string(sign))
+		for _, pattern := range c.rule.Things.Patterns {
+			c.require(!hasInFixedText(pattern, sign), "the sign %q stands in the pattern %q", string(sign), pattern)
+		}
+	}
+}
+
+func hasInFixedText(pattern string, sign rune) bool {
+	pieces, _ := PatternPieces(pattern) // a wrong pattern is reported on its own
+	return slices.ContainsFunc(pieces, func(piece string) bool {
+		_, isPart := PartName(piece)
+		return !isPart && strings.ContainsRune(piece, sign)
+	})
+}
+
+func (c *checker) firstWord() {
+	place := c.rule.Things.FirstWord
+	if place == "" {
+		return
+	}
+	name := strings.TrimSuffix(strings.TrimPrefix(place, "<"), ">")
+	c.require(place == "<"+name+">" && isPlaceholderName(name), "the first word %q is no placeholder", place)
+	c.require(c.rule.Things.TakenFrom == Words, "it has a first word, but the names do not come from words")
+	for _, pattern := range c.rule.Things.Patterns {
+		pieces, _ := PatternPieces(pattern) // a wrong pattern is reported on its own
+		isPart := slices.ContainsFunc(pieces, func(piece string) bool { part, ok := PartName(piece); return ok && part == name })
+		c.require(!isPart, "the first word %s is a part of a pattern too", place)
+	}
+	// The value of an option that can add words could become the first word without
+	// anybody seeing it. With a worse option, such a value is refused.
+	c.require(c.rule.WorseOption == Exists || c.rule.WorseOption == NotKnown, "it has a first word, so it needs a worse option, or one that is not known")
 }
 
 func (c *checker) options() {

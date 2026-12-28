@@ -44,6 +44,7 @@ func TestNewFieldsOfTheShippedRules(t *testing.T) {
 		{"gh repo delete", "GitHub", None, No},
 		{"git branch", "git", NotKnown, Yes},
 		{"git clean", "git", Exists, Yes},
+		{"git push", "git", Exists, No},
 		{"git reset", "git", Exists, No},
 		{"git stash clear", "git", None, Yes},
 		{"git stash drop", "git", None, Yes},

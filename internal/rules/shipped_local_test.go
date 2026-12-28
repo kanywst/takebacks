@@ -59,6 +59,32 @@ var localQuotes = map[string][][3]string{
 		{"git show --no-patch", "git show [<options>]", gitDocs + "git-show"},
 		{"the output of git show --no-patch", "For commits it shows the log message and textual diff.", gitDocs + "git-show"},
 	}, reflogQuotes...),
+	"git push": {
+		{"a clone can still have the commits", pushFromAClone, gitHubLost},
+		{"the undo", "The simplest way to push is git push <remote> <branch>.", gitDocs + "git-push"},
+		{"the undo", pushRefspec, gitDocs + "git-push"},
+		{"the remote may not keep them", pushDangling, gitDocs + "git-push"},
+		{"the remote may not keep them", pushCollected, gitDocs + "git-push"},
+		{"the remote may not keep them", pushMaintained, gitDocs + "git-config"},
+		{"the push prints the old commit", pushSummary, gitDocs + "git-push"},
+		{"the push prints the old commit", pushQuiet, gitDocs + "git-push"},
+		{"the reflog of the remote's branch", pushReflog, gitDocs + "git-reflog"},
+		{"it can overwrite several branches", pushAllRefs, gitDocs + "git-push"},
+		{"what a fetch does to the protection", pushFetch, gitDocs + "git-push"},
+		{"settings for the branches", pushSettings, gitDocs + "git-push"},
+		{"a remote that is a mirror", pushMirror, gitDocs + "git-push"},
+		{"other addresses for pushing", pushAddresses, gitDocs + "git-push"},
+		{"a shallow clone", pushShallow, gitDocs + "git-config"},
+		{"another way on GitHub", pushOnGitHub, gitHubLost},
+		{"what is lost", pushDangling, gitDocs + "git-push"},
+		{"what is lost", pushCollected, gitDocs + "git-push"},
+		{"what is lost", pushOthers, gitDocs + "git-push"},
+		{"git push <remote>", pushRefspec, gitDocs + "git-push"},
+		{"git ls-remote", "git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]", gitDocs + "git-ls-remote"},
+		{"the output of git ls-remote", pushListed, gitDocs + "git-ls-remote"},
+		{"git show --no-patch", "git show [<options>]", gitDocs + "git-show"},
+		{"the output of git show --no-patch", "For commits it shows the log message and textual diff.", gitDocs + "git-show"},
+	},
 	"git stash drop": append([][3]string{
 		{"what the command does", "Remove a single stash entry from the list of stash entries.", gitDocs + "git-stash"},
 	}, stashQuotes...),
@@ -109,6 +135,10 @@ var localQuotes = map[string][][3]string{
 var aDayLater = []string{
 	submoduleSetting, submoduleReset, reflogExpire, origHead, eachUntracked, untrackedSetting, noneIgnored,
 	branchReflog, composeContainers, composeImages, patternSetting, assumeUnchanged,
+	pushFromAClone, "The simplest way to push is git push <remote> <branch>.", pushRefspec, pushDangling, pushCollected, pushMaintained,
+	pushSummary, pushQuiet, pushReflog, pushAllRefs, pushFetch, pushOthers, pushListed,
+	pushSettings, pushMirror, pushAddresses, pushShallow, pushOnGitHub,
+	"git ls-remote [--branches] [--tags] [--refs] [--upload-pack=<exec>]",
 	helmRollsBack, targetOption,
 	helmReplace, customObjects, cleanUpVolume, preBind, bindsTheVolume, reservesVolume, forceNotRecommended, otherState, noUndo,
 }
@@ -124,6 +154,25 @@ const (
 	assumeUnchanged   = "it makes Git to omit any checking and assume it has not changed."
 	composeContainers = "Containers for services defined in the Compose file."
 	composeImages     = `Remove images used by services. "local" remove only images that don't have a custom tag`
+
+	gitHubLost     = "https://docs.github.com/en/pull-requests/how-tos/commit-changes/troubleshooting-commits"
+	pushFromAClone = "ask a collaborator who still has the commit in a local clone to push it to a new branch."
+	pushRefspec    = "The format for a refspec is [+]<src>[:<dst>], for example main, main:other, or HEAD^:refs/heads/main."
+	pushDangling   = "This can leave unreferenced commits dangling in the origin repository."
+	pushCollected  = "As such, these commits would be removed by a git gc command on the origin repository."
+	pushMaintained = `By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.`
+	pushSummary    = "the summary shows the old and new values of the ref in a form suitable for using as an argument to git log"
+	pushQuiet      = "Suppress all output, including the listing of updated refs, unless an error occurs."
+	pushReflog     = "record when the tips of branches and other references were updated in the local repository."
+	pushAllRefs    = "Note that --force applies to all the refs that are pushed"
+	pushFetch      = "interacts very badly with anything that implicitly runs git fetch on the remote to be pushed to in the background"
+	pushOthers     = "blindly pushing with --force will lose their work."
+	pushListed     = "Displays references available in a remote repository along with the associated object IDs."
+	pushSettings   = "<src> without a :<dst> means to update the same ref as the <src>, unless the remote.<repository>.push configuration specifies a different <dst>."
+	pushMirror     = "deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set."
+	pushAddresses  = "Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined."
+	pushShallow    = "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected."
+	pushOnGitHub   = "If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository."
 
 	submoduleSetting = "A boolean indicating if commands should enable the --recurse-submodules option by default."
 	submoduleReset   = "using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject"

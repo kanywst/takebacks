@@ -96,6 +96,9 @@ func (c *checker) source(o Outcome, p Placeholder) {
 		c.require(known && option.TakesValue == Yes && always, "the placeholder %s takes the value of %q, which may be missing", p.Name, p.Source)
 	case Person:
 		c.require(p.Source == "", "the placeholder %s is filled by the person, so it has no source", p.Name)
+	case FirstWord:
+		c.require(p.Name == c.rule.Things.FirstWord, "the placeholder %s is filled from the first word, which is %q in this rule", p.Name, c.rule.Things.FirstWord)
+		c.require(p.Source == "", "the placeholder %s is filled from the first word, so it has no source", p.Name)
 	default:
 		c.report("what the placeholder %s is filled from is not set", p.Name)
 	}

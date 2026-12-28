@@ -24,6 +24,7 @@ var shippedCommands = []string{
 	"docker compose down --volumes --timeout 5",
 	"gh repo delete octo/demo --yes",
 	"git -C ../site reset --hard HEAD~3", "git branch -D topic", "git clean -fdx", "git stash drop stash@{1}", "git stash clear",
+	"git push --force origin main", "git push --force-with-lease",
 	"npm unpublish @octo/demo@1.0.0", "rm -rf build",
 	"kubectl delete namespace web", "kubectl delete namespaces web --wait", "kubectl delete ns web db --context prod",
 	"kubectl -n prod delete pvc data", "kubectl delete persistentvolumeclaim data", "kubectl delete persistentvolumeclaims data logs",
@@ -45,12 +46,12 @@ func watch() (stop func() bool) {
 var placeholders = []string{
 	"<bucket>", "<key>", "<repository>", "<region>", "<profile>", "<delete-marker-version>",
 	"<secret>", "<table>", "<backup-arn>", "<instance>", "<snapshot>", "<resource-id>", "<account-id>",
-	"<branch>", "<last-commit>", "<commit-from-the-reflog>",
+	"<branch>", "<last-commit>", "<commit-from-the-reflog>", "<remote>", "<old-commit>",
 	"<release>", "<revision>", "<backup-file>", "<namespace>", "<context>", "<cluster>", "<kubeconfig>", "<server>", "<user>",
 	"<as>", "<as-group>", "<as-uid>", "<kube-context>", "<kube-apiserver>", "<kube-as-user>", "<kube-as-group>", "<kube-ca-file>",
 	"<kube-tls-server-name>",
 	"<project>", "<account>", "<impersonate-service-account>", "<configuration>", "<vault>", "<subscription>",
-	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>",
+	"<thing>", "<copy>", "<kind>", "<name>", "<mode>", "<folder>", "<place>", "<site>", "<shelf>",
 }
 
 // checkCommands looks at every command in an output. Apart from the places that a
@@ -73,6 +74,11 @@ func checkCommands(t testing.TB, output string) {
 // input may stand there.
 func problemOfCommand(command string) string {
 	const plain = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:@ "
+	// The undo of git push has this text directly behind its placeholder. Without
+	// the file "old-commit", a shell opens nothing for it.
+	if start, isPush := strings.CutSuffix(command, " <old-commit>:refs/heads/rescue"); isPush {
+		command = start + " <old-commit>"
+	}
 	for _, name := range placeholders {
 		command = strings.ReplaceAll(command, name, "\x00")
 	}
@@ -85,7 +91,7 @@ func problemOfCommand(command string) string {
 		next, _, _ := strings.Cut(strings.TrimSpace(piece), " ")
 		// These come from the rules, after an option that stands before them.
 		isOfRule := strings.HasPrefix(next, "-") || slices.Contains([]string{
-			"", "restore", "describe", "jobs", "reflog", "branch", "status", "show", "fsck", "config",
+			"", "restore", "describe", "jobs", "reflog", "branch", "status", "show", "fsck", "config", "ls-remote", "push",
 		}, next)
 		if !isOfRule {
 			return "a name follows a placeholder"
@@ -110,6 +116,17 @@ func TestCommandsThatMustNotBeShown(t *testing.T) {
 		"demo restore a --as=slow":                  false,
 		"git status --short --untracked-files=all":  true,
 		"git status --short --untracked-files=no":   false,
+		"git -C <folder> ls-remote <remote>":        true,
+
+		"git push origin <old-commit>:refs/heads/rescue":               true,
+		"git push <remote> <old-commit>:refs/heads/rescue":             true,
+		"git -C <folder> push <remote> <old-commit>:refs/heads/rescue": true,
+		"git push <remote> <old-commit>:refs/heads/main":               false,
+		"git push <remote> <old-commit>:refs/heads/rescue-main":        false,
+		"git push <remote> <old-commit>:refs/heads/rescue main":        false,
+		"git push <remote>:refs/heads/rescue":                          false,
+		"git push <remote> main":                                       false,
+		"git push origin +<old-commit>:refs/heads/rescue":              false,
 	} {
 		if got := problemOfCommand(command); (got == "") != isGood {
 			t.Errorf("%s: got %q", command, got)
@@ -165,6 +182,14 @@ var openCommands = []struct {
 	{rules.Shipped, "git -C % reset --hard % %"},
 	{rules.Shipped, "git -C % stash clear %"},
 	{rules.Shipped, "git -C % stash drop % %"},
+	{rules.Shipped, "git push -f % % %"},
+	{rules.Shipped, "git -C % push --force-with-lease % %"},
+	{rules.Shipped, "git push -f https://%@% ma%"},
+	{rules.Shipped, "git push --force % :%"},
+	{rules.Shipped, "git push --force % +%"},
+	{rules.Shipped, "git push --force % %*"},
+	{rules.Shipped, "git push --force % %^"},
+	{rules.Shipped, "git push --force % %~"},
 	{rules.Shipped, "npm unpublish @%/% %"},
 	{rules.Shipped, "rm -rf % %"},
 	{rules.Shipped, "kubectl delete ns % --context % %"},
@@ -196,6 +221,10 @@ var openCommands = []struct {
 	{demo.Second, "demo seal % --mode=%"},
 	{demo.Second, "demo keep % --mode %"},
 	{demo.Second, "demo expire --name % --days % %"},
+	{demo.Second, "demo clear % % %"},
+	{demo.Second, "demo -C % clear % lamp --place %"},
+	{demo.Second, "demo clear https://%@% lamp:%"},
+	{demo.Second, "demo clear https://%@% lamp %"},
 }
 
 // ago are the moments that a random command is asked for, "" for none.

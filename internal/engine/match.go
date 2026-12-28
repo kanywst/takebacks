@@ -15,6 +15,9 @@ type matched struct {
 	things []thing         // each once, in the order of the command
 	values map[string]text // the options that were given, by name
 	places []place         // the options that select the place and their values
+	// firstWord says where, in a rule whose first word is no thing. It is nil when
+	// there is none.
+	firstWord *text
 }
 
 type place struct {
@@ -384,6 +387,10 @@ func accepts(allowed rules.Allowed, value text) bool {
 
 func (m *matcher) thingFromWords(word text) *refusal {
 	source := m.rule.Things
+	if source.FirstWord != "" && m.firstWord == nil {
+		m.firstWord = &word
+		return nil
+	}
 	if source.TakenFrom != rules.Words || source.Max > 0 && m.found >= source.Max {
 		return m.unexpected(word)
 	}
@@ -391,6 +398,9 @@ func (m *matcher) thingFromWords(word text) *refusal {
 }
 
 func (m *matcher) thing(name text) *refusal {
+	if strings.ContainsAny(name.start(), m.rule.Things.SignsNotCovered) {
+		return &refusal{reason: CaseNotCovered, part: name.typed}
+	}
 	named, fits := m.names.read(name)
 	if !fits {
 		return &refusal{reason: ValueNotAccepted, part: name.typed}

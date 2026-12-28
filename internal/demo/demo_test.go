@@ -19,7 +19,7 @@ func TestTheRulesOfEachCatalogue(t *testing.T) {
 	if got, want := names(First()), []string{"demo delete", "demo delete every thing"}; !slices.Equal(got, want) {
 		t.Errorf("First has %q, want %q", got, want)
 	}
-	want := []string{"demo close", "demo delete", "demo drop", "demo expire", "demo keep", "demo seal", "demo wipe"}
+	want := []string{"demo clear", "demo close", "demo delete", "demo drop", "demo expire", "demo keep", "demo seal", "demo wipe"}
 	if got := names(Second()); !slices.Equal(got, want) {
 		t.Errorf("Second has %q, want %q", got, want)
 	}

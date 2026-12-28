@@ -21,6 +21,7 @@ var readers = []struct {
 	{"git reflog", []string{""}},
 	{"git status --short --untracked-files=all --ignore-submodules=none", []string{""}},
 	{"git show --no-patch", []string{""}},
+	{"git ls-remote", []string{""}},
 	{"git fsck --unreachable", []string{""}},
 	{"git config --get", []string{"gc.reflogExpireUnreachable", "gc.reflogExpire", "gc.pruneExpire"}},
 	{"gh repo view", []string{"--json isFork", "--json forkCount"}},
@@ -82,6 +83,7 @@ func TestCommandsOfChecksAndNotesOnlyRead(t *testing.T) {
 	}
 	for command, want := range map[string]bool{
 		"git reflog": true, "git show --no-patch <last-commit>": true, "gh repo view <repository> --json isFork": true,
+		"git ls-remote <remote>": true, "git ls-remote <remote> --upload-pack": false, "git push <remote>": false, "git push": false,
 		"git reflog expire": false, "git reflog delete": false, "git reflogs": false, "git stash": false,
 		"git fsck --unreachable --lost-found": false, "git show --no-patch --output": false,
 		"git config --get": false, "git config --get core.editor": false, "git config gc.pruneExpire": false,
@@ -227,7 +229,7 @@ func TestTheCollectionHasEveryQuote(t *testing.T) {
 }
 
 // triedWith has the rules whose undo was run for real, and the program.
-var triedWith = map[string]string{"git reset": "git", "git branch": "git", "terraform state rm": "terraform"}
+var triedWith = map[string]string{"git reset": "git", "git branch": "git", "git push": "git", "terraform state rm": "terraform"}
 
 func (c Catalogue) triedWithoutTrace() []string {
 	var wrong []string

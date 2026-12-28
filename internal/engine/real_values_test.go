@@ -209,6 +209,13 @@ func openCalls() []openCall {
 		{"shipped", "git reset", `git reset --hard "origin/VALUE"`, []string{"$X", "${X:-main}"}, []realValue{{"a commit", "main", ""}, {"a commit", "a/b", ""}}},
 		{"shipped", "git branch", `git branch -D "fix/VALUE"`, []string{"$X", "${X:-a}"}, []realValue{{"a branch", "a", ""}, {"a branch", "a/b", ""}}},
 		{"shipped", "git branch", "git branch -D -- VALUE", single, []realValue{{"a branch", "a", ""}, {"a branch", "a b", ""}, {"a branch", "", Incomplete}}},
+		{"shipped", "git push", `git push --force origin "fix/VALUE"`, []string{"$X", "${X:-a}"}, []realValue{{"a branch", "a", ""}, {"a branch", "a/b", ""}}},
+		{"shipped", "git push", "git push -f origin VALUE", single, []realValue{
+			{"a branch", "main", ""}, {"no branch", "", ""}, {"a branch", "-u main", ""}, {"a branch", "a b", UnexpectedWord}, {"a branch", "-f", RepeatedOption},
+			{"a branch", "--force-with-lease main", ""}, {"a branch", "--set-upstream --atomic --no-verify main", ""},
+			{"a branch", "--verbose --quiet --progress --porcelain --thin --no-thin main", ""}, {"a branch", "--ipv4 --ipv6 --force-if-includes main", ""},
+		}},
+		{"shipped", "git push", `git push --force-with-lease "https://host/VALUE"`, []string{"$X", "${X:-a}"}, []realValue{{"a remote", "a.git", ""}}},
 		{"shipped", "git stash drop", "git stash drop VALUE", single, []realValue{
 			{"an entry", "1", ""}, {"an entry", "", ""}, {"an entry", "--quiet", ""}, {"an entry", "1 2", UnexpectedWord},
 		}},
@@ -245,6 +252,13 @@ func openCalls() []openCall {
 		}},
 		{"demo.Second", "demo wipe", "demo wipe -- VALUE", quoted, []realValue{{"named", "a", ""}, {"named", "-a", ""}, {"named", "''", ValueNotAccepted}}},
 		{"demo.Second", "demo wipe", "demo wipe -- VALUE", []string{"$X", "*"}, []realValue{{"named", "a", ""}, {"not named", "", ""}}},
+		// A sign that is not covered may be in a variable too. The test of the signs has it.
+		{"demo.Second", "demo clear", `demo clear north "la-VALUE" --place west`, []string{"$X", "${X:-a}"}, []realValue{
+			{"named", "mp", ""}, {"named", "a.b", ""}, {"named", "a/b", ValueNotAccepted},
+		}},
+		{"demo.Second", "demo clear", `demo clear "no-VALUE"`, []string{"$X", "${X:-a}"}, []realValue{
+			{"a shelf", "rth", ""}, {"a shelf", "a/b:c", ""}, {"a shelf", "x;y", ""},
+		}},
 		{"demo.Second", "demo drop", "demo drop -- VALUE", quoted, []realValue{{"a name", "a", ""}, {"a name", "--purge", ""}}},
 		{"demo.Second", "demo close", "demo close a --mode VALUE", quoted, modes("soft", "slow", "hard")},
 		{"demo.Second", "demo close", "demo close a --mode VALUE", []string{"$X"}, append(modes("soft", "slow", "hard"), realValue{"soft", "", Incomplete})},

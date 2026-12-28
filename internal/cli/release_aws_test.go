@@ -132,6 +132,7 @@ const (
 	withDefaults = "note: the undo makes a new instance with the default network, security group and parameter group, unless you name others"
 	needsTheKey  = "note: if the instance was encrypted with a KMS key of your own, the undo needs that key"
 	password     = "lost: its master password, if RDS kept it in Secrets Manager"
+	replicas     = "lost: the link to its read replicas in the same Region, which become instances of their own"
 	forSnapshot  = "note: some instances need more options in the undo, for example with magnetic storage or Oracle TDE"
 	forTime      = "note: some instances need more options in the undo, for example Db2 with your own licence"
 	inTheRegion  = "note: automated backups that were replicated to another Region are still there"
@@ -152,6 +153,7 @@ func keptRows(ranGiven bool) []string {
 	rows := []string{
 		"lost: some of its settings",
 		password,
+		replicas,
 		"lost: the changes of its last minutes, if no backup has them yet",
 		"lost: all data of the instance, if automated backups were off",
 	}
@@ -180,6 +182,7 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 	)
 	nothing := []string{
 		"lost: all data of the instance and its automated backups, unless a recovery happens to work",
+		replicas,
 		"note: contact AWS Support at once, because a recovery is possible only for a limited time, if at all",
 		"note: a manual snapshot that was taken earlier is still there. Is there one of your instance? | aws rds describe-db-snapshots --snapshot-type manual",
 		"note: a snapshot of AWS Backup is not in that list. Is there one of your instance in this one? | aws rds describe-db-snapshots --snapshot-type awsbackup",
@@ -187,7 +190,7 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 		"note: an Aurora instance keeps its data in the cluster",
 	}
 	final := func(place string) []string {
-		return snapshotRows(place, []string{lostBackups, lostSetting, password}, []string{inTheRegion})
+		return snapshotRows(place, []string{lostBackups, lostSetting, password, replicas}, []string{inTheRegion})
 	}
 	for _, test := range []expected{
 		{withSkip, "", 4, onlyChance, nothing},
@@ -199,7 +202,7 @@ func TestExpectedAnswersForRDS(t *testing.T) {
 		{withFinal, "", 3, backups, final("")},
 		{withFinal + placed, "400d", 3, backups, final(placed)},
 		{withFinal + " --no-skip-final-snapshot" + doNotKeep, "", 3, backups, final("")},
-		{withFinal + keep, "", 3, settings, snapshotRows("", []string{lostSetting, password}, nil)},
+		{withFinal + keep, "", 3, settings, snapshotRows("", []string{lostSetting, password, replicas}, nil)},
 
 		// Two opposite switches, in both orders.
 		{rdsDelete + " --skip-final-snapshot --no-skip-final-snapshot", "", 4, onlyChance, nothing},

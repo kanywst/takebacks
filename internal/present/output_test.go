@@ -159,6 +159,7 @@ YES no fixed end
 
   undo    gh repo unarchive octo/demo
   note    until then, the repository is read-only for everyone
+          archiving also closes the open security alerts of the repository
   tried   no, not on a real account
   source  it can be undone:
           "You can also unarchive repositories that have been archived."
@@ -167,6 +168,12 @@ YES no fixed end
           "To make changes in an archived repository, you must unarchive the
           repository first."
           https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories
+          checked 2026-12-29
+
+          its security alerts:
+          "if you archive a repository today, any open alerts in that
+          repository are automatically closed."
+          https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview
           checked 2026-12-29
 
 Information from vendor documentation, not a guarantee.
@@ -182,6 +189,8 @@ const s3Rest = `  undo    aws s3api delete-object --bucket my-bucket --key repor
   note    a lifecycle rule can delete old versions for good. This shows the
           rules. The error "NoSuchLifecycleConfiguration" means there are none:
           aws s3api get-bucket-lifecycle-configuration --bucket my-bucket
+          if MFA delete is on for the bucket, the undo also needs "--mfa".
+          "MFADelete" in the check before the run shows it
   tried   no, not on a real account
   source  it can be undone if versioning was on:
           "When versioning is enabled, a simple DELETE cannot permanently
@@ -192,6 +201,16 @@ const s3Rest = `  undo    aws s3api delete-object --bucket my-bucket --key repor
           the undo:
           "To undelete the object, you must delete this delete marker."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html
+          checked 2026-12-29
+
+          a bucket with MFA delete:
+          "Required to permanently delete a versioned object if versioning is
+          configured with MFA delete enabled."
+          https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-object.html
+          checked 2026-12-29
+          "Specifies whether MFA delete is enabled in the bucket versioning
+          configuration."
+          https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-versioning.html
           checked 2026-12-29
 
           lost if versioning was off:

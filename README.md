@@ -100,6 +100,7 @@ YES no fixed end
 
   undo    gh repo unarchive octo/demo
   note    until then, the repository is read-only for everyone
+          archiving also closes the open security alerts of the repository
   tried   no, not on a real account
   source  it can be undone:
           "You can also unarchive repositories that have been archived."

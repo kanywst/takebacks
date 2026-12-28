@@ -105,6 +105,8 @@ var localQuotes = map[string][][3]string{
 		{"the undo", "Next to the repository you want to restore, click Restore.", restoring},
 		{"who can restore it, and how soon", "Organization owners can restore deleted repositories that were owned by the organization.", restoring},
 		{"who can restore it, and how soon", "It can take up to an hour after a repository is deleted before that repository is available for restoration.", restoring},
+		{"in a fork network", "If you want to restore a repository that was part of a fork network that is not currently empty, you can contact us through the GitHub Support portal.", restoring},
+		{"in a fork network", "You can only contact GitHub Support to restore a repository if you are on a paid GitHub plan.", restoring},
 		{"what is always lost", "Restoring a repository will not restore team permissions.", restoring},
 		{"the forks of a private repository", "Deleting a private repository that is not itself a fork also deletes its forks, including forks you may not be able to see.", ghManual + "gh_repo_delete"},
 		{"the repository without a name", "With no argument, deletes the current repository.", ghManual + "gh_repo_delete"},

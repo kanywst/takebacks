@@ -261,6 +261,7 @@ func storedObject() cloudCase {
 			"note: the undo brings back the version that was deleted last, and overwrites an object that has the name by then",
 			"note: if the undo finds nothing but the check after the run lists the object, add a # sign and the generation number from the list to the object in the undo, all in single quotes",
 			"note: the object comes back with a new generation number, in the Standard storage class and with the default access list of the bucket instead of its own",
+			`note: to keep its own access list, add "--preserve-acl" to the undo. You need OWNER access to the object for that`,
 			"note: pausing hard deletions for the bucket gives more time. Bring the object back before they are resumed",
 			"note: a lifecycle rule of the bucket can delete the object again after the undo",
 			"note: if the bucket was deleted too, it has to be restored before the object",

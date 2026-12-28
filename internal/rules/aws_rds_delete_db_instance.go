@@ -76,6 +76,7 @@ func rdsSnapshotAndBackups(final string) Outcome {
 				},
 			},
 			rdsMasterPassword(),
+			rdsReadReplicas(),
 			{
 				Kind: WayBackClaim, SourceHeading: "what the undo needs more", AppliesWhen: Always,
 				Evidence: []Evidence{
@@ -175,6 +176,7 @@ func rdsKeptBackups() Outcome {
 				},
 			},
 			rdsMasterPassword(),
+			rdsReadReplicas(),
 			{
 				Kind: Loss, Wording: "the changes of its last minutes, if no backup has them yet",
 				SourceHeading: "its last minutes", AppliesWhen: Always,
@@ -271,6 +273,7 @@ func rdsNothingKept() Outcome {
 					rdsRemovesBackups(),
 				},
 			},
+			rdsReadReplicas(),
 			{
 				Kind: WayBackClaim, SourceHeading: "earlier manual snapshots stay", AppliesWhen: Always,
 				Evidence: []Evidence{onDecember29(rdsDeleting, "When you delete your DB instance, RDS doesn't delete manual DB snapshots.")},
@@ -309,6 +312,18 @@ func rdsMasterPassword() Claim {
 		SourceHeading: "its master password", AppliesWhen: Always,
 		Evidence: []Evidence{
 			onDecember29(rdsGuide+"rds-secrets-manager.html", "If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted."),
+		},
+	}
+}
+
+// rdsReadReplicas are cut off at once, and no undo links them again.
+func rdsReadReplicas() Claim {
+	return Claim{
+		Kind: Loss, Wording: "the link to its read replicas in the same Region, which become instances of their own",
+		SourceHeading: "its read replicas", AppliesWhen: Always,
+		Evidence: []Evidence{
+			onDecember29(rdsDeleting, "If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance."),
+			onDecember29(rdsGuide+"USER_ReadRepl.Promote.html", "You can't use the DB instance as a replication target because it is no longer a read replica."),
 		},
 	}
 }

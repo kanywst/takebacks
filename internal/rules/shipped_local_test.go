@@ -163,8 +163,8 @@ const (
 	pushMirror     = "deleted refs will be removed from the remote end. This is the default if the configuration option remote.<remote>.mirror is set."
 	pushAddresses  = "Pushing to a remote affects all defined pushurls or all defined urls if no pushurls are defined. Fetch, however, will only fetch from the first defined url if multiple urls are defined."
 	pushShallow    = "If set to true, .git/shallow can be updated when new refs require new shallow roots. Otherwise those refs are rejected."
-	pushToABranch  = "only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit."
-	pushToATag     = "all updates will be rejected. The source can be any object."
+	pushToABranch  = "no amount of forcing will make a branch accept a non-commit object"
+	pushToATag     = "Deletions and creations are always allowed, except when forbidden by configuration or hooks."
 	pushOnGitHub   = "If a force push overwrote branch history, you may be able to recover it on GitHub, including in a private repository."
 
 	submoduleSetting = "A boolean indicating if commands should enable the --recurse-submodules option by default."

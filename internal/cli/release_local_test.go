@@ -132,7 +132,7 @@ func pushRows(ranGiven bool, remote, reflog, aboutFetch string) []string {
 		`note: an annotated tag is no commit, so the remote refuses it as a branch. If you overwrote one, end the undo with "refs/tags/rescue" instead`,
 		"note: when this folder does not have them, somebody else who fetched them can do the same",
 		"note: on GitHub, the activity of the repository may still show the old commit, also when no clone has it",
-		"note: the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack the content of files. Use a full clone then",
+		"note: the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack files and folders. Use a full clone that already had the old commits then",
 		"note: settings can decide which branches it overwrites, also when you name one, so read what it printed for each",
 		"note: without a branch in the command, a remote that is set up as a mirror also loses every branch and tag that this folder does not have. The push prints no commit for them, and the undo then needs the address of the remote instead of its name",
 	)

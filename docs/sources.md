@@ -1845,9 +1845,9 @@ The last two were read on 2026-12-27.
 
 The last one is about `--force-with-lease` without a value.
 
-> If the push destination is a branch (refs/heads/\*): only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit.
+> The only exceptions are that no amount of forcing will make a branch accept a non-commit object
 >
-> If the push destination is a tag (refs/tags/\*): all updates will be rejected. The source can be any object.
+> Deletions and creations are always allowed, except when forbidden by configuration or hooks.
 
 Read on 2026-12-29.
 

@@ -130,8 +130,8 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 			{
 				Kind: WayBackClaim, SourceHeading: "an annotated tag", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(page, "only fast-forward updates are allowed, which means the destination must be an ancestor of the source commit. The source must be a commit."),
-					onDecember29(page, "all updates will be rejected. The source can be any object."),
+					onDecember29(page, "no amount of forcing will make a branch accept a non-commit object"),
+					onDecember29(page, "Deletions and creations are always allowed, except when forbidden by configuration or hooks."),
 				},
 			},
 			{
@@ -182,7 +182,7 @@ func forcedPush(option string, itsClaim Claim, reflog string, aboutFetch Note, a
 			{Text: `an annotated tag is no commit, so the remote refuses it as a branch. If you overwrote one, end the undo with "refs/tags/rescue" instead`, ShownWhen: NoteAlways},
 			{Text: "when this folder does not have them, somebody else who fetched them can do the same", ShownWhen: NoteAlways},
 			{Text: "on GitHub, the activity of the repository may still show the old commit, also when no clone has it", ShownWhen: NoteAlways},
-			{Text: "the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack the content of files. Use a full clone then", ShownWhen: NoteAlways},
+			{Text: "the remote can refuse the undo when this folder is a shallow clone, which has only the newest commits, or a partial one, which can lack files and folders. Use a full clone that already had the old commits then", ShownWhen: NoteAlways},
 			{Text: "settings can decide which branches it overwrites, also when you name one, so read what it printed for each", ShownWhen: NoteAlways},
 			{
 				Text:      "without a branch in the command, a remote that is set up as a mirror also loses every branch and tag that this folder does not have. The push prints no commit for them, and the undo then needs the address of the remote instead of its name",

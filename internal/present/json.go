@@ -88,6 +88,7 @@ type proofJSON struct {
 
 // JSON gives the whole output for an answer as one object.
 func JSON(answer engine.Answer) string {
+	answer = withoutPasswords(answer)
 	d := document{Format: 1, FirstLine: safe.Make(opening(answer)).String()}
 	for _, r := range answer.Results {
 		d.Results = append(d.Results, resultJSON(r))

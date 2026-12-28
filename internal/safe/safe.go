@@ -85,3 +85,28 @@ func asciiCount(text string) int {
 	}
 	return count
 }
+
+// WithoutPassword puts *** in the place of everything before the @ of an address
+// such as https://me:password@host. A token can stand there without a password.
+func WithoutPassword(text string) string {
+	var b strings.Builder
+	for {
+		before, rest, found := strings.Cut(text, "://")
+		b.WriteString(before)
+		if !found {
+			return b.String()
+		}
+		b.WriteString("://")
+		host := rest
+		if end := strings.IndexFunc(rest, endsHost); end >= 0 {
+			host = rest[:end]
+		}
+		if at := strings.LastIndexByte(host, '@'); at >= 0 {
+			b.WriteString("***")
+			rest = rest[at:]
+		}
+		text = rest
+	}
+}
+
+func endsHost(r rune) bool { return strings.ContainsRune("/?#", r) || unicode.IsSpace(r) }

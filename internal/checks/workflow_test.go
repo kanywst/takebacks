@@ -34,7 +34,7 @@ const triggers = `  pull_request:
 
 // The number of a run is not enough here: a workflow that calls this one gives it
 // its own number, and that could be the number of another run.
-const parallelRuns = `  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || format('run-{0}', github.run_id) }}
+const parallelRuns = `  group: checks-${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.event.number) || github.event_name == 'push' && 'main' || format('run-{0}', github.run_id) }}
   cancel-in-progress: true`
 
 // releaseTrial stands in the job build. So a broken script shows in a pull request

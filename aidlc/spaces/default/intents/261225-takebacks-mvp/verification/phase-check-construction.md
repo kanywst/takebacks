@@ -23,4 +23,4 @@ The sources are `cross-unit-traceability.md`, `build-and-test-summary.md` and `c
 
 ## Still Open
 
-Nothing. `v0.1.0` was published on 2026-12-29 from commit 30b9c65, with the maintainer's go.
+Nothing. `v0.1.0` was published on 2026-12-29 from commit 30b9c65, with the maintainer's go. `v0.1.1` replaced it on 2026-12-30.

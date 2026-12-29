@@ -113,6 +113,19 @@ From this computer, exit code 0 after 44 seconds: `quotes: 589 found, 0 missing,
 | `publish.yml` | The quotes were found again, the rebuilt files were the same, and the release is locked. The install test on Linux passed |
 | Install on macOS | By hand, with `curl` and with `go install`: the same version and the same JSON for the five commands. The job on GitHub was cancelled three times before it began, because no Mac was free. The fourth time it ran and passed |
 
+## After the Release
+
+A review of `v0.1.0` by fresh reviewers, in two rounds, found answers that promised too much. `v0.1.1` corrects them, from commit 3e078ae.
+
+| Check | Result |
+| --- | --- |
+| Random words given to zsh, compared with the answer | Of 6,000 words, `v0.1.0` gave exit code 0 for 73 that zsh splits. `v0.1.1` gave it for none |
+| Old and new reader on random texts | 73 million texts, no difference in what is refused as unreadable |
+| Old and new program on 3,546 calls | No call has exit code 0 only in the new one |
+| Quote check on 2026-12-30 | 606 quotes found, none missing |
+| Release workflows | All jobs passed. Jobs for macOS had to be started again, because no Mac was free |
+| Install on macOS by hand | `curl` and `go install` both gave 0.1.1 |
+
 ## Based On
 
 The `code-generation-plan.md`, `unit-test-instructions.md` and `code-summary.md` of all six Units, each in `<unit>/code-generation/`.

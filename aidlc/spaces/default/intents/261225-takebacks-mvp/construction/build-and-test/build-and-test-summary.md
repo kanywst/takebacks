@@ -176,7 +176,7 @@ At least 80% of all statements in the module. Reached: 97.3%. No Unit has a floo
 | Ready to build | Yes |
 | Ready to test | Yes |
 | Merged | Yes, all six changes |
-| Ready to release | Yes. `v0.1.0-rc.1` and, with the maintainer's go, `v0.1.0` are published |
+| Ready to release | Yes. `v0.1.0-rc.1` and, with the maintainer's go, `v0.1.0` are published. A review of `v0.1.0` found answers that promised too much, so `v0.1.1` replaced it on 2026-12-30 |
 
 ## Known Limits
 

@@ -366,7 +366,7 @@ func FuzzRan(f *testing.F) {
 
 func FuzzArguments(f *testing.F) {
 	for _, arguments := range []string{
-		"", archive, archive + "\x00--ran\x002h", "--help", "--version", "--help\x00--help", "--list", "--list\x00--json", "--ran", "--rna", "--ran=\x00a", "aws\x00s3\x00rm\x00--fast", "-", "--",
+		"", archive, archive + "\x00--ran\x002h", "--help", "-h", "--version", "--help\x00--help", "--list", "--list\x00--json", "--ran", "--rna", "--ran=\x00a", "aws\x00s3\x00rm\x00--fast", "-", "--",
 	} {
 		f.Add(arguments)
 	}
@@ -381,7 +381,7 @@ func FuzzArguments(f *testing.F) {
 		if r.code == 1 {
 			t.Errorf("%q: got exit code 1", arguments)
 		}
-		onlyText := len(arguments) == 1 && slices.Contains([]string{"--help", "--version", "--list"}, arguments[0])
+		onlyText := len(arguments) == 1 && slices.Contains([]string{"--help", "-h", "--version", "--list"}, arguments[0])
 		if r.code == 0 && !onlyText && !strings.HasPrefix(r.stdout, "YES ") && !strings.HasPrefix(r.stdout, "UNTIL ") {
 			t.Errorf("%q: exit code 0 for %q", arguments, firstLine(r.stdout))
 		}

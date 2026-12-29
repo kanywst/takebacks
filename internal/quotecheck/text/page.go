@@ -7,7 +7,7 @@ import (
 )
 
 // These leave nothing behind, not even a space.
-var insideALine = setOf("a abbr b bdi bdo cite code data dfn em font i kbd mark q s samp small span strong sub sup time tt u var wbr")
+var insideALine = setOf("a abbr b bdi bdo cite code data dfn em font i kbd mark q samp small span strong sub sup time tt u var wbr")
 
 // Nobody sees what these contain, and nothing in them is a tag. The first closing
 // tag ends them.
@@ -17,6 +17,10 @@ var insideALine = setOf("a abbr b bdi bdo cite code data dfn em font i kbd mark 
 // script can be seen. In an svg inside a template, <title/> hides what follows,
 // which can only turn the check red.
 var withoutTags = setOf("script style title noscript iframe noembed noframes")
+
+// With these, everything up to their own closing tag does not count. What is
+// struck out is no longer what the vendor says.
+var hides = setOf("template svg s strike del")
 
 func setOf(names string) map[string]bool {
 	set := map[string]bool{}
@@ -42,7 +46,7 @@ type reader struct {
 	at   int
 	text strings.Builder
 
-	// The outermost template or svg that is open, and how many of this name are.
+	// The outermost of hides that is open, and how many of this name are.
 	hidden string
 	open   int
 }
@@ -118,7 +122,7 @@ func (r *reader) readOpening() bool {
 	switch {
 	case withoutTags[name]:
 		return r.jumpBehindClosing(name)
-	case r.hidden == "" && (name == "template" || name == "svg"):
+	case r.hidden == "" && hides[name]:
 		r.hidden, r.open = name, 1
 	case r.hidden == name:
 		r.open++

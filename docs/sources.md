@@ -24,6 +24,20 @@ Quotes read on 2026-12-26, one block per command. They are raw material for the 
 
 The last five were read on 2026-12-27.
 
+<https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html>
+
+> However, the actual waiting period might be up to 24 hours longer than the one you scheduled.
+
+<https://docs.aws.amazon.com/cli/latest/reference/kms/describe-key.html>
+
+> `describe-key --key-id <value>`
+>
+> The date and time after which KMS deletes this KMS key.
+>
+> When the primary key in a multi-Region key is scheduled for deletion but still has replica keys, its key state is PendingReplicaDeletion and the length of its waiting period is displayed in the PendingDeletionWindowInDays field.
+
+Read on 2026-12-29.
+
 ### aws kms cancel-key-deletion (the undo)
 
 <https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html>

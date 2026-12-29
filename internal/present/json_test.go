@@ -227,7 +227,7 @@ func TestLimitsInTheJSON(t *testing.T) {
 		{"demo delete some/a", 8 * day, int64(604800), true, "2026-12-25T05:10:00+09:00", "null", "null", []string{"until_latest", "seconds_left"}},
 		{"demo delete later/a", 8 * day, int64(604800), true, "2026-12-25T05:10:00+09:00", "null", "null", []string{"until_latest", "seconds_left"}},
 		// When even the longest one is over, the limit is that one.
-		{kms + "1 --pending-window-in-days $DAYS", 31 * day, int64(2592000), false, "2026-12-25T05:10:00+09:00", "null", int64(0), always},
+		{kms + "1 --pending-window-in-days $DAYS", 32 * day, int64(2678400), false, "2026-12-25T05:10:00+09:00", "null", int64(0), always},
 		{"demo delete fine/a", 2 * time.Hour, "null", "null", "null", "null", "null", always},
 		{"demo delete never/a", 2 * time.Hour, "null", "null", "null", "null", "null", always},
 		{"demo delete blind/a", 2 * time.Hour, "null", "null", "null", "null", "null", always},

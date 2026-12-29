@@ -37,6 +37,8 @@ func withFullWayBack() []rules.Outcome {
 			&rules.Period{Shortest: 7 * day, Longest: 30 * day}),
 		restorable("later", startsWith("later"), "Things of the kind later can be restored for 7 days after their last copy is deleted.",
 			&rules.Period{Fixed: 7 * day, MayStartLater: true}),
+		restorable("slow", startsWith("slow"), "Things of the kind slow can be restored for 7 days, and sometimes for a day more.",
+			&rules.Period{Fixed: 7 * day, MayEndLater: day}),
 	}
 }
 

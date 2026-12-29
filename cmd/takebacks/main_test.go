@@ -115,7 +115,7 @@ func TestLocalTime(t *testing.T) {
 		t.Errorf("got %d %q %q", r.code, firstLine(r.stdout), r.stderr)
 	}
 	r = run(t, command(demo[1].command, "--ran", "2026-01-02T03:04"))
-	if r.code != 4 || !strings.HasPrefix(r.stdout, "NO the time to undo it ended 2026-01-09 03:04 +09:00 (") {
+	if r.code != 4 || !strings.HasPrefix(r.stdout, "NO the time to undo it ended 2026-01-10 03:04 +09:00 (") {
 		t.Errorf("got %d %q %q", r.code, firstLine(r.stdout), r.stderr)
 	}
 }

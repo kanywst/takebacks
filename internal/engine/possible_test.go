@@ -195,14 +195,26 @@ func TestLimitsThatAreOnlyTheShortest(t *testing.T) {
 		mayStartLater bool
 		at            []limitAt
 	}{
+		// The longest end is a day after the longest period, because the deletion can come late.
 		{askShipped, window, "$DAYS", false, []limitAt{
 			{0, Until, TimeLimit, week, true, 0, nil},
 			{week - second, Until, TimeLimit, week, true, 0, nil},
-			{week, DontKnow, MayBeOver, week, true, month, withLatest},
-			{week + second, DontKnow, MayBeOver, week, true, month, withLatest},
-			{month - second, DontKnow, MayBeOver, week, true, month, withLatest},
-			{month, No, TimeOver, month, false, 0, nil},
-			{month + second, No, TimeOver, month, false, 0, nil},
+			{week, DontKnow, MayBeOver, week, true, month + day, withLatest},
+			{week + second, DontKnow, MayBeOver, week, true, month + day, withLatest},
+			{month + day - second, DontKnow, MayBeOver, week, true, month + day, withLatest},
+			{month + day, No, TimeOver, month + day, false, 0, nil},
+			{month + day + second, No, TimeOver, month + day, false, 0, nil},
+		}},
+		{askShipped, kmsWeek, "", false, []limitAt{
+			{week - second, Until, TimeLimit, week, false, 0, nil},
+			{week, DontKnow, MayBeOver, week, true, week + day, withLatest},
+			{week + day - second, DontKnow, MayBeOver, week, true, week + day, withLatest},
+			{week + day, No, TimeOver, week + day, false, 0, nil},
+		}},
+		{askSecond, "demo delete slow/a", "", false, []limitAt{
+			{week - second, Until, TimeLimit, week, false, 0, nil},
+			{week, DontKnow, MayBeOver, week, true, week + day, withLatest},
+			{week + day, No, TimeOver, week + day, false, 0, nil},
 		}},
 		{askShipped, kms + `--key-id "$KEY" --pending-window-in-days 30`, `"$KEY"`, true, []limitAt{
 			{month - second, Until, TimeLimit, month, false, 0, nil},

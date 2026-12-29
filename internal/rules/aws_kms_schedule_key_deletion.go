@@ -1,11 +1,15 @@
 package rules
 
-import "slices"
+import (
+	"slices"
+	"time"
+)
 
 func awsKMSScheduleKeyDeletion() Rule {
 	const (
 		schedule = "https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html"
 		cancel   = "https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html"
+		deleting = "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
 		window   = "--pending-window-in-days"
 	)
 	key := wholeName("<key>")
@@ -27,6 +31,12 @@ func awsKMSScheduleKeyDeletion() Rule {
 				},
 			},
 			{
+				Kind: PeriodClaim, SourceHeading: "the deletion can come later", AppliesWhen: Always,
+				Evidence: []Evidence{
+					onDecember29(deleting, "the actual waiting period might be up to 24 hours longer than the one you scheduled."),
+				},
+			},
+			{
 				Kind: WayBackClaim, SourceHeading: "the key has to be enabled again", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
 					onDecember29(cancel, "When this operation succeeds, the key state of the KMS key is Disabled."),
@@ -43,13 +53,20 @@ func awsKMSScheduleKeyDeletion() Rule {
 				},
 			},
 		},
-		Period: &Period{OptionName: window},
+		Period: &Period{OptionName: window, MayEndLater: 24 * time.Hour},
 		UndoSteps: []UndoStep{
 			changingAWS("aws kms cancel-key-deletion --key-id <key>", "cancel-key-deletion --key-id <value>", key),
 			changingAWS("aws kms enable-key --key-id <key>", "enable-key --key-id <value>", key),
 		},
 		Notes: []Note{
 			{Text: "until both steps are done, anything that uses the key fails", ShownWhen: NoteUntilOver},
+			{
+				Text: `AWS can take up to 24 hours longer to delete the key. "DeletionDate" in this is the real time:`, ShownWhen: NoteUntilOver,
+				Command: readingAWS(
+					"aws kms describe-key --key-id <key>", "describe-key --key-id <value>",
+					"The date and time after which KMS deletes this KMS key.", key,
+				),
+			},
 			{
 				Text:      "an asymmetric or HMAC key is an exception if you imported its key material and still have it: its data may still be usable",
 				ShownWhen: NoteWhenOver,
@@ -63,15 +80,16 @@ func awsKMSScheduleKeyDeletion() Rule {
 	multiRegion := anyOther
 	multiRegion.CaseName = "a multi-Region key"
 	multiRegion.AppliesWhen = []Test{{Kind: ThingStartsWith, Value: "mrk-"}}
-	multiRegion.Period = &Period{OptionName: window, MayStartLater: true}
+	multiRegion.Period = &Period{OptionName: window, MayStartLater: true, MayEndLater: 24 * time.Hour}
 	multiRegion.Claims = slices.Insert(slices.Clone(anyOther.Claims), 2, Claim{
 		Kind: PeriodClaim, SourceHeading: "the period may start later", AppliesWhen: Always,
 		Evidence: []Evidence{
 			onDecember29(schedule, "If the KMS key is a multi-Region primary key with replica keys, the waiting period begins when the last of its replica keys is deleted."),
+			onDecember29(awsCommandReference+"kms/describe-key.html", "its key state is PendingReplicaDeletion and the length of its waiting period is displayed in the PendingDeletionWindowInDays field."),
 		},
 	})
 	multiRegion.Notes = append(slices.Clone(anyOther.Notes), Note{
-		Text:      "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted",
+		Text:      `a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted. "DeletionDate" is missing until then`,
 		ShownWhen: NoteAlways,
 	})
 

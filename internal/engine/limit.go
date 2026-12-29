@@ -35,6 +35,9 @@ func (m matched) span(p rules.Period) span {
 	case p.Shortest != 0:
 		s = span{shortest: p.Shortest, longest: p.Longest, atLeast: true}
 	}
+	if s.longest != 0 {
+		s.longest += p.MayEndLater
+	}
 	if p.MayStartLater {
 		s.startsLater, s.atLeast, s.longest = true, true, 0
 	}

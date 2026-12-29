@@ -133,7 +133,7 @@ func TestTheEndOfTheTime(t *testing.T) {
 		period  time.Duration
 		before  Verdict
 	}{
-		{kmsWeek, 7 * day, Until},
+		{"aws secretsmanager delete-secret --secret-id db --recovery-window-in-days 7", 7 * day, Until},
 		{"demo delete setup/b", 35 * day, If},
 		{"demo delete support/b", 14 * day, If},
 	} {
@@ -204,17 +204,18 @@ func noteTexts(result ThingResult) []string {
 func TestWhatIsShownFitsTheMoment(t *testing.T) {
 	const (
 		unfinished = "until both steps are done, anything that uses the key fails"
+		late       = `AWS can take up to 24 hours longer to delete the key. "DeletionDate" in this is the real time:`
 		imported   = "an asymmetric or HMAC key is an exception if you imported its key material and still have it: its data may still be usable"
 	)
 	before := onlyResult(t, askShipped(kmsWeek, ago(2*time.Hour)))
-	if got := headings(before); !slices.Equal(got, []string{"it can be undone", "the period", "the key has to be enabled again"}) {
+	if got := headings(before); !slices.Equal(got, []string{"it can be undone", "the period", "the deletion can come later", "the key has to be enabled again"}) {
 		t.Errorf("sources before the end: %q", got)
 	}
-	if got := noteTexts(before); !slices.Equal(got, []string{unfinished}) || before.Losses != nil {
+	if got := noteTexts(before); !slices.Equal(got, []string{unfinished, late}) || before.Losses != nil {
 		t.Errorf("before the end: notes %q, losses %q", got, before.Losses)
 	}
 	after := onlyResult(t, askShipped(kmsWeek, ago(8*day)))
-	if got := headings(after); !slices.Equal(got, []string{"it can be undone", "the period", "what is lost when the time is over"}) {
+	if got := headings(after); !slices.Equal(got, []string{"it can be undone", "the period", "the deletion can come later", "what is lost when the time is over"}) {
 		t.Errorf("sources after the end: %q", got)
 	}
 	if got := noteTexts(after); !slices.Equal(got, []string{imported}) || !slices.Equal(after.Losses, []string{"the key, and any data that only this key can decrypt"}) {

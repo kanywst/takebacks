@@ -147,7 +147,7 @@ func everyCatalogue() []called {
 		{"demo.Second", demo.Second(), map[string][]string{
 			"demo delete": {
 				"demo delete never/a", "demo delete gone/a", "demo delete chance/a", "demo delete fine/a", "demo delete week/a",
-				"demo delete month/a", "demo delete some/a", "demo delete range/a", "demo delete later/a", "demo delete setup/a",
+				"demo delete month/a", "demo delete some/a", "demo delete range/a", "demo delete later/a", "demo delete slow/a", "demo delete setup/a",
 				"demo delete blind/a", "demo delete today/a", "demo delete support/a", "demo delete cleanup/a", "demo delete part/a",
 				"demo delete usual/a", "demo delete unknown/a", "demo -C ../site delete --force month/a --place north",
 			},

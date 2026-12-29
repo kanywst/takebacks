@@ -110,6 +110,9 @@ const kmsUndo = `
   undo    aws kms cancel-key-deletion --key-id 1234
           aws kms enable-key --key-id 1234
   note    until both steps are done, anything that uses the key fails
+          AWS can take up to 24 hours longer to delete the key. "DeletionDate"
+          in this is the real time:
+          aws kms describe-key --key-id 1234
   tried   no, not on a real account
   source  it can be undone:
           "Before the waiting period ends, you can use CancelKeyDeletion to
@@ -123,6 +126,12 @@ const kmsUndo = `
           checked 2026-12-29
           "If you do not include a value, it defaults to 30."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
+          checked 2026-12-29
+
+          the deletion can come later:
+          "the actual waiting period might be up to 24 hours longer than the
+          one you scheduled."
+          https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
           checked 2026-12-29
 
           the key has to be enabled again:
@@ -304,6 +313,12 @@ func TestMockup4d(t *testing.T) {
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
           checked 2026-12-29
 
+          the deletion can come later:
+          "the actual waiting period might be up to 24 hours longer than the
+          one you scheduled."
+          https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
+          checked 2026-12-29
+
           what is lost when the time is over:
           "After the waiting period ends, AWS KMS deletes the KMS key."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
@@ -319,8 +334,8 @@ func TestMockup4d(t *testing.T) {
 
 Information from vendor documentation, not a guarantee.
 `
-	compare(t, ask(t, kmsWeek, 8*24*time.Hour), "NO the time to undo it ended 2026-12-25 05:10 +09:00 (1 day ago)\n"+rest)
-	compare(t, ask(t, kmsWeek, 7*24*time.Hour), "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)\n"+rest)
+	compare(t, ask(t, kmsWeek, 9*24*time.Hour), "NO the time to undo it ended 2026-12-25 05:10 +09:00 (1 day ago)\n"+rest)
+	compare(t, ask(t, kmsWeek, 8*24*time.Hour), "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)\n"+rest)
 }
 
 func TestMockup5(t *testing.T) {

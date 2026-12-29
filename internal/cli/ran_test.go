@@ -30,9 +30,9 @@ func TestTheTimeItRan(t *testing.T) {
 		}
 	}
 	for value, want := range map[string]string{
-		"7d":               "2026-12-26 05:10 +09:00 (just now)",
-		"168h":             "2026-12-26 05:10 +09:00 (just now)",
-		"8d":               "2026-12-25 05:10 +09:00 (1 day ago)",
+		"8d":               "2026-12-26 05:10 +09:00 (just now)",
+		"192h":             "2026-12-26 05:10 +09:00 (just now)",
+		"9d":               "2026-12-25 05:10 +09:00 (1 day ago)",
 		"36500d":           "",
 		"1970-01-01T00:00": "",
 		"2024-02-29T12:00": "",
@@ -40,6 +40,21 @@ func TestTheTimeItRan(t *testing.T) {
 		r := call(kmsWeek, "--ran", value).run(t)
 		if r.code != 4 || !strings.HasPrefix(firstLine(r.stdout), "NO the time to undo it ended "+want) {
 			t.Errorf("%s: got %d %q", value, r.code, firstLine(r.stdout)+firstLine(r.stderr))
+		}
+	}
+}
+
+// AWS can take up to 24 hours longer than the period that was asked for.
+func TestADeletionThatCanComeLate(t *testing.T) {
+	for value, latest := range map[string]string{
+		"7d": "2026-12-27 05:10", "7d12h": "2026-12-26 17:10", "7d23h59m": "2026-12-26 05:11",
+	} {
+		r := call(kmsWeek, "--ran", value).run(t)
+		if want := "DON'T KNOW it may be over, or last until " + latest + " +09:00"; r.code != 5 || firstLine(r.stdout) != want {
+			t.Errorf("%s: got %d %q, want %q", value, r.code, firstLine(r.stdout), want)
+		}
+		if want := "try it now, it may still work:\n          aws kms cancel-key-deletion --key-id 1234\n"; !strings.Contains(r.stdout, want) {
+			t.Errorf("%s: the undo is missing in\n%s", value, r.stdout)
 		}
 	}
 }

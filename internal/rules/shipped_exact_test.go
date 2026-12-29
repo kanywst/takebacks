@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 )
 
 func shippedRule(t *testing.T, command string) Rule {
@@ -101,13 +102,13 @@ func TestTheOptionsOfEachToolThatStandBeforeTheSubcommand(t *testing.T) {
 }
 
 func TestAMultiRegionKeyHasAPeriodThatMayStartLater(t *testing.T) {
-	const later = "a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted"
+	const later = `a multi-Region primary key may have more time: its waiting period starts when its last replica key is deleted. "DeletionDate" is missing until then`
 	outcomes := shippedRule(t, "aws kms schedule-key-deletion").Outcomes
 	multi, other := outcomes[0], outcomes[1]
 	if !slices.Equal(multi.AppliesWhen, []Test{{Kind: ThingStartsWith, Value: "mrk-"}}) || multi.WayBack != Full {
 		t.Fatalf("got %+v", multi)
 	}
-	if want := (Period{OptionName: "--pending-window-in-days", MayStartLater: true}); multi.Period == nil || *multi.Period != want {
+	if want := (Period{OptionName: "--pending-window-in-days", MayStartLater: true, MayEndLater: 24 * time.Hour}); multi.Period == nil || *multi.Period != want {
 		t.Errorf("the period: got %+v, want %+v", multi.Period, want)
 	}
 	if other.Period.MayStartLater {
@@ -128,7 +129,7 @@ func TestAMultiRegionKeyHasAPeriodThatMayStartLater(t *testing.T) {
 		}
 	}
 	wantHeadings := []string{
-		"it can be undone", "the period", "the period may start later",
+		"it can be undone", "the period", "the period may start later", "the deletion can come later",
 		"the key has to be enabled again", "what is lost when the time is over",
 	}
 	if !slices.Equal(headings, wantHeadings) {

@@ -15,6 +15,9 @@ UNTIL 2027-01-02 03:10 +09:00 (6 days 22 hours left)
   undo    aws kms cancel-key-deletion --key-id 1234
           aws kms enable-key --key-id 1234
   note    until both steps are done, anything that uses the key fails
+          AWS can take up to 24 hours longer to delete the key. "DeletionDate"
+          in this is the real time:
+          aws kms describe-key --key-id 1234
   tried   no, not on a real account
   source  it can be undone:
           "Before the waiting period ends, you can use CancelKeyDeletion to

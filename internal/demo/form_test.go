@@ -131,12 +131,12 @@ func TestPartsThatNoRuleUsesAreNamed(t *testing.T) {
 			}
 			if outcome.Period != nil {
 				period := *outcome.Period
-				period.Longest = 0
+				period.Longest, period.MayEndLater = 0, 0
 				all[i].Outcomes[j].Period = &period
 			}
 		}
 	}
-	if got := partsOf(t, all...).unused(); !slices.Equal(got, []string{"Period.Longest", "WayBack: OnlyAChance"}) {
+	if got := partsOf(t, all...).unused(); !slices.Equal(got, []string{"Period.Longest", "Period.MayEndLater", "WayBack: OnlyAChance"}) {
 		t.Errorf("got %q", got)
 	}
 	// Without any rule, all of it is missing. So the test sees the whole form.

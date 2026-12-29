@@ -84,6 +84,17 @@ func TestAWordThatCanAddWords(t *testing.T) {
 	checkRefusals(t, askShipped, []badCall{
 		{"aws s3 rm $URL", "unquoted-variable", "$URL", ""},
 		{`aws s3 rm "$@"`, "list-variable", `"$@"`, ""},
+		// bash or zsh makes several words of these, even in double quotes.
+		{`aws s3 rm $=URL`, "list-variable", `$=URL`, ""},
+		{`aws s3 rm "$=URL"`, "list-variable", `"$=URL"`, ""},
+		{`aws s3 rm "$URLS[@]"`, "list-variable", `"$URLS[@]"`, ""},
+		{`aws s3 rm "${=URL}"`, "list-variable", `"${=URL}"`, ""},
+		{`aws s3 rm "${(@)URLS}"`, "list-variable", `"${(@)URLS}"`, ""},
+		{`aws s3 rm "${!URL}"`, "list-variable", `"${!URL}"`, ""},
+		{`aws s3 rm "${URL:-$@}"`, "list-variable", `"${URL:-$@}"`, ""},
+		{`aws s3 rm !$`, "list-variable", `!$`, ""},
+		{`aws s3 rm "${X:-!!}"`, "list-variable", `"${X:-!!}"`, ""},
+		{`aws s3 rm s3://b/a "$=MORE"`, "list-variable", `"$=MORE"`, ""},
 		{"aws s3 rm s3://b/*", "wildcard", "s3://b/*", ""},
 		{"aws s3 rm s3://b/{a,b}", "braces", "s3://b/{a,b}", ""},
 		{"aws s3 rm s3://b/a --region $R", "unquoted-variable", "$R", ""},
@@ -95,6 +106,8 @@ func TestAWordThatCanAddWords(t *testing.T) {
 
 		{kms + "--key-id $KEY", "unquoted-variable", "$KEY", ""},
 		{kms + "--key-id 1234 $X", "unquoted-variable", "$X", ""},
+		{kms + "--key-id $引数", "unquoted-variable", "$引数", ""},
+		{kms + `--key-id "$引数[@]"`, "list-variable", `"$引数[@]"`, ""},
 		{kms + "--key-id 12*", "wildcard", "12*", ""},
 		// Only a variable may stand for the period without quotes.
 		{window + `"$@"`, "list-variable", `"$@"`, ""},

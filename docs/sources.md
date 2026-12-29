@@ -135,12 +135,20 @@ The last four were read on 2026-12-27.
 <https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-object.html>
 
 > `delete-object --bucket <value> --key <value>`
+>
+> Required to permanently delete a versioned object if versioning is configured with MFA delete enabled.
+
+The last one was read on 2026-12-29.
 
 <https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-versioning.html>
 
 > `get-bucket-versioning --bucket <value>`
 >
 > Returns the versioning state of a bucket.
+>
+> Specifies whether MFA delete is enabled in the bucket versioning configuration.
+
+The last one was read on 2026-12-29.
 
 <https://docs.aws.amazon.com/cli/latest/reference/s3api/list-object-versions.html>
 
@@ -257,6 +265,24 @@ The last two about `list-backups` and those about a restore were read on 2026-12
 > Deleting a database instance removes all its data and can affect related resources.
 >
 > When you delete your DB instance, RDS doesn't delete manual DB snapshots.
+>
+> If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance.
+
+The last one was read on 2026-12-29.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.Promote.html>
+
+> You can't use the DB instance as a replication target because it is no longer a read replica.
+
+Read on 2026-12-29.
+
+<https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.XRgn.html>
+
+> For Db2, MariaDB, Microsoft SQL Server, MySQL, and Oracle DB instances, when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted.
+>
+> For PostgreSQL DB instances, when the source DB instance for a cross-Region read replica is deleted, the replication status of the read replica is set to `terminated`. The read replica isn't promoted. You have to promote the read replica manually or delete it.
+
+Read on 2026-12-29.
 
 <https://docs.aws.amazon.com/cli/latest/reference/rds/delete-db-instance.html>
 
@@ -850,6 +876,10 @@ The undo, and what it does. On the page about soft delete:
 > Restore latest soft-deleted version of object in a bucket.
 >
 > Restore a specific soft-deleted version of object in a bucket by specifying the generation.
+>
+> Preserves ACLs when copying in the cloud. This option is Cloud Storage-only, and you need OWNER access to all copied objects.
+
+The last one was read on 2026-12-29.
 
 <https://docs.cloud.google.com/storage/docs/json_api/v1/objects/restore>
 
@@ -1919,6 +1949,10 @@ Read on 2026-12-28.
 >
 > It can take up to an hour after a repository is deleted before that repository is available for restoration.
 >
+> If you want to restore a repository that was part of a fork network that is not currently empty, you can contact us through the GitHub Support portal.
+>
+> You can only contact GitHub Support to restore a repository if you are on a paid GitHub plan.
+>
 > Restoring a repository will not restore team permissions.
 
 <https://cli.github.com/manual/gh_repo_delete>
@@ -1935,7 +1969,7 @@ Read on 2026-12-28.
 >
 > forkCount, fundingLinks
 
-All after the first were read on 2026-12-27.
+The two about GitHub Support were read on 2026-12-29, and all others after the first on 2026-12-27.
 
 ### gh repo archive
 
@@ -1946,6 +1980,12 @@ All after the first were read on 2026-12-27.
 > To make changes in an archived repository, you must unarchive the repository first.
 
 Read on 2026-12-27.
+
+<https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview>
+
+> if you archive a repository today, any open alerts in that repository are automatically closed.
+
+Read on 2026-12-29.
 
 ### gh repo unarchive (the undo)
 

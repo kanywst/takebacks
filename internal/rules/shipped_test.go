@@ -139,6 +139,7 @@ func TestShippedQuotes(t *testing.T) {
 			{"it can be undone", "You can also unarchive repositories that have been archived.", archiving},
 			{"it can be undone", "To make changes in an archived repository, you must unarchive the repository first.", archiving},
 			{"the repository without a name", "With no argument, unarchives the current repository.", unarchive},
+			{"its security alerts", "if you archive a repository today, any open alerts in that repository are automatically closed.", "https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview"},
 			{"gh repo unarchive", "gh repo unarchive [<repository>] [flags]", unarchive},
 		},
 		"aws kms schedule-key-deletion": {
@@ -161,6 +162,8 @@ func TestShippedQuotes(t *testing.T) {
 		"aws s3 rm": {
 			{"it can be undone if versioning was on", "When versioning is enabled, a simple DELETE cannot permanently delete an object.", awsS3 + "userguide/DeletingObjectVersions.html"},
 			{"the undo", "To undelete the object, you must delete this delete marker.", awsS3 + "userguide/ManagingDelMarkers.html"},
+			{"a bucket with MFA delete", "Required to permanently delete a versioned object if versioning is configured with MFA delete enabled.", awsCLI + "s3api/delete-object.html"},
+			{"a bucket with MFA delete", "Specifies whether MFA delete is enabled in the bucket versioning configuration.", awsCLI + "s3api/get-bucket-versioning.html"},
 			{"lost if versioning was off", "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object.", awsS3 + "userguide/DeletingObjects.html"},
 			{"lost if versioning was suspended", "you'll lose the content for the null version when a delete marker replaces it.", awsS3 + "userguide/DeletingObjectsfromVersioningSuspendedBuckets.html"},
 			{"a lifecycle rule can end it early", "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects.", awsS3 + "userguide/intro-lifecycle-rules.html"},

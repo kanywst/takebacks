@@ -270,6 +270,7 @@ var moreGoogleQuotes = map[string][][3]string{
 		{"with Object Versioning on", "When you delete a noncurrent object, it becomes soft-deleted.", bucketGuide},
 		{"with Object Versioning on", "Cloud Storage retains a noncurrent object version each time you replace or delete a live object version, as long as you don't specify the generation number of the live version.", aboutVersions},
 		{"with Object Versioning on", "gcloud storage cp gs://BUCKET_NAME/OBJECT_NAME#GENERATION_NUMBER gs://BUCKET_NAME", versionGuide},
+		{"its own access list", "Preserves ACLs when copying in the cloud. This option is Cloud Storage-only, and you need OWNER access to all copied objects.", googleCLI + "storage/restore"},
 		{"what the undo does", "Restore latest soft-deleted version of object in a bucket.", googleCLI + "storage/restore"},
 		{"what the undo does", "When you restore an object, Cloud Storage generates a new version of the object.", bucketGuide},
 		{"what the undo does", "all restored objects are written to the Standard storage class", bucketGuide},

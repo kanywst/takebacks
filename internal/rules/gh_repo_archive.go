@@ -16,8 +16,13 @@ func ghRepoArchive() Rule {
 		Kind: WayBackClaim, SourceHeading: "the repository without a name", AppliesWhen: Always,
 		Evidence: []Evidence{onDecember29(unarchive, "With no argument, unarchives the current repository.")},
 	}
+	alertsClosed := Claim{
+		Kind: WayBackClaim, SourceHeading: "its security alerts", AppliesWhen: Always,
+		Evidence: []Evidence{onDecember29("https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview", "if you archive a repository today, any open alerts in that repository are automatically closed.")},
+	}
 	usage := onDecember29(unarchive, "gh repo unarchive [<repository>] [flags]")
 	readOnly := Note{Text: "until then, the repository is read-only for everyone", ShownWhen: NoteAlways}
+	closes := Note{Text: "archiving also closes the open security alerts of the repository. The documentation does not say whether they open again", ShownWhen: NoteAlways}
 	return Rule{
 		CommandName: "gh repo archive",
 		VendorTool:  "gh",
@@ -36,26 +41,27 @@ func ghRepoArchive() Rule {
 				CaseName:    "a repository is named",
 				AppliesWhen: []Test{{Kind: ThingNamed}},
 				WayBack:     Full,
-				Claims:      []Claim{canBeUndone},
+				Claims:      []Claim{canBeUndone, alertsClosed},
 				UndoSteps: []UndoStep{{Command: &CommandTemplate{
 					Text:            "gh repo unarchive <repository>",
 					Placeholders:    []Placeholder{{Name: "<repository>", FilledFrom: ThingPart, Source: WholeThing}},
 					IsReadOnly:      No,
 					CommandEvidence: usage,
 				}}},
-				Notes: []Note{readOnly},
+				Notes: []Note{readOnly, closes},
 				Tried: Tried{State: NotOnARealAccount},
 			},
 			{
 				CaseName: "the current repository",
 				WayBack:  Full,
-				Claims:   []Claim{canBeUndone, withoutName},
+				Claims:   []Claim{canBeUndone, withoutName, alertsClosed},
 				UndoSteps: []UndoStep{{Command: &CommandTemplate{
 					Text: "gh repo unarchive", IsReadOnly: No, CommandEvidence: usage,
 				}}},
 				Notes: []Note{
 					{Text: "run it in the folder of the same repository", ShownWhen: NoteAlways},
 					readOnly,
+					closes,
 				},
 				Tried: Tried{State: NotOnARealAccount},
 			},

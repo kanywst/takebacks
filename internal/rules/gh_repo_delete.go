@@ -46,6 +46,13 @@ func ghRepoDelete() Rule {
 				SourceHeading: "lost in a fork network", AppliesWhen: IfConditionFails, Evidence: []Evidence{inNetwork},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "in a fork network", AppliesWhen: UntilOver,
+				Evidence: []Evidence{
+					onDecember29(restoring, "If you want to restore a repository that was part of a fork network that is not currently empty, you can contact us through the GitHub Support portal."),
+					onDecember29(restoring, "You can only contact GitHub Support to restore a repository if you are on a paid GitHub plan."),
+				},
+			},
+			{
 				Kind: Loss, Wording: "the repository",
 				SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver, Evidence: []Evidence{within90Days},
 			},
@@ -65,6 +72,7 @@ func ghRepoDelete() Rule {
 			{Text: "this is about github.com. A server of your own can have other rules", ShownWhen: NoteAlways},
 			{Text: "it can take up to an hour until it can be restored", ShownWhen: NoteUntilOver},
 			{Text: "in an organization, only an owner can restore it", ShownWhen: NoteUntilOver},
+			{Text: "in a fork network that still has repositories, only GitHub Support may still restore it, and only on a paid plan", ShownWhen: NoteUntilOver},
 			{Text: "deleting a private repository that is not itself a fork also deletes its forks", ShownWhen: NoteAlways},
 		},
 		Tried: Tried{State: NotOnARealAccount},

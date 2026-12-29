@@ -342,18 +342,18 @@ func TestMockup5(t *testing.T) {
 	compare(t, ask(t, "foo destroy everything", notRan), `
 DON'T KNOW no rule for "foo destroy"
 
-  This does not mean it is safe. Check the documentation before you run it.
+  This does not mean it is safe. Check the documentation first.
   Report a missing rule: https://github.com/kanywst/takebacks/issues
 `)
 	compare(t, ask(t, "aws s3 rm s3://my-bucket/report.csv --fast", notRan), `
 DON'T KNOW the option --fast is not in the rule for "aws s3 rm"
 
-  This does not mean it is safe. Check the documentation before you run it.
+  This does not mean it is safe. Check the documentation first.
   Report a wrong rule: https://github.com/kanywst/takebacks/issues
 `)
 	compare(t, ask(t, "aws s3 rm 's3://b/a", notRan), `
 DON'T KNOW a quote is not closed
 
-  This does not mean it is safe. Check the documentation before you run it.
+  This does not mean it is safe. Check the documentation first.
 `)
 }

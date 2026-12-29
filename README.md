@@ -147,7 +147,7 @@ NO dependable way back, only a chance to recover some of it
 $ takebacks 'aws rds delete-db-instance --db-instance-identifier $DB'
 DON'T KNOW $DB has no quotes and could add options
 
-  This does not mean it is safe. Check the documentation before you run it.
+  This does not mean it is safe. Check the documentation first.
 ```
 
 ## For scripts and agents

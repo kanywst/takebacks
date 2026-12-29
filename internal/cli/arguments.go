@@ -23,7 +23,7 @@ type request struct {
 func readCall(inv Invocation) (request, *usageProblem, error) {
 	if len(inv.Arguments) == 1 {
 		switch inv.Arguments[0] {
-		case "--help":
+		case "--help", "-h":
 			return request{onlyText: helpText}, nil, nil
 		case "--version":
 			return request{onlyText: versionText()}, nil, nil
@@ -56,6 +56,7 @@ func sortArguments(arguments []string) (given, *usageProblem) {
 	var sorted given
 	var words []string // the unknown options too, because they belong to a command without quotes
 	var unknown string
+	quoted, others := false, 0 // of the words that are no option
 	var ofOption *usageProblem
 	wrong := func(problem, help string) {
 		if ofOption == nil {
@@ -66,7 +67,7 @@ func sortArguments(arguments []string) (given, *usageProblem) {
 		argument := arguments[i]
 		name, value, attached := strings.Cut(argument, "=")
 		switch {
-		case argument == "--help" || argument == "--version" || argument == "--list":
+		case argument == "--help" || argument == "-h" || argument == "--version" || argument == "--list":
 			return given{}, &usageProblem{problem: argument + " works only by itself", help: seeHelp}
 		case name == "--json":
 			switch {
@@ -92,11 +93,19 @@ func sortArguments(arguments []string) (given, *usageProblem) {
 			if len(argument) > 1 && argument[0] == '-' && unknown == "" {
 				unknown = argument
 			}
+			spaced := strings.Contains(argument, " ")
+			ofUnknown := i > 0 && unknown != "" && arguments[i-1] == unknown && !spaced // its value, as in --rn 2h
+			if !strings.HasPrefix(argument, "-") && !ofUnknown {
+				others++
+				quoted = quoted || spaced
+			}
 			words = append(words, argument)
 		}
 	}
 	switch {
-	case unknown != "" && len(words) == 1:
+	case unknown != "" && quoted && others == 1 && ofOption != nil:
+		return given{}, ofOption // the command has its quotes, so the options are meant for us
+	case unknown != "" && (len(words) == 1 || quoted && others == 1):
 		return given{}, &usageProblem{problem: "unknown option " + shortened(unknown), help: seeHelp}
 	case unknown != "":
 		return given{}, severalArguments(len(words))

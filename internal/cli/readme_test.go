@@ -135,7 +135,7 @@ func TestABrokenReadmeIsFound(t *testing.T) {
 	samples := []sample{
 		{"another word in an example", "  undo    gh repo unarchive octo/demo\n", "  undo    gh repo restore octo/demo\n", "something else for 'gh repo archive"},
 		{"a line that is left out", "  note    until then, the repository is read-only for everyone\n", "", "something else for 'gh repo archive"},
-		{"an end that is not marked", "  This does not mean it is safe. Check the documentation before you run it.\n", "", "something else for 'aws rds"},
+		{"an end that is not marked", "  This does not mean it is safe. Check the documentation first.\n", "", "something else for 'aws rds"},
 		{"a better answer", "\nNO dependable way back", "\nYES dependable way back", "an example that nobody asked for: 'rm -rf build'"},
 		{"another command", "$ takebacks 'rm -rf build'", "$ takebacks 'rm -rf dist'", "no example of NO"},
 		{"nothing about what is not covered", partUnder(readme, notCovered), "", "missing: what is not covered"},

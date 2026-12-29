@@ -53,22 +53,22 @@ func Run(inv Invocation, stdout, stderr io.Writer) int {
 
 func (s steps) run(inv Invocation, stdout, stderr io.Writer) (code int) {
 	doing := "reading"
-	fail := func(what string) int {
+	fail := func(message func(what string) string, detail string) int {
 		// When this cannot be written either, only the exit code is left.
-		_, _ = io.WriteString(stderr, internalFailure(doing+" ("+what+")"))
+		_, _ = io.WriteString(stderr, message(doing+" ("+detail+")"))
 		return exitInternalFailure
 	}
 	defer func() {
 		// The text of the crash may hold a part of the command, so it is not shown.
 		if recover() != nil {
-			code = fail(placeOfCrash())
+			code = fail(internalFailure, placeOfCrash())
 		}
 	}()
 
 	c, wrong, err := readCall(inv)
 	switch {
 	case err != nil:
-		return fail(cause(err))
+		return fail(systemFailure, cause(err))
 	case wrong != nil:
 		_, _ = io.WriteString(stderr, wrong.String())
 		return exitWrongUsage
@@ -96,7 +96,7 @@ func (s steps) run(inv Invocation, stdout, stderr io.Writer) (code int) {
 	}
 	doing = "writing"
 	if err := writeAll(stdout, output); err != nil {
-		return fail(cause(err))
+		return fail(systemFailure, cause(err))
 	}
 	return code
 }

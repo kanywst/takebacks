@@ -156,7 +156,7 @@ const notOnePlainCommand = `{
       "lost": null,
       "note": [
         {
-          "text": "This does not mean it is safe. Check the documentation before you run it.",
+          "text": "This does not mean it is safe. Check the documentation first.",
           "command": null
         }
       ],

@@ -35,11 +35,11 @@ func TestFirstLinesOfOpenWordsAndHarderAnswers(t *testing.T) {
 		{window + `"$DAYS"`, 8 * day, "DON'T KNOW it may be over, or last until 2027-01-18 05:10 +09:00 ($DAYS)"},
 		{window + "$DAYS", 31 * day, "NO the time to undo it ended 2026-12-26 05:10 +09:00 (just now)"},
 		{kms + `--pending-window-in-days 30 --key-id "$KEY"`, notRan, "UNTIL 30 days after you run it"},
-		{kms + `--pending-window-in-days 30 --key-id "$KEY"`, 31 * day, "DON'T KNOW it may be over: the 30 days may have started later ($KEY)"},
+		{kms + `--pending-window-in-days 30 --key-id "$KEY"`, 31 * day, "DON'T KNOW it may be over, unless the 30 days started later ($KEY)"},
 		{kms + "--pending-window-in-days 30 --key-id $KEY", notRan, "DON'T KNOW $KEY has no quotes and could add options"},
 		{kms + `--pending-window-in-days 30 --key-id "alias/$KEY"`, notRan, `DON'T KNOW "alias/$KEY" is not the kind of name this command needs`},
 		{kms + "--key-id mrk-1234", notRan, "UNTIL at least 30 days after you run it"},
-		{kms + "--key-id mrk-1234", 31 * day, "DON'T KNOW it may be over: the 30 days may have started later"},
+		{kms + "--key-id mrk-1234", 31 * day, "DON'T KNOW it may be over, unless the 30 days started later"},
 		{"$CMD volume rm pgdata", notRan, "DON'T KNOW the command itself is in $CMD"},
 		{"docker volume rm pgdata cache", notRan, "NO way back is mentioned in the documentation"},
 		{`aws s3 rm "$URL"`, notRan, `DON'T KNOW "$URL" stands alone and could be an option`},
@@ -164,7 +164,7 @@ never/a:
 	const last = `
 unknown/b and other/c: DON'T KNOW the rule does not cover "unknown/b"
 
-  This does not mean it is safe. Check the documentation before you run it.
+  This does not mean it is safe. Check the documentation first.
   Report a wrong rule: https://github.com/kanywst/takebacks/issues
 
 Information from vendor documentation, not a guarantee.

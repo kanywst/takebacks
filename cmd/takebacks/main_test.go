@@ -145,7 +145,7 @@ func TestAReaderThatIsGone(t *testing.T) {
 	c := command(demo[0].command)
 	c.Stdout = writer
 	r := run(t, c)
-	if r.code != 1 || !strings.HasPrefix(r.stderr, "takebacks: internal error: while writing (broken pipe)\nThis is not an answer") {
+	if r.code != 1 || !strings.HasPrefix(r.stderr, "takebacks: failed while writing (broken pipe)\nThis is not an answer") {
 		t.Errorf("got %+v", r)
 	}
 	if err := writer.Close(); err != nil {
@@ -163,7 +163,7 @@ func TestADeviceThatIsFull(t *testing.T) {
 	}
 	c := command(demo[0].command)
 	c.Stdout = full
-	if r := run(t, c); r.code != 1 || !strings.HasPrefix(r.stderr, "takebacks: internal error: while writing (no space left on device)\n") {
+	if r := run(t, c); r.code != 1 || !strings.HasPrefix(r.stderr, "takebacks: failed while writing (no space left on device)\n") {
 		t.Errorf("got %+v", r)
 	}
 	if err := full.Close(); err != nil {

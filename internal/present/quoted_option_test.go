@@ -18,7 +18,7 @@ func TestTheVariableInAQuotedOptionIsShown(t *testing.T) {
 	)
 	const lasts = "DON'T KNOW it may be over, or last until 2027-01-17 05:10 +09:00 "
 	const accepts = " is not known here. Demo accepts 7 to 30 days."
-	const startsLater = "DON'T KNOW it may be over: the 30 days may have started later "
+	const startsLater = "DON'T KNOW it may be over, unless the 30 days started later "
 	const depends = "DON'T KNOW the answer depends on "
 	for _, test := range []struct {
 		command   string

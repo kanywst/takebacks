@@ -231,8 +231,17 @@ func TestWrongUsage(t *testing.T) {
 		"no quotes, with an option":    {call("aws", "s3", "rm", "x", "--fast"), "the command came in as 5 arguments\n" + quoteTip},
 		"no quotes, with --ran":        {call("gh", "repo", "--ran", "2h", "archive"), "the command came in as 3 arguments\n" + quoteTip},
 		"an unknown option":            {call("--rna"), "unknown option --rna\n" + helpTip},
-		"a shortened option":           {call(archive, "--jso"), "the command came in as 2 arguments\n" + quoteTip},
-		"a short option":               {call("-h"), "unknown option -h\n" + helpTip},
+		"a shortened option":           {call(archive, "--jso"), "unknown option --jso\n" + helpTip},
+		"a wrong option in front":      {call("--jsn", archive), "unknown option --jsn\n" + helpTip},
+		"a wrong option after --ran":   {call(archive, "--ran", "-2h"), "--ran needs a value\n" + forms},
+		"a wrong name for --ran":       {call(archive, "--rn", "2h"), "unknown option --rn\n" + helpTip},
+		"the same in front":            {call("--rn", "2h", archive), "unknown option --rn\n" + helpTip},
+		"a file after an option":       {call("rm", "-r", "a", "my file"), "the command came in as 4 arguments\n" + quoteTip},
+		"only the file has a space":    {call("rm", "-rf", "my file"), "the command came in as 3 arguments\n" + quoteTip},
+		"options of one word":          {call("ls", "--all"), "the command came in as 2 arguments\n" + quoteTip},
+		"a file with a space":          {call("rm", "my file", "-f"), "the command came in as 3 arguments\n" + quoteTip},
+		"a short option":               {call("-j"), "unknown option -j\n" + helpTip},
+		"-h and more":                  {call("-h", archive), "-h works only by itself\n" + helpTip},
 		"--ran twice":                  {call(archive, "--ran", "2h", "--ran=3h"), "--ran is given twice\n" + helpTip},
 		"--ran at the end":             {call(archive, "--ran"), "--ran needs a value\n" + forms},
 		"--ran without text":           {call(archive, "--ran="), "--ran needs a value\n" + forms},
@@ -378,7 +387,7 @@ usage: takebacks 'COMMAND' [--ran TIME] [--json]
   --json       print the answer as JSON
   --list       print the commands that it has a rule for. A rule can cover
                only some options of its command
-  --help       show this text
+  -h, --help   show this text
   --version    show the version
 
 answers and exit codes:
@@ -399,10 +408,12 @@ example:
 Information from vendor documentation, not a guarantee.
 Report a wrong or missing rule: https://github.com/kanywst/takebacks/issues
 `
-	c := call("--help")
-	c.OutputIsTerminal = true
-	if r := c.run(t); r.code != 0 || r.stdout != help {
-		t.Errorf("got %d\n%s", r.code, r.stdout)
+	for _, option := range []string{"--help", "-h"} {
+		c := call(option)
+		c.OutputIsTerminal = true
+		if r := c.run(t); r.code != 0 || r.stdout != help {
+			t.Errorf("%s: got %d\n%s", option, r.code, r.stdout)
+		}
 	}
 	if r := call("--version").run(t); r.code != 0 || !regexp.MustCompile(`^takebacks (devel|\d+\.\d+\.\d+)\n$`).MatchString(r.stdout) {
 		t.Errorf("got %d %q", r.code, r.stdout)
@@ -454,7 +465,10 @@ func TestColourOnlyInATerminal(t *testing.T) {
 	}
 }
 
-const notAnAnswer = "This is not an answer about your command. Treat it as DON'T KNOW.\nReport it: " + link + "\n"
+const (
+	ofTheSystem = "This is not an answer about your command. Treat it as DON'T KNOW.\n"
+	notAnAnswer = ofTheSystem + "Report it: " + link + "\n"
+)
 
 func TestACrashIsAnInternalFailure(t *testing.T) {
 	const secret = "prod-secret"
@@ -538,7 +552,7 @@ func TestACrashIsAnInternalFailure(t *testing.T) {
 func TestInputThatCannotBeRead(t *testing.T) {
 	c := call()
 	c.InputIsTerminal = false
-	if r := c.runBoth(t); r.code != 1 || r.stderr != "takebacks: internal error: while reading (it was read)\n"+notAnAnswer {
+	if r := c.runBoth(t); r.code != 1 || r.stderr != "takebacks: failed while reading (it was read)\n"+ofTheSystem {
 		t.Errorf("got %d\n%s", r.code, r.stderr)
 	}
 }
@@ -556,7 +570,7 @@ func TestAnOutputThatFails(t *testing.T) {
 	for _, arguments := range [][]string{{archive}, {archive, "--json"}, {"foo"}, {"foo", "--json"}, {"--help"}, {"--version"}} {
 		var stderr bytes.Buffer
 		if code := Run(call(arguments...), brokenWriter{}, &stderr); code != 1 ||
-			stderr.String() != "takebacks: internal error: while writing (the disk is full)\n"+notAnAnswer {
+			stderr.String() != "takebacks: failed while writing (the disk is full)\n"+ofTheSystem {
 			t.Errorf("%q: got %d\n%s", arguments, code, stderr.String())
 		}
 		stderr.Reset()

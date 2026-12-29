@@ -13,7 +13,7 @@ import (
 const (
 	reports = "https://github.com/kanywst/takebacks/issues"
 	notice  = "Information from vendor documentation, not a guarantee."
-	notSafe = "This does not mean it is safe. Check the documentation before you run it."
+	notSafe = "This does not mean it is safe. Check the documentation first."
 
 	green  = "\x1b[1;32m"
 	yellow = "\x1b[1;33m"

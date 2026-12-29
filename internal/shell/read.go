@@ -10,7 +10,7 @@ const (
 	blanks     = " \t"
 	whiteSpace = " \t\n"
 	// A run of plain text ends at one of these.
-	special = whiteSpace + ";|&<>()'\"\\$`*?[{}"
+	special = whiteSpace + ";|&<>()'\"\\$`*?[{}!"
 )
 
 // signs are the ones that end a word. The longer one comes first when two start
@@ -167,13 +167,26 @@ func AssignedName(text string) string {
 // nameLength gives the length of the variable name at the start of the text.
 func nameLength(text string) int {
 	for i := range len(text) {
-		c := text[i]
-		isLetter := 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_'
-		if !isLetter && (i == 0 || c < '0' || c > '9') {
+		if !isNameByte(text[i]) || i == 0 && text[i] <= '9' {
 			return i
 		}
 	}
 	return len(text)
+}
+
+// variableLength gives the length of the name of the variable after a $. In zsh,
+// letters outside ASCII belong to a name too.
+func variableLength(text string) int {
+	end := nameLength(text)
+	for end < len(text) && (text[end] >= utf8.RuneSelf || end > 0 && isNameByte(text[end])) {
+		end++
+	}
+	return end
+}
+
+// isNameByte says whether an ASCII letter, digit or underscore stands here.
+func isNameByte(c byte) bool {
+	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_' || '0' <= c && c <= '9'
 }
 
 // piece reads the next piece of a word outside quotes.
@@ -207,6 +220,8 @@ func (r *reader) piece(atStart bool) {
 		r.marked(Wildcard, Unquoted, rest[:1])
 	case '{', '}':
 		r.marked(Braces, Unquoted, rest[:1])
+	case '!':
+		r.exclamation(Unquoted)
 	default:
 		if atStart && rest[0] == '~' {
 			r.marked(Home, Unquoted, "~")
@@ -238,9 +253,14 @@ func (r *reader) doubleQuotes() {
 		case rest[0] == '\\' && len(rest) > 1 && strings.IndexByte("$`\"\\", rest[1]) >= 0:
 			r.plain(Double, rest[1:2])
 			r.at += 2
+		case strings.HasPrefix(rest, `\!`):
+			r.plain(Double, `\!`)
+			r.at += 2
 		case rest[0] == '\\':
 			r.plain(Double, `\`)
 			r.at++
+		case rest[0] == '!':
+			r.exclamation(Double)
 		case rest[0] == '`':
 			r.refuse(CommandSubstitution, "`")
 			r.nameQuoteIfOpen()
@@ -248,9 +268,32 @@ func (r *reader) doubleQuotes() {
 			r.dollar(Double)
 			r.nameQuoteIfOpen()
 		default:
-			r.run(Double, "\"\\`$")
+			r.run(Double, "\"\\`$!")
 		}
 	}
+}
+
+// exclamation reads a !. Only the sign itself is marked: what follows can be a
+// quote or a command, for a shell that does not look at the history.
+func (r *reader) exclamation(quoting Quoting) {
+	if !startsHistory(r.rest(), quoting) {
+		r.plain(quoting, "!")
+		r.at++
+		return
+	}
+	r.marked(List, quoting, "!")
+}
+
+// startsHistory says whether a shell that a person types in would put an earlier
+// command, or some of its words, in the place of the ! at the start of the text.
+func startsHistory(text string, quoting Quoting) bool {
+	harmless := whiteSpace + "\r=("
+	if quoting == Unquoted {
+		harmless += ";|&<>)"
+	} else {
+		harmless += "\""
+	}
+	return len(text) > 1 && strings.IndexByte(harmless, text[1]) < 0
 }
 
 // nameQuoteIfOpen names the quote instead of what was refused inside it, when
@@ -280,8 +323,10 @@ func (r *reader) dollar(quoting Quoting) {
 		r.refuse(kind, text)
 		return
 	}
-	name := nameLength(rest[1:])
+	name := variableLength(rest[1:])
 	switch {
+	case name > 0 && strings.HasPrefix(rest[1+name:], "["):
+		r.marked(List, quoting, rest[:1+name+indexLength(rest[1+name:])])
 	case name > 0:
 		r.marked(Variable, quoting, rest[:1+name])
 	case len(rest) == 1:
@@ -290,6 +335,10 @@ func (r *reader) dollar(quoting Quoting) {
 	case rest[1] == '{':
 		r.dollarBraces(quoting)
 	case rest[1] == '@' || rest[1] == '*':
+		r.marked(List, quoting, rest[:2])
+	case strings.IndexByte(zshSigns, rest[1]) >= 0:
+		r.marked(List, quoting, rest[:2+nameLength(rest[2:])])
+	case rest[1] == '!' && startsHistory(rest[1:], quoting):
 		r.marked(List, quoting, rest[:2])
 	case strings.IndexByte("0123456789?#$!-", rest[1]) >= 0:
 		r.marked(Variable, quoting, rest[:2])
@@ -322,6 +371,7 @@ func (r *reader) dollarBraces(quoting Quoting) {
 	quotes := 0               // how many of them are open
 	var kind UnreadableKind
 	var text string
+	history := false
 	i := 2
 	for ; i < len(rest) && len(inQuotes) > 0; i++ {
 		last := len(inQuotes) - 1
@@ -345,6 +395,8 @@ func (r *reader) dollarBraces(quoting Quoting) {
 			} else {
 				quotes--
 			}
+		case rest[i] == '!' && !strings.HasPrefix(rest[i:], "!}") && startsHistory(rest[i:], quoting):
+			history = true
 		case strings.HasPrefix(rest[i:], "${"):
 			inQuotes = append(inQuotes, false)
 			i++
@@ -357,16 +409,75 @@ func (r *reader) dollarBraces(quoting Quoting) {
 		r.refuse(OtherShellSyntax, "${")
 	case kind != "":
 		r.refuse(kind, text)
-	case isList(rest[:i]):
+	case history || isList(rest[:i]):
 		r.marked(List, quoting, rest[:i])
 	default:
 		r.marked(Variable, quoting, rest[:i])
 	}
 }
 
+// zshSigns make zsh do more with a variable than put its value in when they stand
+// after the $, even in double quotes. With $=NAME, it splits the value into words.
+const zshSigns = "=~^+["
+
+// indexLength gives the length of [...] at the start of the text when it holds
+// only a plain index, and of the [ alone when something else can start in it.
+func indexLength(text string) int {
+	end := 1
+	for end < len(text) && (isNameByte(text[end]) || strings.IndexByte("@*,-", text[end]) >= 0) {
+		end++
+	}
+	if end == len(text) || text[end] != ']' {
+		return 1
+	}
+	return end + 1
+}
+
+// isList says whether ${...} can become several words in bash or zsh, even in
+// double quotes. Every form that is not known to give one value counts as a list.
 func isList(text string) bool {
-	return strings.Contains(text, "[@]") || strings.Contains(text, "[*]") ||
-		strings.HasPrefix(text, "${@") || strings.HasPrefix(text, "${*")
+	if strings.Contains(text, "[@]") || strings.Contains(text, "[*]") {
+		return true
+	}
+	for i := range len(text) - 1 {
+		if text[i] != '$' {
+			continue
+		}
+		after := text[i+1:]
+		if after[0] == '{' {
+			if !givesOneValue(after[1:]) {
+				return true
+			}
+			continue
+		}
+		if name := variableLength(after); name > 0 && strings.HasPrefix(after[name:], "[") ||
+			strings.IndexByte("@*"+zshSigns, after[0]) >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// givesOneValue looks at the text after ${ up to the first sign after the name.
+func givesOneValue(text string) bool {
+	if len(text) > 1 && text[0] == '#' && text[1] != '}' {
+		text = text[1:] // the length of the value
+	}
+	name := nameLength(text)
+	if name == 0 {
+		name = len(text) - len(strings.TrimLeft(text, "0123456789"))
+	}
+	if name == 0 && text != "" && strings.IndexByte("?#$!-", text[0]) >= 0 {
+		name = 1
+	}
+	if name == 0 || name == len(text) {
+		return false
+	}
+	after := text[name:]
+	if after[0] == ':' && len(after) > 1 {
+		return strings.IndexByte("|*^", after[1]) < 0
+	}
+	return strings.IndexByte("}[-=+?%#/,^", after[0]) >= 0
 }
 
 // plain adds text that no shell changes. A single piece is not copied. Several

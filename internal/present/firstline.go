@@ -89,7 +89,7 @@ func whyNotKnown(answer engine.Answer, r engine.ThingResult) string {
 	case engine.UnquotedVariable:
 		return part + " has no quotes and could add options"
 	case engine.ListVariable:
-		return part + " is a list and could add options"
+		return part + " can become several words and add options"
 	case engine.Wildcard:
 		return part + " is a wildcard and could add options"
 	case engine.Braces:

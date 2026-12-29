@@ -167,13 +167,16 @@ func AssignedName(text string) string {
 // nameLength gives the length of the variable name at the start of the text.
 func nameLength(text string) int {
 	for i := range len(text) {
-		c := text[i]
-		isLetter := 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_'
-		if !isLetter && (i == 0 || c < '0' || c > '9') {
+		if !isNameByte(text[i]) || i == 0 && text[i] <= '9' {
 			return i
 		}
 	}
 	return len(text)
+}
+
+// isNameByte says whether an ASCII letter, digit or underscore stands here.
+func isNameByte(c byte) bool {
+	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_' || '0' <= c && c <= '9'
 }
 
 // piece reads the next piece of a word outside quotes.
@@ -411,7 +414,7 @@ const zshSigns = "=~^+["
 // only a plain index, and of the [ alone when something else can start in it.
 func indexLength(text string) int {
 	end := 1
-	for end < len(text) && (nameLength(text[end:]) > 0 || strings.IndexByte("0123456789@*,-", text[end]) >= 0) {
+	for end < len(text) && (isNameByte(text[end]) || strings.IndexByte("@*,-", text[end]) >= 0) {
 		end++
 	}
 	if end == len(text) || text[end] != ']' {

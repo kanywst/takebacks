@@ -38,6 +38,7 @@ func TestTimeGrowsWithLength(t *testing.T) {
 			text := manyPieces + strings.Repeat(`'a'"a"`, (length-len(manyPieces))/6)
 			return text + strings.Repeat("a", length-len(text))
 		},
+		"one long index": func(length int) string { return `aws s3 rm "$X[` + strings.Repeat("a", length-16) + `]"` },
 	}
 	for name, shape := range shapes {
 		short, long := middleTime(shape(4096)), middleTime(shape(65536))

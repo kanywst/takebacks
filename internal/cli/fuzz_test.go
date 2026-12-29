@@ -357,7 +357,7 @@ func FuzzRan(f *testing.F) {
 			if r.code != 0 && r.code != 4 && r.code != 5 && r.code != 2 {
 				t.Errorf("%q: got exit code %d", value, r.code)
 			}
-			if r.code == 5 && !strings.HasPrefix(r.stdout, "DON'T KNOW the time to undo it may be over") {
+			if r.code == 5 && !strings.HasPrefix(r.stdout, "DON'T KNOW it may be over, or last until ") {
 				t.Errorf("%q: got %q", value, firstLine(r.stdout))
 			}
 			if r.code == 0 && !strings.HasPrefix(r.stdout, "UNTIL ") {

@@ -343,7 +343,7 @@ func plainWords(text string) string {
 
 func FuzzRan(f *testing.F) {
 	for _, value := range []string{
-		"2h", "1d12h", "0m", "36500d", "yesterday", "2026-12-26T03:10", "2026-12-26T03:10:00Z", "2026-12-25T13:10-05:00", "2026-02-30T00:00", "",
+		"2h", "1d12h", "7d1h", "0m", "36500d", "yesterday", "2026-12-26T03:10", "2026-12-26T03:10:00Z", "2026-12-25T13:10-05:00", "2026-02-30T00:00", "",
 	} {
 		f.Add(value)
 	}
@@ -354,8 +354,11 @@ func FuzzRan(f *testing.F) {
 		defer watch()()
 		for _, zone := range []string{"Asia/Tokyo", "Europe/Berlin", "Pacific/Apia"} {
 			r := inZone(t, zone, "2026-12-26T05:10:00+09:00", kmsWeek, "--ran="+value).run(t)
-			if r.code != 0 && r.code != 4 && r.code != 2 {
+			if r.code != 0 && r.code != 4 && r.code != 5 && r.code != 2 {
 				t.Errorf("%q: got exit code %d", value, r.code)
+			}
+			if r.code == 5 && !strings.HasPrefix(r.stdout, "DON'T KNOW the time to undo it may be over") {
+				t.Errorf("%q: got %q", value, firstLine(r.stdout))
 			}
 			if r.code == 0 && !strings.HasPrefix(r.stdout, "UNTIL ") {
 				t.Errorf("%q: got %q", value, firstLine(r.stdout))

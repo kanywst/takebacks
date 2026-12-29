@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="takebacks logo: a black dog holding a red boomerang in its mouth" width="160">
+
 # takebacks
 
 `takebacks` tells you whether a command can be undone, until when, with which command, and what stays lost. When it is not certain, it says `DON'T KNOW`. Every other answer quotes the vendor's documentation.

@@ -174,6 +174,16 @@ func nameLength(text string) int {
 	return len(text)
 }
 
+// variableLength gives the length of the name of the variable after a $. In zsh,
+// letters outside ASCII belong to a name too.
+func variableLength(text string) int {
+	end := nameLength(text)
+	for end < len(text) && (text[end] >= utf8.RuneSelf || end > 0 && isNameByte(text[end])) {
+		end++
+	}
+	return end
+}
+
 // isNameByte says whether an ASCII letter, digit or underscore stands here.
 func isNameByte(c byte) bool {
 	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || c == '_' || '0' <= c && c <= '9'
@@ -313,7 +323,7 @@ func (r *reader) dollar(quoting Quoting) {
 		r.refuse(kind, text)
 		return
 	}
-	name := nameLength(rest[1:])
+	name := variableLength(rest[1:])
 	switch {
 	case name > 0 && strings.HasPrefix(rest[1+name:], "["):
 		r.marked(List, quoting, rest[:1+name+indexLength(rest[1+name:])])
@@ -440,7 +450,7 @@ func isList(text string) bool {
 			}
 			continue
 		}
-		if name := nameLength(after); name > 0 && strings.HasPrefix(after[name:], "[") ||
+		if name := variableLength(after); name > 0 && strings.HasPrefix(after[name:], "[") ||
 			strings.IndexByte("@*"+zshSigns, after[0]) >= 0 {
 			return true
 		}

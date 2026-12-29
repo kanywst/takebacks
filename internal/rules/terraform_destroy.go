@@ -2,7 +2,7 @@ package rules
 
 func terraformDestroy() Rule {
 	const page = terraformManual + "commands/destroy"
-	allObjects := onDecember29(page, "The terraform destroy command deprovisions all objects managed by a Terraform configuration.")
+	allObjects := onDecember30(page, "The terraform destroy command deprovisions all objects managed by a Terraform configuration.")
 	return Rule{
 		CommandName: "terraform destroy",
 		VendorTool:  "terraform",
@@ -31,7 +31,7 @@ func terraformDestroy() Rule {
 			Claims: []Claim{
 				{ // the prompt of the command itself, as the tutorial shows it
 					Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
-					Evidence: []Evidence{onDecember29(
+					Evidence: []Evidence{onDecember30(
 						"https://developer.hashicorp.com/terraform/tutorials/state/resource-targeting",
 						"Terraform will destroy all your managed infrastructure, as shown above. There is no undo.",
 					)},
@@ -42,7 +42,7 @@ func terraformDestroy() Rule {
 					SourceHeading: "what is lost", AppliesWhen: Always,
 					Evidence: []Evidence{
 						allObjects,
-						onDecember29(page, "You can use the -target option to destroy a particular resource and its dependencies."),
+						onDecember30(page, "You can use the -target option to destroy a particular resource and its dependencies."),
 					},
 				},
 			},

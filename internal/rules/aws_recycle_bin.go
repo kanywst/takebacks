@@ -29,41 +29,41 @@ func binClaims(condition, days string) []Claim {
 		{
 			Kind: SetupCondition, Wording: condition, SourceHeading: "it can be undone if a rule covered it", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(binConsiderPage, "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule."),
+				onDecember30(binConsiderPage, "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule."),
 				binNoRule(),
-				onDecember29(binHowItWorks, "To enable and use Recycle Bin, you must create retention rules in the AWS Regions in which you want to protect your resources."),
-				onDecember29(binConsiderPage, "When you create your first retention rule for a resource type in a Region, that rule might not become active and start retaining resources immediately."),
+				onDecember30(binHowItWorks, "To enable and use Recycle Bin, you must create retention rules in the AWS Regions in which you want to protect your resources."),
+				onDecember30(binConsiderPage, "When you create your first retention rule for a resource type in a Region, that rule might not become active and start retaining resources immediately."),
 			},
 		},
 		{
 			Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(binHowItWorks, days),
-				onDecember29(binHowItWorks, "The retention period to retain resources after they are deleted."),
-				onDecember29(binConsiderPage, "You can't manually delete a resource from the Recycle Bin. The resource will be automatically deleted when its retention period expires."),
-				onDecember29(binGuidePages+"recycle-bin-delete-rule.html", "Resources that were sent to the Recycle Bin before the retention rule was deleted continue to be retained in the Recycle Bin according to the retention period defined in the retention rule."),
-				onDecember29(binGuidePages+"recycle-bin-update-rule.html", "the changes only apply to new resources that it retains."),
+				onDecember30(binHowItWorks, days),
+				onDecember30(binHowItWorks, "The retention period to retain resources after they are deleted."),
+				onDecember30(binConsiderPage, "You can't manually delete a resource from the Recycle Bin. The resource will be automatically deleted when its retention period expires."),
+				onDecember30(binGuidePages+"recycle-bin-delete-rule.html", "Resources that were sent to the Recycle Bin before the retention rule was deleted continue to be retained in the Recycle Bin according to the retention period defined in the retention rule."),
+				onDecember30(binGuidePages+"recycle-bin-update-rule.html", "the changes only apply to new resources that it retains."),
 			},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "what a rule covers", AppliesWhen: UntilOver,
 			Evidence: []Evidence{
-				onDecember29(binHowItWorks, "Resources (of the specified type) that have at least one of these tag key and value pairs are automatically retained in the Recycle Bin upon deletion."),
-				onDecember29(binHowItWorks, "However, you can specify exclusion tags to exclude resources that have specific tags."),
+				onDecember30(binHowItWorks, "Resources (of the specified type) that have at least one of these tag key and value pairs are automatically retained in the Recycle Bin upon deletion."),
+				onDecember30(binHowItWorks, "However, you can specify exclusion tags to exclude resources that have specific tags."),
 			},
 		},
 	}
 }
 
 func binNoRule() Evidence {
-	return onDecember29(binConsiderPage, "If you delete a resource that does not match a retention rule, or if you do not have any retention rules at that time, that resource is permanently deleted; it is not moved to the Recycle Bin.")
+	return onDecember30(binConsiderPage, "If you delete a resource that does not match a retention rule, or if you do not have any retention rules at that time, that resource is permanently deleted; it is not moved to the Recycle Bin.")
 }
 
 func binUndoClaim(more ...Evidence) Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: UntilOver,
 		Evidence: append([]Evidence{
-			onDecember29(binOverview, "You can restore a resource from the Recycle Bin at any time before its retention period expires."),
+			onDecember30(binOverview, "You can restore a resource from the Recycle Bin at any time before its retention period expires."),
 		}, more...),
 	}
 }
@@ -79,7 +79,7 @@ func binLostWhenOver(lost string) Claim {
 	return Claim{
 		Kind: Loss, Wording: lost, SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
 		Evidence: []Evidence{
-			onDecember29(binOverview, "If the retention period expires and the resource is not restored, the resource is permanently deleted from the Recycle Bin and it is no longer available for recovery."),
+			onDecember30(binOverview, "If the retention period expires and the resource is not restored, the resource is permanently deleted from the Recycle Bin and it is no longer available for recovery."),
 		},
 	}
 }
@@ -90,7 +90,7 @@ func binListClaim(exitTimes ...Evidence) Claim {
 	return Claim{
 		Kind: WayBackClaim, SourceHeading: "what the list shows", AppliesWhen: UntilOver,
 		Evidence: append(exitTimes,
-			onDecember29(binOverview, "Some resources might still appear in the Recycle Bin console or in the AWS CLI and API output for a short period after their retention periods have expired and they have been permanently deleted.")),
+			onDecember30(binOverview, "Some resources might still appear in the Recycle Bin console or in the AWS CLI and API output for a short period after their retention periods have expired and they have been permanently deleted.")),
 	}
 }
 
@@ -99,11 +99,11 @@ func binRights(evidence ...Evidence) Claim {
 }
 
 func binSnapshotRights() Evidence {
-	return onDecember29(binGuidePages+"recycle-bin-working-with-snaps.html", "By default, users don't have permission to work with snapshots that are in the Recycle Bin.")
+	return onDecember30(binGuidePages+"recycle-bin-working-with-snaps.html", "By default, users don't have permission to work with snapshots that are in the Recycle Bin.")
 }
 
 func binFastRestoreStaysOff() Evidence {
-	return onDecember29(binConsiderPage, "If you restore the snapshot, after fast snapshot restore has been disabled, it remains disabled.")
+	return onDecember30(binConsiderPage, "If you restore the snapshot, after fast snapshot restore has been disabled, it remains disabled.")
 }
 
 // binRuleCheck looks for a rule. The resource type is written as the command wants it.
@@ -151,13 +151,13 @@ func binSnapshotList() *CommandTemplate {
 }
 
 func binSnapshotExit() Evidence {
-	return onDecember29(awsPage("aws ec2 list-snapshots-in-recycle-bin"), "The date and time when the snapshot is to be permanently deleted from the Recycle Bin.")
+	return onDecember30(awsPage("aws ec2 list-snapshots-in-recycle-bin"), "The date and time when the snapshot is to be permanently deleted from the Recycle Bin.")
 }
 
 // binRestoring makes the undo for one thing, whose ID the person or the command gives.
 func binRestoring(text, usage string, id Placeholder) UndoStep {
 	return UndoStep{Command: &CommandTemplate{
-		Text: text, Placeholders: []Placeholder{id}, IsReadOnly: No, CommandEvidence: onDecember29(awsPage(text), usage),
+		Text: text, Placeholders: []Placeholder{id}, IsReadOnly: No, CommandEvidence: onDecember30(awsPage(text), usage),
 	}}
 }
 
@@ -167,5 +167,5 @@ func binRestoringSnapshot(id Placeholder) UndoStep {
 
 func binReading(text, usage, output string, placeholders ...Placeholder) *CommandTemplate {
 	page := awsPage(text)
-	return readingWith(text, onDecember29(page, usage), onDecember29(page, output), placeholders...)
+	return readingWith(text, onDecember30(page, usage), onDecember30(page, output), placeholders...)
 }

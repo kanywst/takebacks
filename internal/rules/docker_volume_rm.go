@@ -2,7 +2,7 @@ package rules
 
 func dockerVolumeRm() Rule {
 	const reference = "https://docs.docker.com/reference/cli/docker/volume/rm/"
-	removes := []Evidence{onDecember29(reference, "Remove one or more volumes")}
+	removes := []Evidence{onDecember30(reference, "Remove one or more volumes")}
 	return Rule{
 		CommandName: "docker volume rm",
 		VendorTool:  "docker",

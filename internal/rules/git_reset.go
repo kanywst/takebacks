@@ -7,7 +7,7 @@ func gitReset() Rule {
 		page   = gitManual + "git-reset"
 		status = gitManual + "git-status"
 	)
-	allEntries := onDecember29(gitManual+"git-gc", "git reflog expire removes reflog entries older than this time; defaults to 90 days.")
+	allEntries := onDecember30(gitManual+"git-gc", "git reflog expire removes reflog entries older than this time; defaults to 90 days.")
 	return Rule{
 		CommandName: "git reset",
 		VendorTool:  "git",
@@ -36,21 +36,21 @@ func gitReset() Rule {
 					{
 						Kind: SetupCondition, Wording: "you had no uncommitted changes",
 						SourceHeading: "only committed work comes back", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(
+						Evidence: []Evidence{onDecember30(
 							proGit+"Git-Tools-Reset-Demystified",
 							"In this particular case, we still have the v3 version of our file in a commit in our Git DB, and we could get it back by looking at our reflog, but if we had not committed it, Git still would have overwritten the file and it would be unrecoverable.",
 						)},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(
+						Evidence: []Evidence{onDecember30(
 							proGit+"Git-Internals-Maintenance-and-Data-Recovery",
 							"It looks like the bottom commit is the one you lost, so you can recover it by creating a new branch at that commit.",
 						)},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "the old commits stay for a while", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(
+						Evidence: []Evidence{onDecember30(
 							gitManual+"git-gc",
 							"git reflog expire removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days.",
 						)},
@@ -58,38 +58,38 @@ func gitReset() Rule {
 					{Kind: WayBackClaim, SourceHeading: "another setting for the days", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
 					{
 						Kind: WayBackClaim, SourceHeading: "a setting for some refs only", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(gitManual+"git-gc", "the setting applies only to the refs that match the <pattern>.")},
+						Evidence: []Evidence{onDecember30(gitManual+"git-gc", "the setting applies only to the refs that match the <pattern>.")},
 					},
 					{Kind: WayBackClaim, SourceHeading: "the days count from the age of the entry", AppliesWhen: Always, Evidence: []Evidence{allEntries}},
 					{
 						Kind: WayBackClaim, SourceHeading: "another name for the old commit", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(page, "Before the operation, ORIG_HEAD is set to the tip of the current branch.")},
+						Evidence: []Evidence{onDecember30(page, "Before the operation, ORIG_HEAD is set to the tip of the current branch.")},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "settings can hide changes from the check", AppliesWhen: Always,
 						Evidence: []Evidence{
-							onDecember29(status, "Also show individual files in untracked directories."),
-							onDecember29(status, "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."),
-							onDecember29(status, "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."),
+							onDecember30(status, "Also show individual files in untracked directories."),
+							onDecember30(status, "The default can be changed using the status.showUntrackedFiles configuration variable documented in git-config[1]."),
+							onDecember30(status, "none will consider the submodule modified when it either contains untracked or modified files or its HEAD differs from the commit recorded in the superproject and can be used to override any settings of the ignore option in git-config[1] or gitmodules[5]."),
 						},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "a mark can hide changes from the check", AppliesWhen: Always,
-						Evidence: []Evidence{onDecember29(gitManual+"git-update-index", "it makes Git to omit any checking and assume it has not changed.")},
+						Evidence: []Evidence{onDecember30(gitManual+"git-update-index", "it makes Git to omit any checking and assume it has not changed.")},
 					},
 					{
 						Kind: Loss, Wording: "uncommitted changes, and any untracked or ignored files it overwrote",
 						SourceHeading: "what is lost", AppliesWhen: IfConditionFails,
 						Evidence: []Evidence{
-							onDecember29(page, "Running git reset --hard ORIG_HEAD will let you go back to where you were, but it will discard your local changes, which you do not want."),
-							onDecember29(page, "Overwrite all files and directories with the version from <commit>, and may overwrite untracked files."),
+							onDecember30(page, "Running git reset --hard ORIG_HEAD will let you go back to where you were, but it will discard your local changes, which you do not want."),
+							onDecember30(page, "Overwrite all files and directories with the version from <commit>, and may overwrite untracked files."),
 						},
 					},
 					{
 						Kind: WayBackClaim, SourceHeading: "a setting can reset submodules as well", AppliesWhen: Always,
 						Evidence: []Evidence{
-							onDecember29(gitManual+"git-config", "A boolean indicating if commands should enable the --recurse-submodules option by default."),
-							onDecember29(page, "using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject"),
+							onDecember30(gitManual+"git-config", "A boolean indicating if commands should enable the --recurse-submodules option by default."),
+							onDecember30(page, "using --recurse-submodules will also recursively reset the working tree of all active submodules according to the commit recorded in the superproject"),
 						},
 					},
 				},
@@ -108,8 +108,8 @@ func gitReset() Rule {
 						Text: "does this print nothing? it does not show ignored files, or files marked with assume-unchanged", Moment: BeforeRun,
 						// Settings can hide untracked files and submodules from the short form.
 						Command: readingWith("git status --short --untracked-files=all --ignore-submodules=none",
-							onDecember29(status, "git status [<options>]"),
-							onDecember29(status, "Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).")),
+							onDecember30(status, "git status [<options>]"),
+							onDecember30(status, "Displays paths that have differences between the index file and the current HEAD commit, paths that have differences between the working tree and the index file, and paths in the working tree that are not tracked by Git (and are not ignored by gitignore[5]).")),
 					},
 					{Moment: AfterRun},
 				},

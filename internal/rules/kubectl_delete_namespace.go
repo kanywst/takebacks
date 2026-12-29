@@ -2,7 +2,7 @@ package rules
 
 func kubectlDeleteNamespace() Rule {
 	const page = kubernetes + "tasks/administer-cluster/namespaces/"
-	everything := onDecember29(page, "This deletes everything under the namespace!")
+	everything := onDecember30(page, "This deletes everything under the namespace!")
 	return Rule{
 		CommandName: "kubectl delete namespace",
 		VendorTool:  "kubectl",

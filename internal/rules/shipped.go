@@ -60,10 +60,10 @@ func Shipped() Catalogue {
 	)
 }
 
-// onDecember29 makes the evidence for a quote that was found on its page, letter
-// for letter, on 2026-12-29.
-func onDecember29(page, quote string) Evidence {
-	return Evidence{Quote: quote, Page: page, CheckedOn: Date{Year: 2026, Month: time.December, Day: 29}}
+// onDecember30 makes the evidence for a quote that was found on its page, letter
+// for letter, on 2026-12-30.
+func onDecember30(page, quote string) Evidence {
+	return Evidence{Quote: quote, Page: page, CheckedOn: Date{Year: 2026, Month: time.December, Day: 30}}
 }
 
 // december27 is a day on which a person read a page. It stays when the quotes are

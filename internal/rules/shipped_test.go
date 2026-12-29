@@ -22,7 +22,7 @@ const (
 var checkDate = Date{Year: 2026, Month: time.December, Day: 27}
 
 // foundDate is the day on which the quote check last found every shipped quote.
-var foundDate = Date{Year: 2026, Month: time.December, Day: 29}
+var foundDate = Date{Year: 2026, Month: time.December, Day: 30}
 
 // secondNames are other names of a command. They do not count as rules.
 var secondNames = map[string]string{

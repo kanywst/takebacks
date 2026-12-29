@@ -44,21 +44,21 @@ func cloudSQLFinalBackup(final, days string) Outcome {
 				Kind: SetupCondition, Wording: "the final backup worked",
 				SourceHeading: "it can be undone from the final backup", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(cloudSQLDeleting, "If you take a final backup as part of deleting an instance, then you can use this backup to recover the instance, either by creating an instance from the final backup or by restoring the final backup to an existing instance."),
-					onDecember29(cloudSQLDeleting, "the status of the final backup is FAILED"),
-					onDecember29(cloudSQLReference+"instances/delete", "Enables the final backup to be taken at the time of instance deletion."),
+					onDecember30(cloudSQLDeleting, "If you take a final backup as part of deleting an instance, then you can use this backup to recover the instance, either by creating an instance from the final backup or by restoring the final backup to an existing instance."),
+					onDecember30(cloudSQLDeleting, "the status of the final backup is FAILED"),
+					onDecember30(cloudSQLReference+"instances/delete", "Enables the final backup to be taken at the time of instance deletion."),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(cloudSQLReference+"instances/delete", "The valid range is between 1 and 365. For instances managed by BackupDR, the valid range is between 1 day and 10 years (3653 days). Default value is 30 days."),
+					onDecember30(cloudSQLReference+"instances/delete", "The valid range is between 1 and 365. For instances managed by BackupDR, the valid range is between 1 day and 10 years (3653 days). Default value is 30 days."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a setting of the instance for final backups", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
-					onDecember29(cloudSQLBackups, "the selection you make when you delete your instance must match the final backup instance configuration you set when you enabled final backup for your instance."),
+					onDecember30(cloudSQLBackups, "the selection you make when you delete your instance must match the final backup instance configuration you set when you enabled final backup for your instance."),
 				},
 			},
 		},
@@ -81,25 +81,25 @@ func cloudSQLOwnSetting() Outcome {
 				Kind: SetupCondition, Wording: "the instance was set to make a final backup",
 				SourceHeading: "it can be undone if the instance was set to make a final backup", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(cloudSQLDeleting, "If the instance-level final backup setting is enabled, then Cloud SQL takes a final backup by using the instance setting"),
+					onDecember30(cloudSQLDeleting, "If the instance-level final backup setting is enabled, then Cloud SQL takes a final backup by using the instance setting"),
 				},
 			},
 			{
 				Kind: PeriodClaim, SourceHeading: "the period", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(cloudSQLBackups, "This can range from 1 day to 365 days for standard backups, or 1 day to 10 years for enhanced backups."),
-					onDecember29(cloudSQLBackups, "By default, Cloud SQL retains the final backup for 30 days."),
+					onDecember30(cloudSQLBackups, "This can range from 1 day to 365 days for standard backups, or 1 day to 10 years for enhanced backups."),
+					onDecember30(cloudSQLBackups, "By default, Cloud SQL retains the final backup for 30 days."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the number of days", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember29(cloudSQLInstances, "The number of days to retain the final backup after the instance deletion.")},
+				Evidence: []Evidence{onDecember30(cloudSQLInstances, "The number of days to retain the final backup after the instance deletion.")},
 			},
 		},
 		Period: &Period{Shortest: day, Longest: 3653 * day}, // 10 years, as the reference counts them
 		Checks: []Check{{
 			Text: `is a final backup on in "finalBackupConfig"?`, Moment: BeforeRun,
-			Command: cloudSQLDescribing(onDecember29(cloudSQLInstances, "The final backup configuration for the instance.")),
+			Command: cloudSQLDescribing(onDecember30(cloudSQLInstances, "The final backup configuration for the instance.")),
 		}},
 		Notes: []Note{{
 			Text:      `"retentionDays" in the check before the run is the number of days, which is 30 unless somebody changed it`,
@@ -111,7 +111,7 @@ func cloudSQLOwnSetting() Outcome {
 func cloudSQLDescribing(output Evidence) *CommandTemplate {
 	return readingWith(
 		"gcloud sql instances describe <instance>",
-		onDecember29(cloudSQLReference+"instances/describe", "gcloud sql instances describe INSTANCE [GCLOUD_WIDE_FLAG …]"),
+		onDecember30(cloudSQLReference+"instances/describe", "gcloud sql instances describe INSTANCE [GCLOUD_WIDE_FLAG …]"),
 		output, wholeName("<instance>"),
 	)
 }
@@ -126,42 +126,42 @@ func cloudSQLOutcome(own Outcome) Outcome {
 	)
 	list := readingWith(
 		"gcloud sql backups list",
-		onDecember29(cloudSQLReference+"backups/list", "gcloud sql backups list [--instance=INSTANCE, -i INSTANCE]"),
-		onDecember29(cloudSQLReference+"backups/list", "Lists all backups associated with the project or a given Cloud SQL instance"),
+		onDecember30(cloudSQLReference+"backups/list", "gcloud sql backups list [--instance=INSTANCE, -i INSTANCE]"),
+		onDecember30(cloudSQLReference+"backups/list", "Lists all backups associated with the project or a given Cloud SQL instance"),
 	)
 	own.WayBack = OnlyIf
 	own.Claims = slices.Concat(own.Claims, []Claim{
 		{
 			Kind: EarlyEndCondition, Wording: "nobody has deleted the backup yet", SourceHeading: "the backup can go early", AppliesWhen: UntilOver,
 			Evidence: []Evidence{
-				onDecember29(left, "You can delete a final or retained on-demand and automated backup for a deleted instance at any time."),
-				onDecember29(left, "Once you manually delete a retained or final backup, it can't be recovered."),
-				onDecember29(left, "To shorten the retention period of a final backup (set an expiration time that's earlier than the current one), you need the"),
+				onDecember30(left, "You can delete a final or retained on-demand and automated backup for a deleted instance at any time."),
+				onDecember30(left, "Once you manually delete a retained or final backup, it can't be recovered."),
+				onDecember30(left, "To shorten the retention period of a final backup (set an expiration time that's earlier than the current one), you need the"),
 			},
 		},
 		{
 			Kind: Loss, Wording: "its IP address, its database flags, its backup settings, and its earlier backups unless it was set to keep them",
 			SourceHeading: "what is always lost", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(cloudSQLBackups, "Restoring from a backup doesn't retain the IP address of the deleted instance."),
-				onDecember29(restoring, "The flags from the source instance aren't restored."),
-				onDecember29(restoring, "the target instance's backup configurations are set to default values"),
-				onDecember29(cloudSQLDeleting, "When you delete an instance, Cloud SQL deletes all resources for the instance, including on-demand backups and automated backups."),
-				onDecember29(cloudSQLInstances, "When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted."),
+				onDecember30(cloudSQLBackups, "Restoring from a backup doesn't retain the IP address of the deleted instance."),
+				onDecember30(restoring, "The flags from the source instance aren't restored."),
+				onDecember30(restoring, "the target instance's backup configurations are set to default values"),
+				onDecember30(cloudSQLDeleting, "When you delete an instance, Cloud SQL deletes all resources for the instance, including on-demand backups and automated backups."),
+				onDecember30(cloudSQLInstances, "When this parameter is set to true, Cloud SQL retains backups of the instance even after the instance is deleted."),
 			},
 		},
 		{
 			Kind: Loss, Wording: "the instance and its data, if no backup is left",
 			SourceHeading: "lost if there is no backup", AppliesWhen: IfConditionFails,
-			Evidence: []Evidence{onDecember29(cloudSQLBackups, "If you delete an instance without taking a final backup of the data, then no data recovery is possible.")},
+			Evidence: []Evidence{onDecember30(cloudSQLBackups, "If you delete an instance without taking a final backup of the data, then no data recovery is possible.")},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "what the undo does", AppliesWhen: UntilOver,
 			Evidence: []Evidence{
-				onDecember29(restoring, "The restore operation overwrites all data on the target instance."),
-				onDecember29(cloudSQLDeleting, "The deleted instance name can be reused immediately to create a new instance."),
-				onDecember29(undoing, "When backup Name is used to restore it lets you restore to an existing instance or a new instance."),
-				onDecember29(undoing, "The ID of the backup run to restore from or the backup NAME for restore to existing/new instance."),
+				onDecember30(restoring, "The restore operation overwrites all data on the target instance."),
+				onDecember30(cloudSQLDeleting, "The deleted instance name can be reused immediately to create a new instance."),
+				onDecember30(undoing, "When backup Name is used to restore it lets you restore to an existing instance or a new instance."),
+				onDecember30(undoing, "The ID of the backup run to restore from or the backup NAME for restore to existing/new instance."),
 			},
 		},
 		{
@@ -169,45 +169,45 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			// stays a chance.
 			Kind: WayBackClaim, SourceHeading: "without a backup", AppliesWhen: UntilOver,
 			Evidence: []Evidence{
-				onDecember29(cloudSQLDeleting, "you can request to recover the instance by contacting Cloud Customer Care within 4 days from the time that the instance is deleted."),
-				onDecember29(cloudSQLDeleting, "If the instance can be recovered,"),
+				onDecember30(cloudSQLDeleting, "you can request to recover the instance by contacting Cloud Customer Care within 4 days from the time that the instance is deleted."),
+				onDecember30(cloudSQLDeleting, "If the instance can be recovered,"),
 			},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "other backups that are kept", AppliesWhen: Always,
-			Evidence: []Evidence{onDecember29(cloudSQLBackups, "Retained backups are backups that are retained by Cloud SQL after an instance is deleted.")},
+			Evidence: []Evidence{onDecember30(cloudSQLBackups, "Retained backups are backups that are retained by Cloud SQL after an instance is deleted.")},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "enhanced backups", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(options, "any backups created when the plan is active on your Cloud SQL instance are stored in the backup vault in the backups project."),
-				onDecember29(options, "If you delete your instance, then all of your instance's backups that were created when your instance was live are retained automatically and follow the same retention settings set by the backup plan when the instance was live."),
-				onDecember29(cloudSQLGuide+"backup-recovery/restoring", "If your instance is using enhanced backups, see List all backups in a backup vault."),
-				onDecember29(undoing, "To restore using a backupDR backup, use the backupDR ID."),
-				onDecember29(gcloudReference+"backup-dr/backups/list", "gcloud backup-dr backups list - list Backups"),
+				onDecember30(options, "any backups created when the plan is active on your Cloud SQL instance are stored in the backup vault in the backups project."),
+				onDecember30(options, "If you delete your instance, then all of your instance's backups that were created when your instance was live are retained automatically and follow the same retention settings set by the backup plan when the instance was live."),
+				onDecember30(cloudSQLGuide+"backup-recovery/restoring", "If your instance is using enhanced backups, see List all backups in a backup vault."),
+				onDecember30(undoing, "To restore using a backupDR backup, use the backupDR ID."),
+				onDecember30(gcloudReference+"backup-dr/backups/list", "gcloud backup-dr backups list - list Backups"),
 			},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "the key of the instance", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(cloudSQLGuide+"cmek", "If you destroy it, you also destroy the backups created from the instance, because the key is used to decrypt the backup."),
+				onDecember30(cloudSQLGuide+"cmek", "If you destroy it, you also destroy the backups created from the instance, because the key is used to decrypt the backup."),
 			},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "more time for the backup", AppliesWhen: Always,
-			Evidence: []Evidence{onDecember29(left, "Update a backup's description or extend a final backup's retention")},
+			Evidence: []Evidence{onDecember30(left, "Update a backup's description or extend a final backup's retention")},
 		},
 		{
 			Kind: WayBackClaim, SourceHeading: "a replica has no backups", AppliesWhen: Always,
 			Evidence: []Evidence{
-				onDecember29(cloudSQLBackups, "Since replica instances are copies of primary instances, backups are maintained with the primary instance."),
-				onDecember29(cloudSQLBackups, "Final backups aren't supported for replica instances."),
+				onDecember30(cloudSQLBackups, "Since replica instances are copies of primary instances, backups are maintained with the primary instance."),
+				onDecember30(cloudSQLBackups, "Final backups aren't supported for replica instances."),
 			},
 		},
 		{
 			Kind: Loss, Wording: "the instance and its data, unless another backup was kept or the final one got more time",
 			SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver,
-			Evidence: []Evidence{onDecember29(cloudSQLBackups, "You can then restore the instance from the backup as long as it's available.")},
+			Evidence: []Evidence{onDecember30(cloudSQLBackups, "You can then restore the instance from the backup as long as it's available.")},
 		},
 	})
 	own.UndoSteps = []UndoStep{{Command: &CommandTemplate{
@@ -217,7 +217,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			{Name: "<backup-name>", FilledFrom: Person}, {Name: "<new-instance>", FilledFrom: Person},
 		},
 		IsReadOnly:      No,
-		CommandEvidence: onDecember29(undoing, "gcloud sql backups restore ID --restore-instance=RESTORE_INSTANCE"),
+		CommandEvidence: onDecember30(undoing, "gcloud sql backups restore ID --restore-instance=RESTORE_INSTANCE"),
 	}}}
 	own.Checks = append(own.Checks, Check{
 		Text: "is there a final backup of the instance, and did it succeed?", Moment: AfterRun, Command: list,
@@ -229,7 +229,7 @@ func cloudSQLOutcome(own Outcome) Outcome {
 			Text:      "the undo overwrites everything in an instance that has the name you give. Take a new name, or the old one only while this finds nothing:",
 			ShownWhen: NoteUntilOver,
 			Command: cloudSQLDescribing(
-				onDecember29(cloudSQLReference+"instances/describe", "Displays configuration and metadata about a Cloud SQL instance."),
+				onDecember30(cloudSQLReference+"instances/describe", "Displays configuration and metadata about a Cloud SQL instance."),
 			),
 		},
 		Note{

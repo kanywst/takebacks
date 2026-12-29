@@ -286,6 +286,7 @@ func deletedRows(ranGiven bool, name string) []string {
 		"note: this is about github.com. A server of your own can have other rules",
 		"note: it can take up to an hour until it can be restored",
 		"note: in an organization, only an owner can restore it",
+		"note: in a fork network that still has repositories, only GitHub Support may still restore it, and only on a paid plan",
 		"note: deleting a private repository that is not itself a fork also deletes its forks",
 		"tried: not-on-a-real-account",
 	)

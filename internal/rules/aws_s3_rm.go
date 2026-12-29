@@ -34,6 +34,13 @@ func awsS3Rm() Rule {
 					},
 				},
 				{
+					Kind: WayBackClaim, SourceHeading: "a bucket with MFA delete", AppliesWhen: Always,
+					Evidence: []Evidence{
+						onDecember29(awsCommandReference+"s3api/delete-object.html", "Required to permanently delete a versioned object if versioning is configured with MFA delete enabled."),
+						onDecember29(awsCommandReference+"s3api/get-bucket-versioning.html", "Specifies whether MFA delete is enabled in the bucket versioning configuration."),
+					},
+				},
+				{
 					Kind: Loss, Wording: "the file, if versioning was off",
 					SourceHeading: "lost if versioning was off", AppliesWhen: IfConditionFails,
 					Evidence: []Evidence{
@@ -77,6 +84,9 @@ func awsS3Rm() Rule {
 			Notes: []Note{{
 				Text:      `a lifecycle rule can delete old versions for good. This shows the rules. The error "NoSuchLifecycleConfiguration" means there are none:`,
 				Command:   readingS3("get-bucket-lifecycle-configuration", "Returns the lifecycle configuration information set on the bucket.", "", bucket),
+				ShownWhen: NoteAlways,
+			}, {
+				Text:      `if MFA delete is on for the bucket, the undo also needs "--mfa". "MFADelete" in the check before the run shows it`,
 				ShownWhen: NoteAlways,
 			}},
 			Tried: Tried{State: NotOnARealAccount},

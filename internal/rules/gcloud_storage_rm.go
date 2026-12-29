@@ -107,6 +107,10 @@ func gcloudStorageRm() Rule {
 				Evidence: []Evidence{keptForever},
 			},
 			{
+				Kind: WayBackClaim, SourceHeading: "its own access list", AppliesWhen: UntilOver,
+				Evidence: []Evidence{onDecember29(reference+"restore", "Preserves ACLs when copying in the cloud. This option is Cloud Storage-only, and you need OWNER access to all copied objects.")},
+			},
+			{
 				Kind: WayBackClaim, SourceHeading: "a lifecycle rule", AppliesWhen: UntilOver,
 				Evidence: []Evidence{
 					onDecember29(storageDocs+"lifecycle", "When an object meets the criteria of one of the rules, Cloud Storage automatically performs a specified action on the object."),
@@ -177,6 +181,7 @@ func gcloudStorageRm() Rule {
 				Text:      "the object comes back with a new generation number, in the Standard storage class and with the default access list of the bucket instead of its own",
 				ShownWhen: NoteUntilOver,
 			},
+			{Text: `to keep its own access list, add "--preserve-acl" to the undo. You need OWNER access to the object for that`, ShownWhen: NoteUntilOver},
 			{Text: "pausing hard deletions for the bucket gives more time. Bring the object back before they are resumed", ShownWhen: NoteUntilOver},
 			{
 				Text:      "if hard deletions were paused for the bucket, the object can still be there, and can be restored until they are resumed. This shows it:",

@@ -76,6 +76,7 @@ func rdsSnapshotAndBackups(final string) Outcome {
 				},
 			},
 			rdsMasterPassword(),
+			rdsReadReplicas(),
 			{
 				Kind: WayBackClaim, SourceHeading: "what the undo needs more", AppliesWhen: Always,
 				Evidence: []Evidence{
@@ -105,6 +106,7 @@ func rdsSnapshotAndBackups(final string) Outcome {
 					"available - The DB snapshot is complete.", snapshot,
 				),
 			},
+			rdsReadReplicasNote(),
 			{Text: rdsNewInstance, ShownWhen: NoteAlways},
 			{Text: rdsNeedsTheKey, ShownWhen: NoteAlways},
 			{Text: "some instances need more options in the undo, for example with magnetic storage or Oracle TDE", ShownWhen: NoteAlways},
@@ -175,6 +177,7 @@ func rdsKeptBackups() Outcome {
 				},
 			},
 			rdsMasterPassword(),
+			rdsReadReplicas(),
 			{
 				Kind: Loss, Wording: "the changes of its last minutes, if no backup has them yet",
 				SourceHeading: "its last minutes", AppliesWhen: Always,
@@ -240,6 +243,7 @@ func rdsKeptBackups() Outcome {
 				ShownWhen: NoteAlways, Command: list,
 			},
 			{Text: "the kept backups do not say which parameter and option groups it used", ShownWhen: NoteAlways},
+			rdsReadReplicasNote(),
 			{Text: rdsNewInstance, ShownWhen: NoteAlways},
 			{Text: rdsNeedsTheKey, ShownWhen: NoteAlways},
 			{Text: "some instances need more options in the undo, for example Db2 with your own licence", ShownWhen: NoteAlways},
@@ -271,6 +275,7 @@ func rdsNothingKept() Outcome {
 					rdsRemovesBackups(),
 				},
 			},
+			rdsReadReplicas(),
 			{
 				Kind: WayBackClaim, SourceHeading: "earlier manual snapshots stay", AppliesWhen: Always,
 				Evidence: []Evidence{onDecember29(rdsDeleting, "When you delete your DB instance, RDS doesn't delete manual DB snapshots.")},
@@ -296,6 +301,7 @@ func rdsNothingKept() Outcome {
 					onDecember29(snapshots, "awsbackup - Return the DB snapshots managed by the Amazon Web Services Backup service."),
 				),
 			},
+			rdsReadReplicasNote(),
 			rdsOtherRegionNote(),
 			{Text: "an Aurora instance keeps its data in the cluster", ShownWhen: NoteAlways},
 		},
@@ -311,6 +317,24 @@ func rdsMasterPassword() Claim {
 			onDecember29(rdsGuide+"rds-secrets-manager.html", "If you delete a DB instance that manages a secret in Secrets Manager, the secret and its associated metadata are also deleted."),
 		},
 	}
+}
+
+// rdsReadReplicas are cut off at once, and no undo links them again.
+func rdsReadReplicas() Claim {
+	return Claim{
+		Kind: Loss, Wording: "the link to its read replicas",
+		SourceHeading: "its read replicas", AppliesWhen: Always,
+		Evidence: []Evidence{
+			onDecember29(rdsDeleting, "If you delete a DB instance that has read replicas in the same AWS Region, each read replica is automatically promoted to a standalone DB instance."),
+			onDecember29(rdsGuide+"USER_ReadRepl.Promote.html", "You can't use the DB instance as a replication target because it is no longer a read replica."),
+			onDecember29(rdsGuide+"USER_ReadRepl.XRgn.html", "when the source DB instance for a cross-Region read replica is deleted, the read replica is promoted."),
+			onDecember29(rdsGuide+"USER_ReadRepl.XRgn.html", "You have to promote the read replica manually or delete it."),
+		},
+	}
+}
+
+func rdsReadReplicasNote() Note {
+	return Note{Text: "its read replicas become instances of their own. A PostgreSQL one in another Region has to be promoted by hand", ShownWhen: NoteAlways}
 }
 
 func rdsNoSnapshot() Evidence {

@@ -1,4 +1,4 @@
-<img src="assets/logo.svg" alt="takebacks logo: a black dog holding a red boomerang in its mouth" width="160">
+![takebacks logo: a black dog holding a red boomerang in its mouth](assets/logo.svg)
 
 # takebacks
 

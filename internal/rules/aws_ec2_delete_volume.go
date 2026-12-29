@@ -18,17 +18,17 @@ func awsEC2DeleteVolume() Rule {
 			binUndoClaim(),
 			binLostWithoutRule(
 				lost+binNotCovered,
-				onDecember29(binGuidePages+"ebs-deleting-volume.html", "After deletion, its data is gone and the volume can't be attached to any instance."),
+				onDecember30(binGuidePages+"ebs-deleting-volume.html", "After deletion, its data is gone and the volume can't be attached to any instance."),
 			),
 			binLostWhenOver(lost),
 			binListClaim(
-				onDecember29(awsPage(list.Text), "The date and time when the volume is to be permanently deleted from the Recycle Bin."),
-				onDecember29(binConsiderPage, "You cannot restore these volumes but you can discover them if they have not yet been deleted."),
+				onDecember30(awsPage(list.Text), "The date and time when the volume is to be permanently deleted from the Recycle Bin."),
+				onDecember30(binConsiderPage, "You cannot restore these volumes but you can discover them if they have not yet been deleted."),
 			),
-			binRights(onDecember29(binGuidePages+"recycle-bin-working-with-volumes.html", "By default, users don't have permission to work with volumes that are in the Recycle Bin.")),
+			binRights(onDecember30(binGuidePages+"recycle-bin-working-with-volumes.html", "By default, users don't have permission to work with volumes that are in the Recycle Bin.")),
 			{
 				Kind: WayBackClaim, SourceHeading: "volumes that are never kept", AppliesWhen: UntilOver,
-				Evidence: []Evidence{onDecember29(binConsiderPage, "Volumes of managed instances are not protected by Recycle Bin on deletion.")},
+				Evidence: []Evidence{onDecember30(binConsiderPage, "Volumes of managed instances are not protected by Recycle Bin on deletion.")},
 			},
 		}),
 		Period: binPeriod(7),

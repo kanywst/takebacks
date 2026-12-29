@@ -8,19 +8,19 @@ func ghRepoArchive() Rule {
 	canBeUndone := Claim{
 		Kind: WayBackClaim, SourceHeading: "it can be undone", AppliesWhen: Always,
 		Evidence: []Evidence{
-			onDecember29(archiving, "You can also unarchive repositories that have been archived."),
-			onDecember29(archiving, "To make changes in an archived repository, you must unarchive the repository first."),
+			onDecember30(archiving, "You can also unarchive repositories that have been archived."),
+			onDecember30(archiving, "To make changes in an archived repository, you must unarchive the repository first."),
 		},
 	}
 	withoutName := Claim{
 		Kind: WayBackClaim, SourceHeading: "the repository without a name", AppliesWhen: Always,
-		Evidence: []Evidence{onDecember29(unarchive, "With no argument, unarchives the current repository.")},
+		Evidence: []Evidence{onDecember30(unarchive, "With no argument, unarchives the current repository.")},
 	}
 	alertsClosed := Claim{
 		Kind: WayBackClaim, SourceHeading: "its security alerts", AppliesWhen: Always,
-		Evidence: []Evidence{onDecember29("https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview", "if you archive a repository today, any open alerts in that repository are automatically closed.")},
+		Evidence: []Evidence{onDecember30("https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview", "if you archive a repository today, any open alerts in that repository are automatically closed.")},
 	}
-	usage := onDecember29(unarchive, "gh repo unarchive [<repository>] [flags]")
+	usage := onDecember30(unarchive, "gh repo unarchive [<repository>] [flags]")
 	readOnly := Note{Text: "until then, the repository is read-only for everyone", ShownWhen: NoteAlways}
 	closes := Note{Text: "archiving also closes the open security alerts of the repository. The documentation does not say whether they open again", ShownWhen: NoteAlways}
 	return Rule{

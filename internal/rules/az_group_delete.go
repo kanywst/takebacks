@@ -23,38 +23,38 @@ func azGroupDelete() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(page, "Resource group deletion is irreversible."),
-					onDecember29(page, "No, you can't recover a deleted resource group."),
+					onDecember30(page, "Resource group deletion is irreversible."),
+					onDecember30(page, "No, you can't recover a deleted resource group."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "the resource group and every resource in it, unless one can be restored by itself",
 				SourceHeading: "what is lost", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(page, "When you delete a resource group, Resource Manager determines the order to delete resources."),
-					onDecember29(page, "All the child (nested) resources are deleted."),
-					onDecember29(page, "However, you might be able to restore some recently deleted resources."),
+					onDecember30(page, "When you delete a resource group, Resource Manager determines the order to delete resources."),
+					onDecember30(page, "All the child (nested) resources are deleted."),
+					onDecember30(page, "However, you might be able to restore some recently deleted resources."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a group that Azure manages", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(microsoftDocs+"azure/aks/faq", "When you delete your cluster, the node resource group and all its resources are also deleted."),
+					onDecember30(microsoftDocs+"azure/aks/faq", "When you delete your cluster, the node resource group and all its resources are also deleted."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "a storage account", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(storageAccount, "The storage account was deleted within the past 14 days."),
-					onDecember29(storageAccount, "If the resource group was deleted, you must recreate it."),
-					onDecember29(storageAccount, "Recovery of a deleted storage account is not guaranteed."),
+					onDecember30(storageAccount, "The storage account was deleted within the past 14 days."),
+					onDecember30(storageAccount, "If the resource group was deleted, you must recreate it."),
+					onDecember30(storageAccount, "Recovery of a deleted storage account is not guaranteed."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "Azure support", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(page, "Request that the support engineer check if the resources can be restored."),
-					onDecember29(page, "Recovery of deleted resources isn't possible under all circumstances."),
+					onDecember30(page, "Request that the support engineer check if the resources can be restored."),
+					onDecember30(page, "Recovery of deleted resources isn't possible under all circumstances."),
 				},
 			},
 		},

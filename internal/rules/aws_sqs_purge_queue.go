@@ -2,7 +2,7 @@ package rules
 
 func awsSQSPurgeQueue() Rule {
 	const page = awsDocs + "AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html"
-	gone := []Evidence{onDecember29(
+	gone := []Evidence{onDecember30(
 		page, "When you use the PurgeQueue action, you can't retrieve any messages deleted from a queue.",
 	)}
 	rule := awsRule("aws sqs purge-queue", "queue", "--queue-url", "https://<queue...>")
@@ -18,8 +18,8 @@ func awsSQSPurgeQueue() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "messages sent after it", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(page, "The message deletion process takes up to 60 seconds."),
-					onDecember29(page, "Messages sent to the queue after you call PurgeQueue might be deleted while the queue is being purged."),
+					onDecember30(page, "The message deletion process takes up to 60 seconds."),
+					onDecember30(page, "Messages sent to the queue after you call PurgeQueue might be deleted while the queue is being purged."),
 				},
 			},
 		},

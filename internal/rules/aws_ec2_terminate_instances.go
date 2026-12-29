@@ -23,15 +23,15 @@ func awsEC2TerminateInstances() Rule {
 			{
 				Kind: WayBackClaim, SourceHeading: "it cannot be undone", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(terminating, "Terminating an instance is permanent and irreversible."),
-					onDecember29(terminating, "After you terminate an instance, you can no longer connect to it, and it can't be recovered."),
+					onDecember30(terminating, "Terminating an instance is permanent and irreversible."),
+					onDecember30(terminating, "After you terminate an instance, you can no longer connect to it, and it can't be recovered."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "the instance, its memory and its instance store data",
 				SourceHeading: "what is lost", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(howItWorks, "When an instance terminates, the data on any instance store volumes and the data stored in the instance RAM is erased."),
+					onDecember30(howItWorks, "When an instance terminates, the data on any instance store volumes and the data stored in the instance RAM is erased."),
 				},
 			},
 			{
@@ -40,37 +40,37 @@ func awsEC2TerminateInstances() Rule {
 				Kind: Loss, Wording: "the EBS volumes that are set to go with it, unless a Recycle Bin rule covered them",
 				SourceHeading: "the volumes that go with it", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(terminating, "All attached Amazon EBS volumes that are configured to be deleted on termination are also permanently deleted and can't be recovered."),
-					onDecember29(recycleBin, "Volumes deleted due to instance termination or root volume replacement are protected by Recycle Bin."),
-					onDecember29(recycleBin, "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule."),
+					onDecember30(terminating, "All attached Amazon EBS volumes that are configured to be deleted on termination are also permanently deleted and can't be recovered."),
+					onDecember30(recycleBin, "Volumes deleted due to instance termination or root volume replacement are protected by Recycle Bin."),
+					onDecember30(recycleBin, "Deleted resources are moved to the Recycle Bin only if they match an existing retention rule."),
 				},
 			},
 			{
 				Kind: Loss, Wording: "its public IP address, unless it is an Elastic IP address",
 				SourceHeading: "its IP address", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(guide+"using-instance-addressing.html", "We release the public IP address when the instance is stopped, hibernated, or terminated."),
-					onDecember29(howItWorks, "Any Elastic IP addresses associated with the instance are detached."),
+					onDecember30(guide+"using-instance-addressing.html", "We release the public IP address when the instance is stopped, hibernated, or terminated."),
+					onDecember30(howItWorks, "Any Elastic IP addresses associated with the instance are detached."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "what the Recycle Bin still has", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(awsCommandReference+"ec2/list-volumes-in-recycle-bin.html", "The date and time when the volume is to be permanently deleted from the Recycle Bin."),
-					onDecember29(recycleBin, "You cannot restore these volumes but you can discover them if they have not yet been deleted."),
+					onDecember30(awsCommandReference+"ec2/list-volumes-in-recycle-bin.html", "The date and time when the volume is to be permanently deleted from the Recycle Bin."),
+					onDecember30(recycleBin, "You cannot restore these volumes but you can discover them if they have not yet been deleted."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "the volumes that stay", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(howItWorks, "For Amazon EBS root volumes and data volumes, the outcome depends on the Delete on termination setting of each volume."),
+					onDecember30(howItWorks, "For Amazon EBS root volumes and data volumes, the outcome depends on the Delete on termination setting of each volume."),
 				},
 			},
 			{
 				Kind: WayBackClaim, SourceHeading: "data that was not written yet", AppliesWhen: Always,
 				Evidence: []Evidence{
-					onDecember29(reference, "To bypass the graceful shutdown, use the skipOsShutdown parameter; however, this might risk data integrity."),
-					onDecember29(reference, "If the graceful shutdown fails to complete within the timeout period, the instance shuts down forcibly without flushing the file system caches and metadata."),
+					onDecember30(reference, "To bypass the graceful shutdown, use the skipOsShutdown parameter; however, this might risk data integrity."),
+					onDecember30(reference, "If the graceful shutdown fails to complete within the timeout period, the instance shuts down forcibly without flushing the file system caches and metadata."),
 				},
 			},
 		},

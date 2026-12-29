@@ -43,7 +43,7 @@ version=v0.1.0
 
 The pull request holds:
 
-1. **The dates of the quotes.** The check in step 1 has just found every quote, so give them its day. The dates stand in `internal/rules/shipped.go`, in the function `onDecember29`. Give it the new date and a name after the new day, in every rule that calls it. Do not change `december27()` below them. It is the day in `ReadOn`, on which a person read a page, and a passing check says nothing about that. The same holds for the days in `Tried`. The tests name the dates that they expect, and they have to be changed too.
+1. **The dates of the quotes.** The check in step 1 has just found every quote, so give them its day. The dates stand in `internal/rules/shipped.go`, in the function `onDecember30`. Give it the new date and a name after the new day, in every rule that calls it. Do not change `december27()` below them. It is the day in `ReadOn`, on which a person read a page, and a passing check says nothing about that. The same holds for the days in `Tried`. The tests name the dates that they expect, and they have to be changed too.
 2. **The notes**, in `docs/releases/$version.md`. They say what changes for the person who uses takebacks. They name every change that can break a script, such as a higher `format` in the JSON.
 3. **Only for `v0.1.0`:** take out the paragraph that begins with "There is no finished version yet", in `README.md`. It stays for the trial releases before.
 

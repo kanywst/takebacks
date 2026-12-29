@@ -24,42 +24,42 @@ func awsS3Rm() Rule {
 					Kind: SetupCondition, Wording: "versioning was on for the bucket",
 					SourceHeading: "it can be undone if versioning was on", AppliesWhen: Always,
 					Evidence: []Evidence{
-						onDecember29(guide+"DeletingObjectVersions.html", "When versioning is enabled, a simple DELETE cannot permanently delete an object."),
+						onDecember30(guide+"DeletingObjectVersions.html", "When versioning is enabled, a simple DELETE cannot permanently delete an object."),
 					},
 				},
 				{
 					Kind: WayBackClaim, SourceHeading: "the undo", AppliesWhen: Always,
 					Evidence: []Evidence{
-						onDecember29(guide+"ManagingDelMarkers.html", "To undelete the object, you must delete this delete marker."),
+						onDecember30(guide+"ManagingDelMarkers.html", "To undelete the object, you must delete this delete marker."),
 					},
 				},
 				{
 					Kind: WayBackClaim, SourceHeading: "a bucket with MFA delete", AppliesWhen: Always,
 					Evidence: []Evidence{
-						onDecember29(awsCommandReference+"s3api/delete-object.html", "Required to permanently delete a versioned object if versioning is configured with MFA delete enabled."),
-						onDecember29(awsCommandReference+"s3api/get-bucket-versioning.html", "Specifies whether MFA delete is enabled in the bucket versioning configuration."),
+						onDecember30(awsCommandReference+"s3api/delete-object.html", "Required to permanently delete a versioned object if versioning is configured with MFA delete enabled."),
+						onDecember30(awsCommandReference+"s3api/get-bucket-versioning.html", "Specifies whether MFA delete is enabled in the bucket versioning configuration."),
 					},
 				},
 				{
 					Kind: Loss, Wording: "the file, if versioning was off",
 					SourceHeading: "lost if versioning was off", AppliesWhen: IfConditionFails,
 					Evidence: []Evidence{
-						onDecember29(guide+"DeletingObjects.html", "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object."),
+						onDecember30(guide+"DeletingObjects.html", "If your bucket is unversioned, you can specify the object's key in the Delete API operations and Amazon S3 will permanently delete the object."),
 					},
 				},
 				{
 					Kind: Loss, Wording: `the latest content, if versioning was suspended and that content had the version ID "null"`,
 					SourceHeading: "lost if versioning was suspended", AppliesWhen: IfConditionFails,
 					Evidence: []Evidence{
-						onDecember29(guide+"DeletingObjectsfromVersioningSuspendedBuckets.html", "you'll lose the content for the null version when a delete marker replaces it."),
+						onDecember30(guide+"DeletingObjectsfromVersioningSuspendedBuckets.html", "you'll lose the content for the null version when a delete marker replaces it."),
 					},
 				},
 				{
 					Kind: EarlyEndCondition, Wording: "no lifecycle rule has deleted the old version yet",
 					SourceHeading: "a lifecycle rule can end it early", AppliesWhen: Always,
 					Evidence: []Evidence{
-						onDecember29(guide+"intro-lifecycle-rules.html", "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects."),
-						onDecember29("https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLifecycleConfiguration.html", "The lifecycle configuration does not exist."),
+						onDecember30(guide+"intro-lifecycle-rules.html", "Use this action to direct Amazon S3 to permanently delete noncurrent versions of objects."),
+						onDecember30("https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLifecycleConfiguration.html", "The lifecycle configuration does not exist."),
 					},
 				},
 			},
@@ -69,7 +69,7 @@ func awsS3Rm() Rule {
 					bucket, key, {Name: "<delete-marker-version>", FilledFrom: Person},
 				},
 				IsReadOnly:      No,
-				CommandEvidence: onDecember29(awsCommandReference+"s3api/delete-object.html", "delete-object --bucket <value> --key <value>"),
+				CommandEvidence: onDecember30(awsCommandReference+"s3api/delete-object.html", "delete-object --bucket <value> --key <value>"),
 			}}},
 			Checks: []Check{
 				{
@@ -97,12 +97,12 @@ func awsS3Rm() Rule {
 // readingS3 makes a command of aws s3api that only reads.
 func readingS3(name, outputQuote, more string, placeholders ...Placeholder) *CommandTemplate {
 	page := awsCommandReference + "s3api/" + name + ".html"
-	output := onDecember29(page, outputQuote)
+	output := onDecember30(page, outputQuote)
 	return &CommandTemplate{
 		Text:            "aws s3api " + name + " --bucket <bucket>" + more,
 		Placeholders:    placeholders,
 		IsReadOnly:      Yes,
-		CommandEvidence: onDecember29(page, name+" --bucket <value>"),
+		CommandEvidence: onDecember30(page, name+" --bucket <value>"),
 		OutputEvidence:  &output,
 	}
 }

@@ -10,10 +10,10 @@ const (
 
 func railwayVolumeDelete() Rule {
 	const everything = "the volume and its data"
-	link := onDecember29(railwayVolume, "You can restore the volume during this period using the restoration link sent via email.")
-	within := onDecember29(railwayVolume, "When a volume is deleted, it is queued for deletion and will be permanently deleted within 48 hours.")
-	after := onDecember29(railwayVolume, "After 48 hours, deletion becomes permanent and the volume cannot be restored.")
-	permanent := onDecember29(railwayAPI, "This will permanently delete the volume and all its data.")
+	link := onDecember30(railwayVolume, "You can restore the volume during this period using the restoration link sent via email.")
+	within := onDecember30(railwayVolume, "When a volume is deleted, it is queued for deletion and will be permanently deleted within 48 hours.")
+	after := onDecember30(railwayVolume, "After 48 hours, deletion becomes permanent and the volume cannot be restored.")
+	permanent := onDecember30(railwayAPI, "This will permanently delete the volume and all its data.")
 	return Rule{
 		CommandName: "railway volume delete",
 		VendorTool:  "railway",
@@ -54,11 +54,11 @@ func railwayVolumeDelete() Rule {
 				{Kind: WayBackClaim, SourceHeading: "another page calls it permanent", AppliesWhen: UntilOver, Evidence: []Evidence{permanent}},
 				{
 					Kind: WayBackClaim, SourceHeading: "other environments", AppliesWhen: UntilOver,
-					Evidence: []Evidence{onDecember29(railwayAPI, "Get details about a volume instance (volume in a specific environment)")},
+					Evidence: []Evidence{onDecember30(railwayAPI, "Get details about a volume instance (volume in a specific environment)")},
 				},
 				{
 					Kind: WayBackClaim, SourceHeading: "a backup", AppliesWhen: UntilOver,
-					Evidence: []Evidence{onDecember29(railwayDocs+"volumes/backups", "Wiping a volume deletes all backups.")},
+					Evidence: []Evidence{onDecember30(railwayDocs+"volumes/backups", "Wiping a volume deletes all backups.")},
 				},
 				{Kind: Loss, Wording: everything, SourceHeading: "what is lost when the time is over", AppliesWhen: WhenOver, Evidence: []Evidence{after}},
 			},
@@ -96,10 +96,10 @@ func railwayVolumeNamed(kind, word string) Rule {
 	const page = railwayDocs + "cli/volume"
 	var evidence []Evidence
 	if kind == "volumes" {
-		evidence = append(evidence, onDecember29(page, "Aliases railway volumes"))
+		evidence = append(evidence, onDecember30(page, "Aliases railway volumes"))
 	}
 	if word != "delete" {
-		evidence = append(evidence, onDecember29(page, "delete remove, rm Delete a volume"))
+		evidence = append(evidence, onDecember30(page, "delete remove, rm Delete a volume"))
 	}
 	return withName(railwayVolumeDelete(), "railway "+kind+" "+word, evidence...)
 }

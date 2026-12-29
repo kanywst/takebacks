@@ -118,30 +118,30 @@ const kmsUndo = `
           "Before the waiting period ends, you can use CancelKeyDeletion to
           cancel the deletion of the KMS key."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the period:
           "you can specify a waiting period of 7-30 days."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
           "If you do not include a value, it defaults to 30."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the deletion can come later:
           "the actual waiting period might be up to 24 hours longer than the
           one you scheduled."
           https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the key has to be enabled again:
           "When this operation succeeds, the key state of the KMS key is
           Disabled."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
           "To enable the KMS key, use EnableKey."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 `
 
 func TestMockup1aAfterItRan(t *testing.T) {
@@ -174,17 +174,17 @@ YES no fixed end
   source  it can be undone:
           "You can also unarchive repositories that have been archived."
           https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories
-          checked 2026-12-29
+          checked 2026-12-30
           "To make changes in an archived repository, you must unarchive the
           repository first."
           https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories
-          checked 2026-12-29
+          checked 2026-12-30
 
           its security alerts:
           "if you archive a repository today, any open alerts in that
           repository are automatically closed."
           https://docs.github.com/en/code-security/concepts/security-at-scale/security-overview
-          checked 2026-12-29
+          checked 2026-12-30
 
 Information from vendor documentation, not a guarantee.
 `
@@ -206,44 +206,44 @@ const s3Rest = `  undo    aws s3api delete-object --bucket my-bucket --key repor
           "When versioning is enabled, a simple DELETE cannot permanently
           delete an object."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the undo:
           "To undelete the object, you must delete this delete marker."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/ManagingDelMarkers.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           a bucket with MFA delete:
           "Required to permanently delete a versioned object if versioning is
           configured with MFA delete enabled."
           https://docs.aws.amazon.com/cli/latest/reference/s3api/delete-object.html
-          checked 2026-12-29
+          checked 2026-12-30
           "Specifies whether MFA delete is enabled in the bucket versioning
           configuration."
           https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-versioning.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           lost if versioning was off:
           "If your bucket is unversioned, you can specify the object's key in
           the Delete API operations and Amazon S3 will permanently delete the
           object."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjects.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           lost if versioning was suspended:
           "you'll lose the content for the null version when a delete marker
           replaces it."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectsfromVersioningSuspendedBuckets.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           a lifecycle rule can end it early:
           "Use this action to direct Amazon S3 to permanently delete noncurrent
           versions of objects."
           https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
-          checked 2026-12-29
+          checked 2026-12-30
           "The lifecycle configuration does not exist."
           https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLifecycleConfiguration.html
-          checked 2026-12-29
+          checked 2026-12-30
 
 Information from vendor documentation, not a guarantee.
 `
@@ -279,16 +279,16 @@ NO the documentation says it cannot be undone
           "When you use the PurgeQueue action, you can't retrieve any messages
           deleted from a queue."
           https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           messages sent after it:
           "The message deletion process takes up to 60 seconds."
           https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
-          checked 2026-12-29
+          checked 2026-12-30
           "Messages sent to the queue after you call PurgeQueue might be
           deleted while the queue is being purged."
           https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_PurgeQueue.html
-          checked 2026-12-29
+          checked 2026-12-30
 
 Information from vendor documentation, not a guarantee.
 `)
@@ -302,7 +302,7 @@ NO way back is mentioned in the documentation
   source  what the command does:
           "Remove one or more volumes"
           https://docs.docker.com/reference/cli/docker/volume/rm/
-          checked 2026-12-29
+          checked 2026-12-30
 
           pages read, none mentions a way back without a backup:
           https://docs.docker.com/reference/cli/docker/volume/rm/
@@ -323,34 +323,34 @@ func TestMockup4d(t *testing.T) {
           "Before the waiting period ends, you can use CancelKeyDeletion to
           cancel the deletion of the KMS key."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the period:
           "you can specify a waiting period of 7-30 days."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
           "If you do not include a value, it defaults to 30."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           the deletion can come later:
           "the actual waiting period might be up to 24 hours longer than the
           one you scheduled."
           https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
-          checked 2026-12-29
+          checked 2026-12-30
 
           what is lost when the time is over:
           "After the waiting period ends, AWS KMS deletes the KMS key."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
           "When a KMS key is deleted, all data that was encrypted under the KMS
           key is unrecoverable."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
           "The only exception is a multi-Region replica key, or an asymmetric
           or HMAC KMS key with imported key material."
           https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html
-          checked 2026-12-29
+          checked 2026-12-30
 
 Information from vendor documentation, not a guarantee.
 `

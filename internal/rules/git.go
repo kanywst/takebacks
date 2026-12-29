@@ -54,18 +54,18 @@ func readingWith(text string, command, output Evidence, placeholders ...Placehol
 func gitReflog() *CommandTemplate {
 	const page = gitManual + "git-reflog"
 	return readingWith("git reflog",
-		onDecember29(page, "git reflog [show] [<log-options>] [<ref>]"),
-		onDecember29(page, `The "show" subcommand (which is also the default, in the absence of any subcommands) shows the log of the reference provided in the command-line (or HEAD, by default).`))
+		onDecember30(page, "git reflog [show] [<log-options>] [<ref>]"),
+		onDecember30(page, `The "show" subcommand (which is also the default, in the absence of any subcommands) shows the log of the reference provided in the command-line (or HEAD, by default).`))
 }
 
 // gitSetting shows a setting. It prints nothing when the default holds.
 func gitSetting(name string) *CommandTemplate {
 	const page = gitManual + "git-config"
 	return readingWith("git config --get "+name,
-		onDecember29(page, "Replaced by git config get [--value=<pattern>] <name>."),
-		onDecember29(page, "Emits the value of the specified key."))
+		onDecember30(page, "Replaced by git config get [--value=<pattern>] <name>."),
+		onDecember30(page, "Emits the value of the specified key."))
 }
 
 func gitBranchUsage() Evidence {
-	return onDecember29(gitManual+"git-branch", "[--recurse-submodules] <branch-name> [<start-point>]")
+	return onDecember30(gitManual+"git-branch", "[--recurse-submodules] <branch-name> [<start-point>]")
 }

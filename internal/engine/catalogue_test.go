@@ -76,7 +76,7 @@ func everyCatalogue() []called {
 			"git push": {
 				"git push --force origin main", "git push -f", "git -C ../site push origin main -fu", "git push --force-with-lease origin",
 				"git push --force-with-lease --force-if-includes origin fix/a", "git push --force --force-with-lease origin main",
-				"git push origin main", "git push",
+				"git push origin main", "git push", "git push -f origin refs/tags/v1", "git push -f origin tags/v1",
 			},
 			"git reset":       {"git reset --hard HEAD~3", "git reset HEAD~3 --hard -q", "git -C ../site --no-pager reset --hard", "git reset --quiet HEAD~3"},
 			"git stash clear": {"git stash clear", "git -C ../site stash clear"},

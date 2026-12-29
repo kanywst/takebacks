@@ -129,7 +129,7 @@ func gitReset() Rule {
 					{Text: "right after the reset, ORIG_HEAD names the old commit too", ShownWhen: NoteAlways},
 					{Text: "an ignored file that is in the way is overwritten too", ShownWhen: NoteAlways},
 					{Text: `if the setting "submodule.recurse" is on, submodules are reset as well`, ShownWhen: NoteAlways},
-					{Text: `the branch "rescue" has the old commits, and your own branch stays where it is`, ShownWhen: NoteAlways},
+					{Text: `the branch "rescue" has the old commits, and your own branch stays where it is. Take another name when "rescue" exists already`, ShownWhen: NoteAlways},
 				},
 				Tried: Tried{State: TriedYes, On: Date{2026, time.December, 28}, With: "git 2.98.0"},
 			},

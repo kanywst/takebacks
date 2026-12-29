@@ -1859,6 +1859,18 @@ The last two were read on 2026-12-27.
 
 The last one is about `--force-with-lease` without a value.
 
+> The only exceptions are that no amount of forcing will make a branch accept a non-commit object
+>
+> Deletions and creations are always allowed, except when forbidden by configuration or hooks.
+
+Read on 2026-12-29.
+
+<https://git-scm.com/docs/partial-clone>
+
+> Missing objects can later be "demand fetched" if/when needed.
+
+Read on 2026-12-29.
+
 <https://git-scm.com/docs/git-config>
 
 > By default, git-receive-pack will run "git maintenance run --auto" after receiving data from git-push and updating refs.

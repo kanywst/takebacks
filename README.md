@@ -1,8 +1,8 @@
+![takebacks logo: a black dog holding a red boomerang in its mouth](assets/logo.svg)
+
 # takebacks
 
-You ran it. Can you take it back?
-
-`takebacks` takes a command and answers four things: can it be undone, until when, with which command, and what stays lost. When it is not certain, it says `DON'T KNOW`. Every other answer quotes the vendor's documentation.
+`takebacks` tells you whether a command can be undone, until when, with which command, and what stays lost. When it is not certain, it says `DON'T KNOW`. Every other answer quotes the vendor's documentation.
 
 It reads the command as text. It never runs it, opens no network connection and needs no credentials.
 
@@ -93,8 +93,6 @@ takebacks --list
 
 Exit code 1 means that takebacks itself failed, and 2 means wrong usage. Neither is an answer about your command.
 
-The example at the top is an `UNTIL`. Here is one of each of the others.
-
 `YES`:
 
 ```text
@@ -158,7 +156,7 @@ DON'T KNOW $DB has no quotes and could add options
 
 Exit code 0 says that the documentation has a way back. It does not say that running the command is a good idea.
 
-A person should look at the undo before an agent runs it. It is a command that changes something too.
+A person should look at the undo before an agent runs it.
 
 ## What is covered
 
@@ -202,7 +200,7 @@ Information from vendor documentation, not a guarantee.
 
 Each quote has a link to its page and the day on which it was last found there. A job looks for every quote on its page once a week. The line `tried` says whether the undo was run for real.
 
-The idea and the evidence behind it are in [docs/brief.md](docs/brief.md). takebacks is being built with [AI-DLC](https://github.com/awslabs/aidlc-workflows).
+The idea and the evidence behind it are in [docs/brief.md](docs/brief.md).
 
 ## License
 

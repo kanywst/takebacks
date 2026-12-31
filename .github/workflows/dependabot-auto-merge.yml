@@ -1,0 +1,42 @@
+# Merges an update from Dependabot when every check was a success. It publishes
+# nothing. A test in internal/checks reads this file line by line.
+name: dependabot-auto-merge
+
+on:
+  workflow_run:
+    workflows: [checks]
+    types: [completed]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the commit that was checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          skip() { echo "Not merging: $1"; exit 0; }
+          number=$(gh api "repos/$GH_REPO/commits/$COMMIT/pulls" --jq '[.[] | select(.state == "open" and .user.login == "dependabot[bot]")][0].number // empty')
+          [[ -n "$number" ]] || skip "no open pull request from Dependabot has this commit"
+          [[ "$(gh api "repos/$GH_REPO/pulls/$number" --jq .head.sha)" == "$COMMIT" ]] || skip "there is a newer commit"
+          signed=$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits" | jq -s 'add | all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)')
+          [[ "$signed" == true ]] || skip "Dependabot did not sign every commit"
+          gh pr merge "$number" --squash --match-head-commit "$COMMIT"

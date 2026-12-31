@@ -395,21 +395,20 @@ func TestTheWorkflowsOfARelease(t *testing.T) {
 
 func TestABrokenReleaseIsFound(t *testing.T) {
 	const (
-		other    = "another text"
-		noHash   = "an action without a full hash"
-		upload   = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2"
-		checkout = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
-		login    = "\n        with:\n          persist-credentials: false\n"
-		version  = "      - name: A new version, on main\n"
-		draft    = "      - name: Make the draft\n"
-		publish  = "      - name: Publish the draft\n"
-		checks   = "    uses: ./.github/workflows/checks.yml\n"
-		build    = "  build:\n    needs: version\n"
-		start    = "  workflow_dispatch:\n"
-		rebuild  = "  rebuild:\n    needs: find\n    runs-on: ubuntu-26.04\n    timeout-minutes: 10\n    steps:\n      - uses: "
-		drafted  = "\n        with:\n          ref: ${{ needs.find.outputs.commit }}\n"
+		other   = "another text"
+		noHash  = "an action without a full hash"
+		login   = "\n        with:\n          persist-credentials: false\n"
+		version = "      - name: A new version, on main\n"
+		draft   = "      - name: Make the draft\n"
+		publish = "      - name: Publish the draft\n"
+		checks  = "    uses: ./.github/workflows/checks.yml\n"
+		build   = "  build:\n    needs: version\n"
+		start   = "  workflow_dispatch:\n"
+		rebuild = "  rebuild:\n    needs: find\n    runs-on: ubuntu-26.04\n    timeout-minutes: 10\n    steps:\n      - uses: "
+		drafted = "\n        with:\n          ref: ${{ needs.find.outputs.commit }}\n"
 	)
 	files := releaseFiles(t)
+	upload, checkout := pinned(t, files[publishFile], "actions/upload-artifact"), pinned(t, files["checks.yml"], "actions/checkout")
 	for _, test := range []struct{ requirement, what, file, old, new, want string }{
 		{"NFR10.8", "a start with a tag", releaseFile, start, "  push:\n    tags: [\"v*\"]\n" + start, other},
 		{"NFR10.8", "publishing by the clock", publishFile, start, "  schedule:\n    - cron: \"17 4 * * 1\"\n" + start, other},

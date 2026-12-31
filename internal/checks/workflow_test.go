@@ -106,8 +106,11 @@ var (
 	mayWrite = map[string][]string{
 		"release.yml": {"version", "draft"},
 		"publish.yml": {"find", "publish"},
+		mergeFile:     {"merge"},
 	}
-	mayCall = map[string]map[string]string{
+	// The other jobs that may write get only the first of these.
+	mergeRights = []string{"      contents: write", "      pull-requests: write"}
+	mayCall     = map[string]map[string]string{
 		"release.yml": {
 			"checks": "uses: ./.github/workflows/checks.yml",
 			"quotes": "uses: ./.github/workflows/quote-check.yml",
@@ -140,7 +143,11 @@ func problemsOfEveryWorkflow(name, workflow string) []string {
 		case !slices.ContainsFunc(lines, timeLimit.MatchString):
 			report("%s has no time limit", job)
 		}
-		if slices.Contains(mayWrite[name], job) && slices.Equal(block(text, "    permissions:"), []string{"      contents: write"}) {
+		rights := mergeRights[:1]
+		if name == mergeFile {
+			rights = mergeRights
+		}
+		if slices.Contains(mayWrite[name], job) && slices.Equal(block(text, "    permissions:"), rights) {
 			permissions++
 			for action := range countActions(text) {
 				if action != "actions/download-artifact" {
@@ -187,7 +194,7 @@ func problemsOfEveryWorkflow(name, workflow string) []string {
 	}
 	if actions := countActions(workflow); actions["actions/checkout"] != lines["persist-credentials: false"] {
 		report("a checkout that keeps its login")
-	} else if goCount := actions["actions/setup-go"]; goCount == 0 || goCount != lines["go-version-file: go.mod"] {
+	} else if goCount := actions["actions/setup-go"]; (goCount == 0 && name != mergeFile) || goCount != lines["go-version-file: go.mod"] {
 		report("actions/setup-go without an exact version")
 	} else if goCount != lines["cache: false"] {
 		report("a cache")
@@ -204,6 +211,17 @@ func countActions(workflow string) map[string]int {
 		}
 	}
 	return count
+}
+
+// pinned gives the action as the workflow names it, with its hash and its version.
+// So an update of the action does not break the tests of broken files.
+func pinned(t *testing.T, workflow, action string) string {
+	t.Helper()
+	found := regexp.MustCompile(regexp.QuoteMeta(action) + `@[0-9a-f]{40} # v\d+\.\d+\.\d+`).FindString(workflow)
+	if found == "" {
+		t.Fatalf("%s is not in the file", action)
+	}
+	return found
 }
 
 func (c checkFiles) problems() []string {
@@ -444,9 +462,10 @@ func TestBrokenChecksAreFound(t *testing.T) {
 		module   = "go.mod"
 		linter   = "linter"
 	)
+	checkout := pinned(t, readCheckFiles(t).workflow, "actions/checkout")
 	for _, test := range []struct{ what, file, old, new, want string }{
-		{"a version instead of a hash", workflow, "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7.0.1", "an action without a full hash"},
-		{"a short hash", workflow, "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@3d3c42e", "an action without a full hash"},
+		{"a version instead of a hash", workflow, checkout, "actions/checkout@v7.0.1", "an action without a full hash"},
+		{"a short hash", workflow, checkout, "actions/checkout@3d3c42e", "an action without a full hash"},
 		{"a runner without a version", workflow, "runs-on: ubuntu-26.04", "runs-on: ubuntu-latest", "the word latest"},
 		{"another moving name", workflow, "node-version: 26.15.1", "node-version: stable", "the word stable"},
 		{"two numbers", workflow, "version: v2.16.0", "version: v2.16", "golangci/golangci-lint-action without"},

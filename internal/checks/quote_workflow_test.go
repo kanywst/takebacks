@@ -107,7 +107,7 @@ func TestTheFolderHasOnlyTheWorkflowsWithRules(t *testing.T) {
 	for _, entry := range entries {
 		names = append(names, entry.Name())
 	}
-	if want := []string{"checks.yml", "publish.yml", "quote-check.yml", "release.yml"}; !slices.Equal(names, want) {
+	if want := []string{"checks.yml", mergeFile, "publish.yml", "quote-check.yml", "release.yml"}; !slices.Equal(names, want) {
 		t.Errorf("the folder has %q, and there are rules for %q", names, want)
 	}
 }
@@ -125,6 +125,7 @@ func TestABrokenQuoteCheckIsFound(t *testing.T) {
 		other  = "another text"
 	)
 	workflow, checks := read(t, ".github/workflows/quote-check.yml"), read(t, ".github/workflows/checks.yml")
+	checkout := pinned(t, workflow, "actions/checkout")
 	for _, test := range []struct{ what, old, new, want string }{
 		{"a failure that does not count", look, look + "        continue-on-error: true\n", "the word continue-on-error"},
 		{"the same for the job", "    timeout-minutes: 30\n", "    timeout-minutes: 30\n    continue-on-error: true\n", "the word continue-on-error"},
@@ -149,8 +150,8 @@ func TestABrokenQuoteCheckIsFound(t *testing.T) {
 		{"a secret", look, look + "        env:\n          KEY: ${{ secrets.KEY }}\n", "the word secrets"},
 		{"permission to write", "  contents: read\n", "  contents: write\n", "other permissions"},
 		{"permissions of the job", "    timeout-minutes: 30\n", "    timeout-minutes: 30\n    permissions: write-all\n", "other permissions"},
-		{"a version instead of a hash", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7.0.1", "an action without a full hash"},
-		{"another hash", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@0000000000000000000000000000000000000000", "another version than in checks.yml"},
+		{"a version instead of a hash", checkout, "actions/checkout@v7.0.1", "an action without a full hash"},
+		{"another hash", checkout, "actions/checkout@0000000000000000000000000000000000000000 # v7.0.1", "another version than in checks.yml"},
 		{"another step", look, look + "      - run: gh issue create\n", other},
 		{"another job", look, look + "  more:\n    runs-on: ubuntu-26.04\n    timeout-minutes: 1\n", other},
 		{"another trigger", "  workflow_dispatch:\n", "  pull_request:\n  workflow_dispatch:\n", other},

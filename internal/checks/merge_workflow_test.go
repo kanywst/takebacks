@@ -41,6 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           COMMIT: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           skip() { echo "Not merging: $1"; exit 0; }
@@ -50,6 +51,7 @@ jobs:
           signed=$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits" | jq -s 'add | all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)')
           [[ "$signed" == true ]] || skip "Dependabot did not sign every commit"
           gh pr merge "$number" --squash --match-head-commit "$COMMIT"
+          gh api --silent -X DELETE "repos/$GH_REPO/git/refs/heads/$HEAD_BRANCH" || echo "::warning::could not delete $HEAD_BRANCH"
 `
 
 func mergeWorkflowProblems(workflow string) []string {

@@ -29,6 +29,7 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
       github.event.workflow_run.actor.login == 'dependabot[bot]'
     runs-on: ubuntu-26.04
     timeout-minutes: 5

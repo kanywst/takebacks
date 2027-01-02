@@ -5,6 +5,7 @@
   "config": {
     "MD013": false, // one paragraph is one line
     "MD024": false, // the same heading may come again in another part
+    "MD033": { "allowed_elements": ["img"] }, // only HTML can put the logo beside the title
     "MD036": false, // a line in bold is not always a heading
     "MD041": false, // a file may start with something other than a heading
     "MD060": false // tables are not lined up by hand

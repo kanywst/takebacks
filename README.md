@@ -30,6 +30,14 @@ In this README, `...` marks where an example is cut.
 
 ## Install
 
+### Homebrew
+
+On macOS and Linux:
+
+```bash
+brew install kanywst/tap/takebacks
+```
+
 ### Download
 
 There is one file for each system:

@@ -97,6 +97,16 @@ gh release view "$version" --json isDraft,isImmutable,url --jq '.isDraft, .isImm
 
 It prints `false`, `true` and the address. The page there has the notes and the five files. Follow the install steps in the README once on your own computer. `takebacks --version` has to show the new version.
 
+## 7. Update the Homebrew Tap
+
+Not for a trial release. In [kanywst/homebrew-tap](https://github.com/kanywst/homebrew-tap), change the version, the four addresses and the four hashes in `Formula/takebacks.rb`, and open a pull request. The hashes are in the release:
+
+```bash
+gh release download "$version" --pattern checksums.txt --output -
+```
+
+After the merge, `brew update && brew upgrade takebacks && takebacks --version` has to show the new version.
+
 ## When a Run Stops
 
 "Repeat the failed jobs" means the button "Re-run failed jobs" on the page of the run, or `gh run rerun NUMBER --failed`.
